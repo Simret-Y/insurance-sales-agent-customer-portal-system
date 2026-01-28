@@ -25,12 +25,19 @@ const debugLog = (message) => {
 
 // Configure email transporter
 // Using explicit host/port for better reliability with Gmail
+// Using explicit host/port for better reliability with Gmail
 const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true, // use SSL
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASSWORD,
     },
+    // Connection timeout settings to fail fast instead of hanging
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 10000
 });
 
 // Configure Twilio client
