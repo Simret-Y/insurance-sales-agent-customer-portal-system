@@ -1,0 +1,54 @@
+[dotenv@17.2.3] injecting env (7) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+Connecting to: mongodb://127.0.0.1:27017/tsehayInsurance
+Connected to DB
+Total Users: 30
+Total Policies: 15
+
+--- All Users in DB ---
+ID: 696ba62ef1e6446a3009e38f | Email: tinsaeaysheshim3@gmail.com | Role: customer
+ID: 696bad7841af23e65098a409 | Email: tinsaeaysheshim58@gmail.com | Role: customer
+ID: 696bb25daa4879c30a14663d | Email: simret@gmail.com | Role: customer
+ID: 696bf2dca0909652c1363b4d | Email: nahom@email.com | Role: customer
+ID: 696bf4f8a0909652c1363bf8 | Email: eyob@email.com | Role: agent
+ID: 697257df765e881fd01c27d9 | Email: test_verify_fix@example.com | Role: customer
+ID: 697262e9f00b1bcab1b5bb40 | Email: admin@example.com | Role: admin
+ID: 69726e53755f10bf984b0189 | Email: verifier_1769107027553@example.com | Role: customer
+ID: 6973368e755f10bf984b3b9b | Email: test_customer_1769158286572@example.com | Role: customer
+ID: 6973368f755f10bf984b3ba1 | Email: test_claim_officer_1769158287171@example.com | Role: claim_officer
+ID: 6973368f755f10bf984b3ba7 | Email: test_underwriter_1769158287779@example.com | Role: underwriter
+ID: 6973377e755f10bf984b3c91 | Email: verify_customer@example.com | Role: customer
+ID: 6973377e755f10bf984b3ca5 | Email: verify_agent@example.com | Role: agent
+ID: 6973377e755f10bf984b3cac | Email: verify_claim_officer@example.com | Role: claim_officer
+ID: 6973377f755f10bf984b3cba | Email: verify_admin@example.com | Role: admin
+ID: 697339c3755f10bf984b4dc6 | Email: tinsae@email.com | Role: customer
+ID: 69733f4b0e99afe67ad48dcc | Email: verify_underwriter@example.com | Role: underwriter
+ID: 69754291875a111e392e20ce | Email: admin_test_1769292432986@tsehay.com | Role: admin
+ID: 697542a5875a111e392e20e6 | Email: admin_test_1769292453008@tsehay.com | Role: admin
+ID: 697542c0875a111e392e20fe | Email: admin_test_1769292480654@tsehay.com | Role: admin
+ID: 697542d32f5ee845f323e6c1 | Email: admin_test_1769292499920@tsehay.com | Role: admin
+ID: 697542e97dd24a69dc4c83d8 | Email: admin_test_1769292521391@tsehay.com | Role: admin
+ID: 69754306907321ce032a4763 | Email: admin_test_1769292549983@tsehay.com | Role: admin
+ID: 69754bbdb5ecf9d124f3c751 | Email: aysheshimtinsae@gmail.com | Role: admin
+ID: 69754bd2acde5f89e4e1a77d | Email: admin_test_1769294802261@tsehay.com | Role: admin
+ID: 69755eaf6fc113f60cab024d | Email: customer@tsehay.com | Role: customer
+ID: 69755eb06fc113f60cab025a | Email: agent@tsehay.com | Role: agent
+ID: 69755eb06fc113f60cab0269 | Email: admin@tsehay.com | Role: admin
+ID: 69755eb06fc113f60cab026f | Email: officer@tsehay.com | Role: claim_officer
+ID: 69755eb16fc113f60cab0272 | Email: underwriter@tsehay.com | Role: underwriter
+
+--- All Policies in DB ---
+Number: PROP-2026-592040 | Status: active | Owner: tinsae@email.com (697339c3755f10bf984b4dc6)
+Number: MOTO-2026-666068 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-232543 | Status: active | Owner: tinsae@email.com (697339c3755f10bf984b4dc6)
+Number: MTR-2026-566327 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: PROP-2026-140453 | Status: active | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-907813 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-805871 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-264738 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-246706 | Status: active | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-019043 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-807765 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-946463 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-803530 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: MOTO-2026-208446 | Status: pending_payment | Owner: customer@tsehay.com (69755eaf6fc113f60cab024d)
+Number: PROP-2026-209698 | Status: active | Owner: tinsae@email.com (697339c3755f10bf984b4dc6)

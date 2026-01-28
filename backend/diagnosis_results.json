@@ -1,0 +1,38 @@
+{
+  "user": {
+    "_id": "697339c3755f10bf984b4dc6",
+    "email": {
+      "marketing": true,
+      "policyUpdates": true,
+      "claimUpdates": true,
+      "paymentReminders": true,
+      "securityAlerts": true,
+      "newsletters": false
+    },
+    "role": "customer",
+    "fullName": "Tinsae"
+  },
+  "policies": [
+    {
+      "policyNumber": "PROP-2026-592040",
+      "status": "active",
+      "customerId": "697339c3755f10bf984b4dc6"
+    },
+    {
+      "policyNumber": "MOTO-2026-232543",
+      "status": "active",
+      "customerId": "697339c3755f10bf984b4dc6"
+    },
+    {
+      "policyNumber": "PROP-2026-209698",
+      "status": "active",
+      "customerId": "697339c3755f10bf984b4dc6"
+    },
+    {
+      "policyNumber": "MOTO-2026-944737",
+      "status": "pending_payment",
+      "customerId": "697339c3755f10bf984b4dc6"
+    }
+  ],
+  "samplePolicy": null
+}
