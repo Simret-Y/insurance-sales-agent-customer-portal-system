@@ -107,7 +107,7 @@ Tsehay Insurance Portal is a full-stack web application designed to modernize in
 
 1. **Clone the Repository**
    ```bash
-   git clone https://github.com/your-org/tsehay-insurance.git
+   git clone https://github.com/Tin21habesha/tsehay-insurance.git
    cd tsehay-insurance
    ```
 
@@ -155,7 +155,32 @@ Tsehay Insurance Portal is a full-stack web application designed to modernize in
    - **Backend API**: http://localhost:5000
    - **API Documentation**: http://localhost:5000/api-docs
 
-### Production Deployment
+### Cloud Deployment (Vercel & Render)
+
+This project is optimized for deployment on free cloud services.
+
+#### 1. Backend (Render.com)
+1. **GitHub Link**: Connect your repository to Render.
+2. **Settings**:
+   - **Root Directory**: `backend`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+3. **Environment Variables**:
+   - `MONGO_URI`: Your MongoDB Atlas connection string.
+   - `JWT_SECRET`: A secure random string.
+   - `EMAIL_USER`: `aysheshimtinsae@gmail.com`
+   - `EMAIL_PASSWORD`: `hxevnpjrntmvczsf`
+
+#### 2. Frontend (Vercel.com)
+1. **GitHub Link**: Import the repository into Vercel.
+2. **Settings**:
+   - **Root Directory**: `frontend`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `build`
+3. **Environment Variables**:
+   - `REACT_APP_API_URL`: `https://your-backend-url.onrender.com/api`
+
+### Production Deployment (Docker)
 
 1. **Build Production Images**
    ```bash
