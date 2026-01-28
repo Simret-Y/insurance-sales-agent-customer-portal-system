@@ -67,30 +67,12 @@ router.post("/register", upload.single("profilePicture"), async (req, res) => {
         url: `/uploads/profiles/${req.file.filename}`,
         publicId: req.file.filename
       },
-      isActive: false, // Inactive until OTP verified
-      isVerified: false
+      isActive: true, // Auto-activate (email verification disabled for production)
+      isVerified: true // Auto-verify (email verification disabled for production)
     });
 
-    // Generate Email OTP
-    const emailOTP = generateOTP();
-
-    // Set token and expiry (10 minutes)
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
-    user.security.emailVerificationToken = emailOTP;
-    user.security.emailVerificationExpires = otpExpiry;
-
     await user.save({ validateBeforeSave: false });
-    logToRuntime(`User ${user._id} saved temporarily. OTP generated.`);
-
-    // Send Email OTP
-    try {
-      await sendEmailOTP(user.email, emailOTP, user.fullName);
-      logToRuntime(`Initial Email OTP sent to ${user.email}`);
-    } catch (sendError) {
-      logToRuntime(`Failed to send initial Email OTP to ${user.email}: ${sendError.message}`);
-      console.error("Failed to send Email OTP during registration:", sendError.message);
-      // We don't return here so user can still try to resend, but maybe we should notify?
-    }
+    logToRuntime(`User ${user._id} created and auto-activated (email verification disabled)`);
 
     // If agent, create agent profile
     if (role === "agent") {
@@ -106,10 +88,15 @@ router.post("/register", upload.single("profilePicture"), async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "Registration successful. Please verify your email.",
-      userId: user._id,
-      email: user.email,
-      verificationRequired: true
+      message: "Registration successful!",
+      user: {
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        profilePicture: user.profilePicture,
+      },
+      token: generateToken(user._id),
     });
   } catch (error) {
     logToRuntime(`Fatal error in registration route: ${error.message}\nStack: ${error.stack}`);

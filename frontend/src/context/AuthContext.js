@@ -51,7 +51,21 @@ export const AuthProvider = ({ children }) => {
     const register = async (userData) => {
         try {
             const response = await api.post("/auth/register", userData);
-            // new logic: return status instead of immediately logging in
+
+            // If token is present, auto-login (email verification disabled)
+            if (response.data.token) {
+                const { token, user: userInfo } = response.data;
+                localStorage.setItem("token", token);
+                localStorage.setItem("user", JSON.stringify(userInfo));
+                setUser(userInfo);
+                return {
+                    success: true,
+                    verificationRequired: false,
+                    message: response.data.message
+                };
+            }
+
+            // Legacy flow: verification required
             return {
                 success: true,
                 verificationRequired: response.data.verificationRequired,
