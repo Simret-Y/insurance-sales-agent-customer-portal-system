@@ -145,7 +145,7 @@ const PaymentsPage = () => {
                                             <td className="px-6 py-4 whitespace-nowrap text-center text-sm">
                                                 {payment.status === 'completed' ? (
                                                     <button
-                                                        onClick={() => window.open(`http://localhost:5000/api/documents/receipt/${payment._id}?token=${localStorage.getItem('token')}`, '_blank')}
+                                                        onClick={() => window.open(`${process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}/documents/receipt/${payment._id}?token=${localStorage.getItem('token')}`, '_blank')}
                                                         className="text-primary-600 hover:text-primary-800 transition-colors tooltip"
                                                         title="Download Receipt"
                                                     >

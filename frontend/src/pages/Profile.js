@@ -60,7 +60,7 @@ const Profile = () => {
             {profilePicture ? (
               <img src={URL.createObjectURL(profilePicture)} alt="Preview" className="w-24 h-24 rounded-full object-cover border-4 border-blue-500 mb-2" />
             ) : user.profilePicture?.url ? (
-              <img src={`http://localhost:5000${user.profilePicture.url}`} alt="Profile" className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 mb-2" />
+              <img src={`${process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000'}${user.profilePicture.url}`} alt="Profile" className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 mb-2" />
             ) : (
               <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-3xl font-bold border-4 border-gray-200 mb-2">
                 {(fullName || "U")[0].toUpperCase()}

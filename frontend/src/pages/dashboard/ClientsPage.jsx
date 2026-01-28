@@ -59,7 +59,7 @@ const ClientsPage = () => {
                     <Card key={client._id} className="p-4 flex items-center gap-4 hover:shadow-md transition-shadow">
                         <Link to={`/dashboard/users/${client._id}`} className="h-12 w-12 bg-gray-100 rounded-full flex items-center justify-center overflow-hidden border border-gray-200 hover:ring-2 hover:ring-primary-500 transition-all shrink-0">
                             {client.profilePicture?.url ? (
-                                <img src={`http://localhost:5000${client.profilePicture.url}`} alt={client.fullName} className="h-full w-full object-cover" />
+                                <img src={`${process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000'}${client.profilePicture.url}`} alt={client.fullName} className="h-full w-full object-cover" />
                             ) : (
                                 <span className="text-primary-600 font-bold">{client.fullName?.charAt(0)}</span>
                             )}

@@ -73,7 +73,8 @@ const ProductPage = () => {
             };
 
             // Simulating API Call
-            const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/policies/quote`, {
+            const baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+            const response = await fetch(`${baseUrl}/policies/quote`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
