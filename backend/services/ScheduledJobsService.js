@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import Policy from '../models/Policy.js';
 import Payment from '../models/Payment.js';
-import NotificationService from './NotificationService.js';
+import NotificationService from './notificationService.js';
 import moment from 'moment';
 
 /**
