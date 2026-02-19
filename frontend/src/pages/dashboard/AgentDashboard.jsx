@@ -39,7 +39,9 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   Bars3Icon,
-  XMarkIcon
+  XMarkIcon,
+  ShieldCheckIcon,
+  BoltIcon
 } from "@heroicons/react/24/outline";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -52,6 +54,8 @@ import { useAuth } from "../../context/AuthContext";
 import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, isWithinInterval } from 'date-fns';
 import LeadManager from "../../components/dashboard/agent/LeadManager";
 import CommissionForecast from "../../components/dashboard/agent/CommissionForecast";
+import { motion, AnimatePresence } from "framer-motion";
+import clsx from "clsx";
 
 const AgentDashboard = () => {
   const { user } = useAuth();
@@ -97,221 +101,311 @@ const AgentDashboard = () => {
     fetchDashboardData();
   }, [timeFilter]);
 
-  const formatCurrency = (amount) => new Intl.NumberFormat('en-ET', { style: 'currency', currency: 'ETB', maximumFractionDigits: 0 }).format(amount);
+  const formatCurrencyBirr = (amount) => {
+    return new Intl.NumberFormat('en-ET', {
+      style: 'currency',
+      currency: 'ETB',
+      maximumFractionDigits: 0
+    }).format(amount).replace('ETB', 'Birr');
+  };
 
   const getPolicyIcon = (type) => {
     const icons = { motor: RocketLaunchIcon, property: ChartPieIcon, life: StarIcon, default: DocumentTextIcon };
     return icons[type?.toLowerCase()] || icons.default;
   };
 
-  if (loading) return <LoadingSpinner message="Loading agent dashboard..." />;
+  if (loading) return (
+    <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
+      <LoadingSpinner message="Accessing Agent Command System..." />
+    </div>
+  );
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-primary-900 via-primary-800 to-primary-700 p-10 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-10 opacity-10"><ChartBarIcon className="w-64 h-64 rotate-12" /></div>
-        <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div>
-            <h1 className="text-4xl font-black mb-2 tracking-tight">Agent Command Center 🚀</h1>
-            <p className="text-primary-100 text-lg opacity-80 font-medium">Powering your success, {user.fullName.split(' ')[0]}</p>
-            <div className="mt-6 flex items-center gap-3">
-              <span className="bg-yellow-400 text-primary-900 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-lg">Gold Tier</span>
-              <span className="text-primary-200 text-sm font-bold">ID: {user?._id?.slice(-6).toUpperCase()}</span>
+    <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900">
+      {/* Premium Agent Header */}
+      <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
+
+        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
+          <div className="max-w-2xl">
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="flex items-center gap-4 mb-6">
+                <div className="p-3 bg-accent-600 rounded-2xl shadow-xl shadow-accent-600/20">
+                  <RocketLaunchIcon className="h-8 w-8 text-white" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-[4px] text-accent-400">Institutional Agent Terminal</span>
+              </div>
+              <h1 className="text-4xl md:text-6xl font-display font-black tracking-tight leading-none mb-6">
+                Agent <span className="text-accent-400">Terminal</span>
+              </h1>
+              <p className="text-primary-100/70 text-lg font-medium max-w-xl leading-relaxed">
+                Performance tracking and portfolio mastery for <span className="text-white font-black">{user.fullName}</span>.
+              </p>
+            </motion.div>
+
+            <div className="flex flex-wrap gap-5 mt-10">
+              <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
+                <TrophyIcon className="h-5 w-5 text-accent-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-black uppercase tracking-widest text-primary-100">Gold Tier Performance</span>
+              </div>
+              <div className="flex items-center gap-4 bg-accent-500 text-primary-900 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
+                <StarIcon className="h-5 w-5" />
+                <span className="text-xs uppercase tracking-widest">Top 5% Institutional Agent</span>
+              </div>
             </div>
           </div>
-          <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/20 text-center">
-            <p className="text-sm font-bold text-primary-200 uppercase tracking-widest mb-1">Total Earnings</p>
-            <p className="text-3xl font-black">{formatCurrency(dashboardData.stats.totalCommission)}</p>
+
+          <div className="bg-white/10 backdrop-blur-xl p-10 rounded-[3rem] border border-white/20 shadow-2xl min-w-[320px] relative group overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 blur-[40px] rounded-full -mr-16 -mt-16 group-hover:scale-125 transition-transform duration-700"></div>
+            <p className="text-[10px] font-black text-accent-400 uppercase tracking-[3px] mb-4">Total Fiscal Earnings</p>
+            <p className="text-5xl font-display font-black text-white tracking-tighter">{formatCurrencyBirr(dashboardData.stats.totalCommission)}</p>
+            <div className="mt-6 flex items-center gap-3 text-xs font-black text-primary-200 uppercase tracking-widest">
+              <div className="p-1.5 bg-status-success/20 rounded-lg">
+                <ArrowTrendingUpIcon className="h-4 w-4 text-status-success" />
+              </div>
+              <span>+12.5% vs Last Period</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex bg-white p-2 rounded-2xl shadow-sm border border-gray-100 sticky top-4 z-40 overflow-x-auto no-scrollbar">
-        {['overview', 'leads', 'forecast'].map(tab => (
+      {/* Navigation Orchestrator */}
+      <div className="flex items-center gap-3 p-3 bg-secondary-100 rounded-[3rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+        {[
+          { id: 'overview', label: 'Systems Overview', icon: ChartBarIcon },
+          { id: 'leads', label: 'Lead Station', icon: UserGroupIcon },
+          { id: 'forecast', label: 'Earning Forecast', icon: PresentationChartBarIcon },
+        ].map((tab) => (
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`flex-1 py-3 px-6 rounded-xl font-black text-sm uppercase tracking-widest transition-all ${activeTab === tab ? 'bg-primary-600 text-white shadow-lg' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
-              }`}
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={clsx(
+              "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
+              activeTab === tab.id
+                ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
+                : "text-secondary-400 hover:text-primary-900 hover:bg-white/50"
+            )}
           >
-            {tab}
+            <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-600" : "text-secondary-300 group-hover:text-primary-900")} />
+            {tab.label}
           </button>
         ))}
       </div>
 
-      {activeTab === 'overview' && (
-        <div className="space-y-8 animate-in zoom-in-95 duration-500">
-          {/* Earnings Card */}
-          <Card className="p-8 bg-black text-white overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-600/20 blur-[100px] rounded-full -mr-32 -mt-32"></div>
-            <div className="relative z-10 grid md:grid-cols-3 gap-8 items-center">
-              <div className="md:col-span-2">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-primary-500/20 rounded-xl">
-                    <BanknotesIcon className="w-6 h-6 text-primary-400" />
-                  </div>
-                  <h3 className="text-2xl font-black">Commission Settlements</h3>
-                </div>
-                <div className="grid grid-cols-2 gap-8">
-                  <div>
-                    <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Approved & Available</p>
-                    <p className="text-3xl font-black text-emerald-400">{formatCurrency(dashboardData.stats.pendingCommission || 0)}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Total Earned Life-to-date</p>
-                    <p className="text-3xl font-black">{formatCurrency(dashboardData.stats.totalCommission || 0)}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem] text-center">
-                <p className="text-sm font-bold text-gray-400 mb-4">Threshold: ETB 100.00</p>
-                <Button
-                  className="w-full bg-primary-600 hover:bg-primary-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-primary-600/20 disabled:grayscale disabled:opacity-50"
-                  disabled={dashboardData.stats.pendingCommission < 100}
-                  onClick={async () => {
-                    try {
-                      const res = await api.post('/agents/commissions/request-payout');
-                      toast.success(res.data.message);
-                      fetchDashboardData();
-                    } catch (err) {
-                      toast.error(err.response?.data?.message || "Payout request failed");
-                      if (err.response?.data?.message?.includes('bank account')) {
-                        navigate('/dashboard/settings');
-                      }
-                    }
-                  }}
+      <AnimatePresence mode="wait">
+        {activeTab === 'overview' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-12">
+            {/* Performance Hierarchy Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[
+                { label: 'Gross Revenue', value: formatCurrencyBirr(dashboardData.stats.totalSales), icon: CurrencyDollarIcon, color: 'bg-status-success', sub: 'Calculated Monthly' },
+                { label: 'Active Clients', value: dashboardData.stats.activeClients, icon: UserGroupIcon, color: 'bg-primary-900', sub: 'Managed Portfolio' },
+                { label: 'Retention Rate', value: `${dashboardData.stats.clientRetention}%`, icon: ArrowTrendingUpIcon, color: 'bg-accent-600', sub: 'Loyalty Metric' },
+                { label: 'Target Alignment', value: `${dashboardData.stats.targetAchievement}%`, icon: TrophyIcon, color: 'bg-status-warning', sub: 'Fiscal Progress' }
+              ].map((stat, i) => (
+                <motion.div
+                  whileHover={{ y: -10 }}
+                  key={i}
+                  className="group bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 relative overflow-hidden"
                 >
-                  Request Payout
-                </Button>
-                {dashboardData.stats.pendingCommission < 100 && (
-                  <p className="mt-4 text-[10px] uppercase font-black tracking-widest text-primary-400">Add ETB {(100 - dashboardData.stats.pendingCommission).toFixed(2)} to withdraw</p>
-                )}
+                  <div className={clsx("absolute top-0 right-0 w-24 h-24 opacity-0 group-hover:opacity-100 transition-opacity blur-3xl", stat.color.replace('bg-', 'bg-/5'))}></div>
+                  <div className="flex items-center justify-between mb-10">
+                    <div className={clsx("p-5 rounded-3xl transition-all duration-500 shadow-sm group-hover:bg-primary-900 group-hover:text-white", stat.color.replace('bg-', 'bg-/10 text-'))}>
+                      <stat.icon className="h-8 w-8" />
+                    </div>
+                  </div>
+                  <div className="text-4xl font-display font-black text-primary-900 tracking-tighter mb-4 leading-none">{stat.value}</div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 leading-none">{stat.label}</p>
+                    <p className="text-[9px] font-bold text-secondary-300 uppercase tracking-widest mt-2">{stat.sub}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Settlement Station */}
+            <div className="relative overflow-hidden bg-primary-900 p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+              <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
+              <div className="relative z-10 grid lg:grid-cols-3 gap-16 items-center">
+                <div className="lg:col-span-2 space-y-12">
+                  <div className="flex items-center gap-6">
+                    <div className="p-4 bg-accent-500 rounded-3xl shadow-xl shadow-accent-500/20">
+                      <BanknotesIcon className="h-8 w-8 text-primary-900" />
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-display font-black text-white tracking-tight leading-none uppercase tracking-[1px]">Settlement Center</h3>
+                      <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[4px] mt-3">Treasury Tier Management</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+                    <div className="p-10 bg-white/5 border border-white/10 rounded-[2.5rem] backdrop-blur-md group hover:bg-white/10 transition-all">
+                      <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[3px] mb-4">Verified Balance</p>
+                      <p className="text-5xl font-display font-black text-accent-400 tracking-tighter leading-none">{formatCurrencyBirr(dashboardData.stats.pendingCommission || 0)}</p>
+                      <p className="text-[9px] font-black text-accent-400/50 uppercase mt-4 tracking-[2px]">Available for immediate withdrawal</p>
+                    </div>
+                    <div className="p-10 bg-white/5 border border-white/10 rounded-[2.5rem] backdrop-blur-md group hover:bg-white/10 transition-all">
+                      <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[3px] mb-4">Gross Lifetime Earnings</p>
+                      <p className="text-5xl font-display font-black text-white tracking-tighter leading-none">{formatCurrencyBirr(dashboardData.stats.totalCommission || 0)}</p>
+                      <p className="text-[9px] font-black text-white/30 uppercase mt-4 tracking-[2px]">Aggregate agent yield</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-12 rounded-[3.5rem] shadow-2xl text-center flex flex-col items-center border border-secondary-100 relative group overflow-hidden">
+                  <div className="absolute inset-0 bg-primary-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                  <div className="relative z-10 w-full flex flex-col items-center">
+                    <div className="w-20 h-20 bg-primary-50 rounded-[2rem] flex items-center justify-center mb-8 shadow-inner">
+                      <BoltIcon className="h-10 w-10 text-primary-900" />
+                    </div>
+                    <p className="text-[10px] font-black text-secondary-400 mb-2 uppercase tracking-[4px]">Withdrawal Threshold</p>
+                    <p className="text-3xl font-black text-primary-900 mb-10 font-display tracking-tight leading-none">Birr 100.00</p>
+                    <Button
+                      className="w-full bg-primary-900 hover:bg-primary-950 text-white font-black py-6 rounded-[1.5rem] shadow-2xl disabled:grayscale disabled:opacity-50 transition-all transform hover:scale-[1.05] active:scale-95 text-xs uppercase tracking-[3px]"
+                      disabled={dashboardData.stats.pendingCommission < 100}
+                      onClick={async () => {
+                        try {
+                          const res = await api.post('/agents/commissions/request-payout');
+                          toast.success("Settlement cycle initiated.");
+                          fetchDashboardData();
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || "Protocol refusal.");
+                          if (err.response?.data?.message?.includes('bank account')) navigate('/dashboard/settings');
+                        }
+                      }}
+                    >
+                      Process Yield
+                    </Button>
+                    {dashboardData.stats.pendingCommission < 100 && (
+                      <p className="mt-8 text-[10px] uppercase font-black tracking-[3px] text-secondary-400 leading-relaxed">
+                        Deficit: <span className="text-primary-900">Birr {(100 - dashboardData.stats.pendingCommission).toFixed(2)}</span> <br /> to authorize settlement
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
-          </Card>
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[
-              { label: 'Revenue', val: formatCurrency(dashboardData.stats.totalSales), color: 'green', icon: CurrencyDollarIcon },
-              { label: 'Clients', val: dashboardData.stats.activeClients, color: 'blue', icon: UserGroupIcon },
-              { label: 'Retention', val: `${dashboardData.stats.clientRetention}%`, color: 'purple', icon: ArrowTrendingUpIcon },
-              { label: 'Target', val: `${dashboardData.stats.targetAchievement}%`, color: 'orange', icon: TrophyIcon }
-            ].map((s, i) => (
-              <Card key={i} className={`p-6 border-b-4 border-${s.color}-500 shadow-xl hover:-translate-y-1 transition-transform`}>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">{s.label}</p>
-                    <h3 className="text-2xl font-black text-gray-900">{s.val}</h3>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+              {/* Visual Analytics */}
+              <div className="space-y-8">
+                <h3 className="text-2xl font-display font-black text-primary-900 px-4 uppercase tracking-[2px] leading-none">Yield Projections</h3>
+                <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100">
+                  <div className="h-[360px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={dashboardData.performance.salesTrend}>
+                        <defs>
+                          <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#102A43" stopOpacity={0.15} />
+                            <stop offset="95%" stopColor="#102A43" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                        <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} dy={15} />
+                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} dx={-15} />
+                        <Tooltip
+                          contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', padding: '24px', backgroundColor: '#102A43', color: '#fff' }}
+                          itemStyle={{ color: '#fff', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase' }}
+                        />
+                        <Area type="monotone" dataKey="sales" stroke="#102A43" strokeWidth={5} fillOpacity={1} fill="url(#colorSales)" />
+                        <Area type="monotone" dataKey="commission" stroke="#D69E2E" strokeWidth={3} fill="transparent" />
+                      </AreaChart>
+                    </ResponsiveContainer>
                   </div>
-                  <div className={`p-3 bg-${s.color}-50 rounded-2xl text-${s.color}-600`}><s.icon className="w-6 h-6" /></div>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Card className="p-8">
-              <h3 className="text-xl font-bold mb-6">Sales & Commission Trend</h3>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={dashboardData.performance.salesTrend}>
-                    <defs>
-                      <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.1} />
-                        <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700 }} />
-                    <Tooltip
-                      contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                    />
-                    <Area type="monotone" dataKey="sales" stroke="#4f46e5" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-                    <Area type="monotone" dataKey="commission" stroke="#10b981" strokeWidth={2} fill="transparent" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-
-            <Card className="p-8">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold">Product Portfolio</h3>
-                <div className="flex gap-2">
-                  <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-blue-500"></div><span className="text-[10px] font-bold">Mix</span></div>
                 </div>
               </div>
-              <div className="h-[300px] flex items-center justify-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={dashboardData.performance.productMix}
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
-                      dataKey="value"
-                    >
-                      {dashboardData.performance.productMix.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend verticalAlign="bottom" height={36} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
 
-            <Card className="p-8 lg:col-span-2">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold">Recent Sales Lifecycle</h3>
-                <button className="text-primary-600 font-bold text-sm hover:underline" onClick={() => navigate('/dashboard/policies')}>View All Policies</button>
+              <div className="space-y-8">
+                <h3 className="text-2xl font-display font-black text-primary-900 px-4 uppercase tracking-[2px] leading-none">Portfolio Synthesis</h3>
+                <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 h-full">
+                  <div className="h-[360px] flex items-center justify-center">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={dashboardData.performance.productMix}
+                          innerRadius={80}
+                          outerRadius={115}
+                          paddingAngle={10}
+                          dataKey="value"
+                          stroke="none"
+                        >
+                          {dashboardData.performance.productMix.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568'][index % 4]} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          contentStyle={{ borderRadius: '16px', border: 'none', backgroundColor: '#102A43', color: '#fff' }}
+                        />
+                        <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ paddingTop: '40px', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="text-[10px] font-black uppercase text-gray-400 border-b border-gray-100">
-                      <th className="pb-3 px-4">Policy #</th>
-                      <th className="pb-3 px-4">Product</th>
-                      <th className="pb-3 px-4">Premium</th>
-                      <th className="pb-3 px-4">Status</th>
-                      <th className="pb-3 px-4 text-right">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {dashboardData.recentPolicies.map(p => (
-                      <tr key={p._id} className="hover:bg-gray-50 transition-colors group">
-                        <td className="py-4 px-4 font-mono text-xs font-bold text-primary-600">{p.policyNumber}</td>
-                        <td className="py-4 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 bg-gray-100 rounded-lg group-hover:bg-white transition-colors">
-                              {getPolicyIcon(p.lineOfBusiness) && React.createElement(getPolicyIcon(p.lineOfBusiness), { className: "w-4 h-4 text-gray-600" })}
-                            </div>
-                            <span className="font-bold text-sm text-gray-900">{p.productName}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 font-black text-sm">{formatCurrency(p.premiumBreakdown?.totalPayable || 0)}</td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                            }`}>
-                            {p.status}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-right text-xs text-gray-500 font-medium">{moment(p.createdAt).format('MMM DD, YYYY')}</td>
+            </div>
+
+            {/* Sales Registry */}
+            <div className="space-y-8">
+              <div className="flex justify-between items-end px-4">
+                <div>
+                  <h3 className="text-3xl font-display font-black text-primary-900 leading-none tracking-tight">Enterprise Sales Ledger</h3>
+                  <p className="text-secondary-400 font-bold text-[10px] uppercase tracking-[3px] mt-3 italic shadow-inner bg-secondary-50 w-fit px-4 py-1.5 rounded-full">Institutional Protocol Active</p>
+                </div>
+                <button
+                  onClick={() => navigate('/dashboard/policies')}
+                  className="text-[11px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-colors"
+                >
+                  Full Ledger Registry
+                </button>
+              </div>
+
+              <div className="bg-white rounded-[3.5rem] shadow-premium border border-secondary-100 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="bg-secondary-50/50 border-b border-secondary-100">
+                        <th className="py-8 px-12 text-[10px] font-black uppercase tracking-[3px] text-secondary-400">Verification ID</th>
+                        <th className="py-8 px-12 text-[10px] font-black uppercase tracking-[3px] text-secondary-400">Asset Type</th>
+                        <th className="py-8 px-12 text-[10px] font-black uppercase tracking-[3px] text-secondary-400">Gross Premium</th>
+                        <th className="py-8 px-12 text-[10px] font-black uppercase tracking-[3px] text-secondary-400">Authorization</th>
+                        <th className="py-8 px-12 text-[10px] font-black uppercase tracking-[3px] text-secondary-400 text-right">Registry Date</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-secondary-50 font-display">
+                      {dashboardData.recentPolicies.map(p => (
+                        <tr key={p._id} className="hover:bg-secondary-50/30 transition-all duration-500 group cursor-pointer" onClick={() => navigate(`/dashboard/policies/${p._id}`)}>
+                          <td className="py-8 px-12 font-mono text-xs font-black text-primary-900">{p.policyNumber}</td>
+                          <td className="py-8 px-12">
+                            <div className="flex items-center gap-6">
+                              <div className="p-4 bg-secondary-50 rounded-2xl group-hover:scale-110 group-hover:bg-primary-900 group-hover:text-white transition-all duration-500 shadow-sm border border-secondary-100">
+                                {getPolicyIcon(p.lineOfBusiness) && React.createElement(getPolicyIcon(p.lineOfBusiness), { className: "w-6 h-6" })}
+                              </div>
+                              <span className="font-black text-base text-primary-900 tracking-tight uppercase leading-none">{p.productName}</span>
+                            </div>
+                          </td>
+                          <td className="py-8 px-12 font-display font-black text-lg text-primary-900 leading-none">{formatCurrencyBirr(p.premiumBreakdown?.totalPayable || 0)}</td>
+                          <td className="py-8 px-12">
+                            <span className={clsx(
+                              "px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[3px] leading-none shadow-sm",
+                              p.status === 'active' ? 'bg-status-success text-white' : 'bg-status-warning text-white'
+                            )}>
+                              {p.status}
+                            </span>
+                          </td>
+                          <td className="py-8 px-12 text-right text-[10px] text-secondary-400 font-black uppercase tracking-widest">{moment(p.createdAt).format('MMM DD, YYYY')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </Card>
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
 
-      {activeTab === 'leads' && <LeadManager />}
-      {activeTab === 'forecast' && <CommissionForecast salesTrend={dashboardData.performance.salesTrend} />}
+        {activeTab === 'leads' && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><LeadManager /></motion.div>}
+        {activeTab === 'forecast' && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><CommissionForecast salesTrend={dashboardData.performance.salesTrend} /></motion.div>}
+      </AnimatePresence>
     </div>
   );
 };

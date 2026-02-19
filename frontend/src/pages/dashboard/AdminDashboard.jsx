@@ -27,8 +27,12 @@ import {
   CalendarDaysIcon,
   DevicePhoneMobileIcon,
   ClipboardDocumentCheckIcon,
-  BanknotesIcon
+  BanknotesIcon,
+  SparklesIcon
 } from "@heroicons/react/24/outline";
+
+import { motion, AnimatePresence } from "framer-motion";
+import clsx from "clsx";
 
 import api from "../../services/api";
 import Card from "../../components/common/Card";
@@ -133,7 +137,6 @@ const AdminDashboard = () => {
   };
 
   const handleTabSearch = (searchData) => {
-    // Handle both nested data from AdvancedSearch and flat updates from pagination
     if (searchData.query !== undefined || searchData.filters !== undefined) {
       setSearchFilters({
         q: searchData.query,
@@ -148,321 +151,429 @@ const AdminDashboard = () => {
     switch (activeTab) {
       case 'overview':
         return <OverviewTab data={dashboardData} onRefresh={fetchDashboardData} setActiveTab={setActiveTab} />;
-
       case 'analytics':
         return <AnalyticsTab data={dashboardData} timeRange={timeRange} onTimeRangeChange={setTimeRange} />;
-
       case 'users':
         return <UsersTab searchFilters={searchFilters} onSearch={handleTabSearch} handleBulkAction={handleBulkAction} />;
-
       case 'policies':
         return <PoliciesTab searchFilters={searchFilters} onSearch={handleTabSearch} handleBulkAction={handleBulkAction} />;
-
       case 'claims':
         return <ClaimsTab searchFilters={searchFilters} onSearch={handleTabSearch} />;
-
       case 'reports':
         return <ReportsTab />;
-
       case 'system':
         return <SystemTab systemHealth={dashboardData.systemHealth} />;
-
       case 'finance':
         return <FinancialReportingTab />;
-
       default:
         return <OverviewTab data={dashboardData} onRefresh={fetchDashboardData} />;
     }
   };
 
   if (loading && Object.keys(dashboardData.metrics).length === 0) {
-    return <LoadingSpinner message="Loading admin dashboard..." />;
+    return <LoadingSpinner message="Accessing Enterprise Command Center..." />;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-1">Comprehensive insurance management overview</p>
-        </div>
+    <div className="space-y-10 font-sans pb-20 animate-fade-in text-secondary-900">
+      {/* Premium Admin Header */}
+      <div className="relative overflow-hidden bg-primary-900 text-white p-10 md:p-14 rounded-[2.5rem] shadow-premium">
+        {/* Background Accents */}
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[80px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
-        <div className="flex items-center gap-3">
-          <select
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-            <option value="1y">Last year</option>
-          </select>
+        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-tight">
+              Command <span className="text-accent-400">Center</span>
+            </h1>
+            <p className="text-primary-100/80 mt-4 text-lg font-medium max-w-lg">
+              Enterprise-grade oversight and comprehensive control over the TSEHAY Insurance ecosystem.
+            </p>
+          </div>
 
-          <Button onClick={fetchDashboardData} variant="outline">
-            <ArrowPathIcon className="h-4 w-4 mr-2" />
-            Refresh
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-1 px-1 flex border border-white/10">
+              {['7d', '30d', '90d', '1y'].map((range) => (
+                <button
+                  key={range}
+                  onClick={() => setTimeRange(range)}
+                  className={clsx(
+                    "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                    timeRange === range ? "bg-accent-600 text-white shadow-lg" : "text-white/60 hover:text-white"
+                  )}
+                >
+                  {range}
+                </button>
+              ))}
+            </div>
+            <Button
+              onClick={fetchDashboardData}
+              className="bg-white/5 border-white/20 text-white hover:bg-white/10 backdrop-blur-sm rounded-2xl"
+            >
+              <ArrowPathIcon className={clsx("h-5 w-5 mr-2", loading && "animate-spin")} />
+              Sync Data
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Critical Alerts */}
+      {/* Critical System Alerts */}
       {dashboardData.alerts.length > 0 && (
-        <div className="space-y-2">
-          {dashboardData.alerts.map((alert, index) => (
-            <div key={index} className={`p-4 rounded-lg border-l-4 flex items-center justify-between ${alert.priority === 'critical' ? 'bg-red-50 border-red-500' :
-              alert.priority === 'high' ? 'bg-orange-50 border-orange-500' :
-                alert.priority === 'medium' ? 'bg-yellow-50 border-yellow-500' :
-                  'bg-blue-50 border-blue-500'
-              }`}>
-              <div className="flex items-center gap-3">
-                <BellAlertIcon className={`h-5 w-5 ${alert.priority === 'critical' ? 'text-red-600' :
-                  alert.priority === 'high' ? 'text-orange-600' :
-                    alert.priority === 'medium' ? 'text-yellow-600' :
-                      'text-blue-600'
-                  }`} />
-                <div>
-                  <p className="font-medium text-gray-900">{alert.title}</p>
-                  <p className="text-sm text-gray-600">{alert.message}</p>
+        <div className="space-y-4">
+          <h2 className="text-sm font-black uppercase tracking-[3px] text-secondary-400 flex items-center gap-2 px-2">
+            <BellAlertIcon className="h-4 w-4" />
+            Active Incident Alerts
+          </h2>
+          <div className="space-y-3">
+            {dashboardData.alerts.map((alert, index) => (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                key={index}
+                className={clsx(
+                  "p-6 rounded-[2rem] border-l-4 shadow-sm backdrop-blur-xl border border-secondary-100",
+                  alert.priority === 'critical' ? 'bg-status-error/5 border-status-error' :
+                    alert.priority === 'high' ? 'bg-status-warning/5 border-status-warning' :
+                      'bg-status-info/5 border-status-info'
+                )}
+              >
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div className="flex items-center gap-5">
+                    <div className={clsx(
+                      "p-3 rounded-2xl shadow-lg shadow-black/5",
+                      alert.priority === 'critical' ? 'bg-status-error text-white' :
+                        alert.priority === 'high' ? 'bg-status-warning text-white' :
+                          'bg-status-info text-white'
+                    )}>
+                      <BellAlertIcon className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h4 className="font-display font-black text-primary-900 tracking-tight text-lg">{alert.title}</h4>
+                      <p className="text-secondary-500 font-medium text-sm mt-0.5">{alert.message}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 w-full md:w-auto">
+                    {alert.actions?.map((action, actionIndex) => (
+                      <Button
+                        key={actionIndex}
+                        className={clsx(
+                          "flex-1 md:flex-none rounded-xl font-black uppercase tracking-widest text-[10px]",
+                          action.primary ? "bg-primary-900 text-white" : "bg-white text-primary-900 border border-secondary-200"
+                        )}
+                        onClick={() => navigate(action.link)}
+                      >
+                        {action.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div className="flex gap-2">
-                {alert.actions?.map((action, actionIndex) => (
-                  <Button
-                    key={actionIndex}
-                    size="sm"
-                    variant={action.primary ? "default" : "outline"}
-                    onClick={() => navigate(action.link)}
-                  >
-                    {action.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          ))}
+              </motion.div>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 py-4 px-1 border-b-2 font-medium text-sm ${activeTab === tab.id
-                  ? 'border-primary-500 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
-              >
-                <Icon className="h-5 w-5" />
-                {tab.name}
-              </button>
-            );
-          })}
-        </nav>
+      {/* Enterprise Navigation Tabs */}
+      <div className="flex items-center gap-2 p-2 bg-secondary-100 rounded-[2rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={clsx(
+                "flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-[13px] font-black uppercase tracking-widest transition-all duration-300 relative group truncate",
+                activeTab === tab.id
+                  ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
+                  : "text-secondary-500 hover:text-primary-800 hover:bg-white/50"
+              )}
+            >
+              <Icon className={clsx("h-5 w-5", activeTab === tab.id ? "text-accent-600" : "text-secondary-400 group-hover:text-primary-900")} />
+              <span className="hidden sm:inline">{tab.name}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tab Content */}
-      <div className="mt-6">
+      {/* Premium Tab Content Area */}
+      <motion.div
+        key={activeTab}
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="mt-4"
+      >
         {renderTabContent()}
-      </div>
+      </motion.div>
     </div>
   );
 };
 
-// Overview Tab Component
+// Overview Tab Component - Premium Enterprise Design
 const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
   const navigate = useNavigate();
   const { metrics, recentClaims, recentPolicies, charts } = data;
 
   return (
-    <div className="space-y-6">
-      {/* Key Metrics Grid */}
+    <div className="space-y-10">
+      {/* Key Metrics Grid - Professional Style */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <KPICard
-          title="Total Revenue"
-          value={metrics?.totalRevenue ? `ETB ${metrics.totalRevenue.toLocaleString()}` : 'ETB 0'}
-          change={metrics?.revenueChange || '+0%'}
-          trend={metrics?.revenueChange?.startsWith('+') ? 'up' : 'down'}
-          icon={<CurrencyDollarIcon className="h-6 w-6" />}
-          color="green"
-        />
+        <div className="group bg-white p-7 rounded-[2rem] shadow-premium hover:shadow-premium-hover transition-all duration-300 border border-secondary-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className="p-3 bg-status-success/10 rounded-2xl group-hover:bg-status-success group-hover:text-white transition-colors duration-300">
+              <CurrencyDollarIcon className="h-6 w-6 text-status-success group-hover:text-white" />
+            </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-status-success/10 text-status-success text-[10px] font-black uppercase tracking-wider">
+              <ArrowTrendingUpIcon className="h-3 w-3" />
+              {metrics?.revenueChange || '0%'}
+            </div>
+          </div>
+          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+            {metrics?.totalRevenue ? `ETB ${metrics.totalRevenue.toLocaleString()}` : 'ETB 0'}
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Total Aggregate Revenue</p>
+        </div>
 
-        <KPICard
-          title="Active Policies"
-          value={metrics?.activePolicies || 0}
-          change={metrics?.policiesChange || '+0%'}
-          trend={metrics?.policiesChange?.startsWith('+') ? 'up' : 'down'}
-          icon={<DocumentCheckIcon className="h-6 w-6" />}
-          color="blue"
-        />
+        <div className="group bg-white p-7 rounded-[2rem] shadow-premium hover:shadow-premium-hover transition-all duration-300 border border-secondary-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className="p-3 bg-primary-50 rounded-2xl group-hover:bg-primary-900 group-hover:text-white transition-colors duration-300">
+              <ShieldCheckIcon className="h-6 w-6 text-primary-600 group-hover:text-white" />
+            </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary-50 text-primary-600 text-[10px] font-black uppercase tracking-wider">
+              {metrics?.policiesChange || '0%'}
+            </div>
+          </div>
+          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+            {metrics?.activePolicies || 0}
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Active Underwritten Policies</p>
+        </div>
 
-        <KPICard
-          title="Pending Claims"
-          value={metrics?.pendingClaims || 0}
-          change={metrics?.claimsChange || '+0%'}
-          trend={metrics?.claimsChange?.startsWith('+') ? 'up' : 'down'}
-          icon={<ExclamationTriangleIcon className="h-6 w-6" />}
-          color="orange"
-        />
+        <div className="group bg-white p-7 rounded-[2rem] shadow-premium hover:shadow-premium-hover transition-all duration-300 border border-secondary-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className="p-3 bg-status-warning/10 rounded-2xl group-hover:bg-status-warning group-hover:text-white transition-colors duration-300">
+              <ExclamationTriangleIcon className="h-6 w-6 text-status-warning group-hover:text-white" />
+            </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-status-warning/10 text-status-warning text-[10px] font-black uppercase tracking-wider">
+              {metrics?.claimsChange || '0%'}
+            </div>
+          </div>
+          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+            {metrics?.pendingClaims || 0}
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Claims Awaiting Verification</p>
+        </div>
 
-        <KPICard
-          title="System Health"
-          value={data.systemHealth?.status === 'healthy' ? 'Good' : 'Issues'}
-          change={null}
-          trend={null}
-          icon={<ShieldCheckIcon className="h-6 w-6" />}
-          color={data.systemHealth?.status === 'healthy' ? 'green' : 'red'}
-        />
+        <div className="group bg-white p-7 rounded-[2rem] shadow-premium hover:shadow-premium-hover transition-all duration-300 border border-secondary-100">
+          <div className="flex items-center justify-between mb-6">
+            <div className={clsx(
+              "p-3 rounded-2xl transition-colors duration-300",
+              data.systemHealth?.status === 'healthy' ? "bg-status-success/10 group-hover:bg-status-success" : "bg-status-error/10 group-hover:bg-status-error"
+            )}>
+              <ShieldCheckIcon className={clsx(
+                "h-6 w-6 group-hover:text-white",
+                data.systemHealth?.status === 'healthy' ? "text-status-success" : "text-status-error"
+              )} />
+            </div>
+            <span className={clsx(
+              "text-[10px] font-black uppercase tracking-widest",
+              data.systemHealth?.status === 'healthy' ? "text-status-success" : "text-status-error"
+            )}>
+              System Resilience
+            </span>
+          </div>
+          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+            {data.systemHealth?.status === 'healthy' ? 'OPTIMAL' : 'DEGRADED'}
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Core Infrastructure Status</p>
+        </div>
       </div>
 
-      {/* Quick Actions */}
-      <Card className="p-6 bg-slate-900 border-none shadow-2xl overflow-hidden relative group">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600/20 to-transparent pointer-events-none"></div>
-        <h3 className="text-lg font-bold text-white mb-6 relative z-10 flex items-center gap-2">
-          <ShieldCheckIcon className="h-5 w-5 text-primary-400" />
-          Administrative Quick Actions
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
-          <Button
-            onClick={() => navigate('/dashboard/policies/new')}
-            className="h-24 flex flex-col items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 border-none shadow-lg transform transition hover:-translate-y-1 rounded-2xl"
-          >
-            <PlusIcon className="h-7 w-7" />
-            <span className="text-xs font-black uppercase tracking-widest">New Policy</span>
-          </Button>
-          <Button
-            onClick={() => setActiveTab('users')}
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center gap-2 text-white border-white/20 hover:bg-white/10 hover:border-white shadow-lg transform transition hover:-translate-y-1 rounded-2xl"
-          >
-            <UserGroupIcon className="h-7 w-7" />
-            <span className="text-xs font-black uppercase tracking-widest">Manage Users</span>
-          </Button>
-          <Button
-            onClick={() => setActiveTab('analytics')}
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center gap-2 text-white border-white/20 hover:bg-white/10 hover:border-white shadow-lg transform transition hover:-translate-y-1 rounded-2xl"
-          >
-            <ChartPieIcon className="h-7 w-7" />
-            <span className="text-xs font-black uppercase tracking-widest">View Analytics</span>
-          </Button>
-          <Button
-            onClick={() => setActiveTab('system')}
-            variant="outline"
-            className="h-24 flex flex-col items-center justify-center gap-2 text-white border-white/20 hover:bg-white/10 hover:border-white shadow-lg transform transition hover:-translate-y-1 rounded-2xl"
-          >
-            <Cog6ToothIcon className="h-7 w-7" />
-            <span className="text-xs font-black uppercase tracking-widest">System Health</span>
-          </Button>
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card title="Policy Portfolio Distribution">
-          <div className="h-64 mt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={charts?.policyDistribution || []}
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {(charts?.policyDistribution || []).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'][index % 5]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+      {/* Quick Access Control Panel */}
+      <div className="relative overflow-hidden bg-primary-900 p-10 md:p-14 rounded-[3rem] shadow-premium">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none"></div>
+        <div className="relative z-10">
+          <div className="flex items-center gap-4 mb-10">
+            <div className="p-3 bg-accent-500 rounded-2xl">
+              <Cog6ToothIcon className="h-7 w-7 text-primary-900" />
+            </div>
+            <div>
+              <h3 className="text-2xl font-display font-black text-white tracking-tight leading-none">Management Shortcuts</h3>
+              <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[2px] mt-2">Executive Access Tier</p>
+            </div>
           </div>
-          <div className="flex justify-center gap-4 mt-2 flex-wrap">
-            {(charts?.policyDistribution || []).map((entry, index) => (
-              <div key={index} className="flex items-center gap-1">
-                <div className="h-2 w-2 rounded-full" style={{ backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'][index % 5] }}></div>
-                <span className="text-[10px] font-bold text-gray-500 uppercase">{entry.name}</span>
-              </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { label: 'Underwrite Policy', icon: PlusIcon, color: 'bg-accent-600', link: '/dashboard/policies/new' },
+              { label: 'Directory Control', icon: UserGroupIcon, color: 'bg-white/10', action: () => setActiveTab('users') },
+              { label: 'Deep Analytics', icon: ChartPieIcon, color: 'bg-white/10', action: () => setActiveTab('analytics') },
+              { label: 'Core Infrastructure', icon: Cog6ToothIcon, color: 'bg-white/10', action: () => setActiveTab('system') },
+            ].map((action, idx) => (
+              <motion.button
+                whileHover={{ y: -5 }}
+                key={idx}
+                onClick={action.link ? () => navigate(action.link) : action.action}
+                className={clsx(
+                  "p-8 rounded-[2rem] flex flex-col items-center justify-center gap-4 transition-all border border-white/5 group relative overflow-hidden",
+                  action.color
+                )}
+              >
+                <div className="p-4 bg-white/10 rounded-2xl group-hover:scale-110 group-hover:bg-white group-hover:text-primary-900 transition-all">
+                  <action.icon className="h-8 w-8 text-white group-hover:text-primary-900" />
+                </div>
+                <span className="text-[11px] font-black uppercase tracking-[2px] text-white text-center leading-tight">
+                  {action.label}
+                </span>
+              </motion.button>
             ))}
           </div>
-        </Card>
+        </div>
+      </div>
 
-        {/* Recent Claims Tracker */}
-        <Card title="Recent Claims (Live)">
-          <div className="space-y-4 mt-4">
-            {(recentClaims && recentClaims.length > 0) ? recentClaims.map(claim => (
-              <div key={claim.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 bg-white rounded-lg shadow-sm flex items-center justify-center font-black text-sm text-primary-600 border border-gray-100">
-                    {claim.type[0]}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="space-y-6">
+          <div className="flex justify-between items-end px-2">
+            <div>
+              <h3 className="text-2xl font-display font-black text-primary-900 leading-none">Portfolio Distribution</h3>
+              <p className="text-secondary-400 font-bold text-xs uppercase tracking-widest mt-2">Line of Business Analytics</p>
+            </div>
+          </div>
+          <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-secondary-100">
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={charts?.policyDistribution || []}
+                    innerRadius={70}
+                    outerRadius={95}
+                    paddingAngle={8}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {(charts?.policyDistribution || []).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#102A43', border: 'none', borderRadius: '16px', color: '#fff', fontSize: '12px' }}
+                    itemStyle={{ color: '#fff' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-8 px-4">
+              {(charts?.policyDistribution || []).map((entry, index) => (
+                <div key={index} className="flex items-center gap-3 p-3 rounded-2xl bg-secondary-50 border border-secondary-100/50">
+                  <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5] }}></div>
+                  <div className="flex-1">
+                    <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest leading-none mb-1">{entry.name}</p>
+                    <p className="text-sm font-black text-primary-900 leading-none">{entry.value} Items</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Claims Registry */}
+        <div className="space-y-6">
+          <div className="flex justify-between items-end px-2">
+            <div>
+              <h3 className="text-2xl font-display font-black text-primary-900 leading-none">Claims Registry</h3>
+              <p className="text-secondary-400 font-bold text-xs uppercase tracking-widest mt-2">Live Claims Feed</p>
+            </div>
+            <button onClick={() => setActiveTab('claims')} className="text-[11px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-colors">
+              Full Registry
+            </button>
+          </div>
+          <div className="bg-white p-8 rounded-[2.5rem] shadow-premium border border-secondary-100 space-y-4">
+            {(recentClaims && recentClaims.length > 0) ? recentClaims.map((claim, idx) => (
+              <motion.div
+                whileHover={{ x: 5 }}
+                key={claim.id}
+                className="flex items-center justify-between p-5 bg-secondary-50/50 rounded-3xl border border-secondary-100 hover:bg-white hover:shadow-premium-hover transition-all duration-300"
+              >
+                <div className="flex items-center gap-5">
+                  <div className="h-12 w-12 bg-white rounded-2xl shadow-sm flex items-center justify-center font-black text-sm text-primary-900 border border-secondary-100">
+                    {claim.type[0].toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-gray-900">{claim.id}</p>
-                    <p className="text-[10px] text-gray-400 uppercase font-black tracking-tight">{claim.type} Insurance</p>
+                    <p className="text-base font-black text-primary-900 leading-tight">Ref: {claim.id}</p>
+                    <p className="text-[10px] text-secondary-400 uppercase font-black tracking-[1px] mt-1">{claim.type} Coverage</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-black text-slate-800">ETB {claim.amount}</p>
-                  <span className={`text-[10px] font-bold uppercase ${claim.status === 'approved' ? 'text-emerald-600' :
-                    claim.status === 'rejected' ? 'text-rose-600' :
-                      'text-amber-600'
-                    }`}>{claim.status}</span>
+                  <p className="text-lg font-display font-black text-primary-900 leading-none">ETB {claim.amount?.toLocaleString()}</p>
+                  <span className={clsx(
+                    "inline-block mt-2 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest leading-none",
+                    claim.status === 'approved' ? 'bg-status-success/10 text-status-success' :
+                      claim.status === 'rejected' ? 'bg-status-error/10 text-status-error' :
+                        'bg-status-warning/10 text-status-warning'
+                  )}>
+                    {claim.status}
+                  </span>
                 </div>
-              </div>
+              </motion.div>
             )) : (
-              <div className="text-center py-8 text-gray-400 font-bold text-sm italic">No recent claims filed</div>
+              <div className="flex flex-col items-center justify-center py-20 bg-secondary-50/30 rounded-3xl border-2 border-dashed border-secondary-200">
+                <ExclamationTriangleIcon className="h-12 w-12 text-secondary-200 mb-4" />
+                <p className="text-secondary-400 font-black uppercase tracking-widest text-xs">No Recent Claims Activity</p>
+              </div>
             )}
-            <button onClick={() => setActiveTab('claims')} className="w-full py-3 text-[10px] font-black text-primary-600 hover:bg-primary-50 rounded-xl transition-all uppercase tracking-widest border border-dashed border-primary-200 mt-2">
-              View Full Claims Registry
-            </button>
           </div>
-        </Card>
+        </div>
       </div>
 
-      {/* Recent Activity Log */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <ClockIcon className="h-5 w-5 text-gray-400" />
-          Real-Time Audit Feed
+      {/* Enterprise Audit Feed */}
+      <div className="space-y-6">
+        <h3 className="text-2xl font-display font-black text-primary-900 px-2 tracking-tight leading-none flex items-center gap-3">
+          <ClockIcon className="h-7 w-7 text-secondary-300" />
+          Enterprise Audit Feed
         </h3>
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4">
           {data.recentActivity?.map((activity, index) => (
-            <div key={index} className="flex items-start gap-4 p-4 border-l-4 border-primary-500 bg-slate-50 rounded-r-2xl group hover:bg-white transition-all shadow-sm">
-              <div className={`p-2.5 rounded-xl shadow-inner ${activity.type === 'policy_created' ? 'bg-green-100 text-green-600' :
-                activity.type === 'user_registered' ? 'bg-blue-100 text-blue-600' :
-                  activity.type === 'claim_submitted' ? 'bg-orange-100 text-orange-600' :
-                    activity.type === 'payment_processed' ? 'bg-emerald-100 text-emerald-600' :
-                      'bg-gray-100 text-gray-600'
-                }`}>
-                {activity.type === 'policy_created' && <ShieldCheckIcon className="h-5 w-5" />}
-                {activity.type === 'user_registered' && <UserGroupIcon className="h-5 w-5" />}
-                {activity.type === 'claim_submitted' && <ClipboardDocumentCheckIcon className="h-5 w-5" />}
-                {activity.type === 'payment_processed' && <CurrencyDollarIcon className="h-5 w-5" />}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              key={index}
+              className="flex items-start gap-6 p-6 bg-white border border-secondary-100 rounded-[2.5rem] group hover:shadow-premium transition-all duration-300 relative overflow-hidden"
+            >
+              <div className={clsx(
+                "p-4 rounded-2xl shadow-lg transition-transform group-hover:scale-110 duration-300",
+                activity.type === 'policy_created' ? 'bg-status-success/10 text-status-success' :
+                  activity.type === 'user_registered' ? 'bg-status-info/10 text-status-info' :
+                    activity.type === 'claim_submitted' ? 'bg-status-warning/10 text-status-warning' :
+                      'bg-secondary-100 text-secondary-600'
+              )}>
+                {activity.type === 'policy_created' && <ShieldCheckIcon className="h-6 w-6" />}
+                {activity.type === 'user_registered' && <UserGroupIcon className="h-6 w-6" />}
+                {activity.type === 'claim_submitted' && <ClipboardDocumentCheckIcon className="h-6 w-6" />}
+                {activity.type === 'payment_processed' && <CurrencyDollarIcon className="h-6 w-6" />}
               </div>
-              <div className="flex-1">
-                <div className="flex justify-between items-start">
-                  <p className="text-sm font-bold text-slate-800 leading-tight">{activity.description}</p>
+              <div className="flex-1 pt-1">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <p className="text-lg font-bold text-primary-900 leading-tight tracking-tight">{activity.description}</p>
+                    <div className="flex items-center gap-3 mt-2">
+                      <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest">{moment(activity.timestamp).fromNow()}</p>
+                      <span className="w-1 h-1 rounded-full bg-secondary-200"></span>
+                      <p className="text-[10px] font-black text-accent-600 uppercase tracking-widest hover:underline cursor-pointer">Audit Record</p>
+                    </div>
+                  </div>
                   {activity.amount && (
-                    <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+                    <div className="bg-primary-900 text-accent-400 px-5 py-2 rounded-2xl border border-white/5 font-display font-black text-sm">
                       ETB {activity.amount.toLocaleString()}
-                    </span>
+                    </div>
                   )}
                 </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{moment(activity.timestamp).fromNow()}</p>
-                  <span className="h-1 w-1 bg-slate-200 rounded-full"></span>
-                  <p className="text-[10px] text-primary-500 font-bold hover:underline cursor-pointer">Explore Event</p>
-                </div>
               </div>
-            </div>
-          )) || <div className="text-center py-4 text-gray-400 italic">No recent system activity</div>}
+            </motion.div>
+          )) || <div className="text-center py-20 bg-white rounded-[2.5rem] border border-secondary-100 text-secondary-400 font-black uppercase tracking-widest text-sm">Operational Feed Vacant</div>}
         </div>
-      </Card>
+      </div>
     </div>
   );
 };
@@ -593,82 +704,134 @@ const UsersTab = ({ searchFilters, onSearch, handleBulkAction }) => {
   };
 
   const userColumns = [
-    { key: 'fullName', label: 'Name', sortable: true },
-    { key: 'email', label: 'Email', sortable: true },
-    { key: 'role', label: 'Role', sortable: true },
     {
-      key: 'isActive', label: 'Status', sortable: true,
+      key: 'fullName',
+      label: 'Identity',
+      sortable: true,
+      render: (value, row) => (
+        <div className="flex items-center gap-4">
+          <div className="h-10 w-10 rounded-2xl bg-primary-100 text-primary-900 flex items-center justify-center font-black text-xs shadow-sm shadow-primary-900/5 uppercase">
+            {value.split(' ').map(n => n[0]).join('')}
+          </div>
+          <div>
+            <p className="font-bold text-primary-900 leading-tight">{value}</p>
+            <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-0.5">ID: {row._id.slice(-8)}</p>
+          </div>
+        </div>
+      )
+    },
+    { key: 'email', label: 'Email Address', sortable: true },
+    {
+      key: 'role',
+      label: 'Privilege Level',
+      sortable: true,
       render: (value) => (
-        <span className={`px-2 py-1 rounded text-xs font-bold ${value ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-          }`}>
-          {value ? 'Active' : 'Inactive'}
+        <span className="px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest bg-secondary-100 text-secondary-700 border border-secondary-200">
+          {value}
         </span>
       )
     },
     {
-      key: 'createdAt', label: 'Joined', sortable: true,
-      render: (value) => moment(value).format('MMM D, YYYY')
+      key: 'isActive', label: 'Access Status', sortable: true,
+      render: (value) => (
+        <span className={clsx(
+          "px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest border",
+          value ? 'bg-status-success/10 text-status-success border-status-success/20' : 'bg-status-error/10 text-status-error border-status-error/20'
+        )}>
+          {value ? 'Authorized' : 'Suspended'}
+        </span>
+      )
     },
     {
-      key: 'actions', label: 'Actions',
+      key: 'createdAt', label: 'Registry Date', sortable: true,
+      render: (value) => <span className="text-secondary-500 font-medium text-xs">{moment(value).format('MMM D, YYYY')}</span>
+    },
+    {
+      key: 'actions', label: 'Management',
       render: (value, row) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/users/${row._id}`); }}>
-            <EyeIcon className="h-4 w-4" />
-          </Button>
-          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/users/${row._id}/edit`); }}>
-            <PencilIcon className="h-4 w-4" />
-          </Button>
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/users/${row._id}`); }}
+            className="p-2.5 rounded-xl bg-white border border-secondary-200 text-secondary-600 hover:text-primary-900 hover:bg-secondary-50 transition-all shadow-sm"
+          >
+            <EyeIcon className="h-4.5 w-4.5" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/users/${row._id}/edit`); }}
+            className="p-2.5 rounded-xl bg-white border border-secondary-200 text-secondary-600 hover:text-primary-900 hover:bg-secondary-50 transition-all shadow-sm"
+          >
+            <PencilIcon className="h-4.5 w-4.5" />
+          </button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center gap-4">
-        <div className="flex-1">
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="flex-1 w-full max-w-2xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
           <AdvancedSearch
             onSearch={onSearch}
             filters={searchFilters}
-            placeholder="Search users by name, email, or ID..."
+            placeholder="Query directory by identity, email, or registry ID..."
           />
         </div>
-        <Button onClick={() => navigate('/dashboard/users/new')} className="whitespace-nowrap">
-          <PlusIcon className="h-5 w-5 mr-1" />
-          Add User
+        <Button
+          onClick={() => navigate('/dashboard/users/new')}
+          className="bg-primary-900 text-white rounded-[1.25rem] px-8 py-4 shadow-xl shadow-primary-900/10 transition-transform active:scale-95 whitespace-nowrap"
+        >
+          <PlusIcon className="h-5 w-5 mr-2" />
+          Onboard Identity
         </Button>
       </div>
 
       {selectedUsers.length > 0 && (
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-600">
-              {selectedUsers.length} users selected
-            </span>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={() => handleBulkAction('activate')}>
-                Activate
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => handleBulkAction('deactivate')}>
-                Deactivate
-              </Button>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-primary-900 text-white p-6 rounded-[2rem] shadow-premium flex items-center justify-between"
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 bg-white/10 rounded-2xl flex items-center justify-center font-black text-lg">
+              {selectedUsers.length}
+            </div>
+            <div>
+              <p className="font-display font-black tracking-tight text-lg">Batch Identities Selected</p>
+              <p className="text-white/40 text-[10px] font-black uppercase tracking-[2px] mt-0.5">Administrative Control Tier</p>
             </div>
           </div>
-        </Card>
+          <div className="flex gap-3">
+            <button
+              onClick={() => handleBulkAction('activate')}
+              className="px-6 py-2.5 bg-accent-600 text-white border border-accent-400/50 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-accent-700 transition-colors"
+            >
+              Batch Authorize
+            </button>
+            <button
+              onClick={() => handleBulkAction('deactivate')}
+              className="px-6 py-2.5 bg-white/5 border border-white/20 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-white/10 transition-colors"
+            >
+              Batch Suspend
+            </button>
+          </div>
+        </motion.div>
       )}
 
-      <DataTable
-        columns={userColumns}
-        data={users}
-        loading={loading}
-        pagination={pagination}
-        selectable={true}
-        selectedRows={selectedUsers}
-        onSelectionChange={setSelectedUsers}
-        onRowClick={(row) => navigate(`/dashboard/users/${row._id}`)}
-        onPageChange={(page) => onSearch({ ...searchFilters, page })}
-      />
+      <div className="bg-white rounded-[2.5rem] shadow-premium border border-secondary-100 overflow-hidden px-4 py-2">
+        <DataTable
+          columns={userColumns}
+          data={users}
+          loading={loading}
+          pagination={pagination}
+          selectable={true}
+          selectedRows={selectedUsers}
+          onSelectionChange={setSelectedUsers}
+          onRowClick={(row) => navigate(`/dashboard/users/${row._id}`)}
+          onPageChange={(page) => onSearch({ ...searchFilters, page })}
+          premium={true}
+        />
+      </div>
     </div>
   );
 };
@@ -697,83 +860,125 @@ const PoliciesTab = ({ searchFilters, onSearch, handleBulkAction }) => {
   };
 
   const policyColumns = [
-    { key: 'policyNumber', label: 'Policy Number', sortable: true },
-    { key: 'productName', label: 'Product', sortable: true },
     {
-      key: 'status', label: 'Status', sortable: true,
+      key: 'policyNumber',
+      label: 'Security Instrument',
+      sortable: true,
       render: (value) => (
-        <span className={`px-2 py-1 rounded text-xs font-bold ${value === 'active' ? 'bg-green-100 text-green-800' :
-          value === 'pending_payment' ? 'bg-yellow-100 text-yellow-800 animate-pulse' :
-            value === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-              value === 'expired' ? 'bg-gray-100 text-gray-800' :
-                'bg-red-100 text-red-800'
-          }`}>
+        <span className="font-black text-primary-900 tracking-tight">{value}</span>
+      )
+    },
+    {
+      key: 'productName',
+      label: 'Coverage Artifact',
+      sortable: true,
+      render: (value) => (
+        <span className="px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest bg-secondary-50 text-secondary-600 border border-secondary-100">
+          {value}
+        </span>
+      )
+    },
+    {
+      key: 'status', label: 'Underwriting Status', sortable: true,
+      render: (value) => (
+        <span className={clsx(
+          "px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest border",
+          value === 'active' ? 'bg-status-success/10 text-status-success border-status-success/20' :
+            (value === 'pending_payment' || value === 'pending' || value === 'under_review') ? 'bg-status-warning/10 text-status-warning border-status-warning/20' :
+              value === 'expired' ? 'bg-secondary-100 text-secondary-500 border-secondary-200' :
+                'bg-status-error/10 text-status-error border-status-error/20'
+        )}>
           {value?.replace('_', ' ')}
         </span>
       )
     },
     {
-      key: 'sumInsured', label: 'Sum Insured',
-      render: (value) => `$${value?.toLocaleString() || 0}`
+      key: 'sumInsured', label: 'Aggregated Exposure',
+      render: (value) => <span className="font-bold text-primary-900">Birr {value?.toLocaleString() || 0}</span>
     },
     {
-      key: 'premiumBreakdown.totalPayable', label: 'Premium',
-      render: (value, row) => `$${row.premiumBreakdown?.totalPayable?.toLocaleString() || 0}`
+      key: 'premiumBreakdown.totalPayable', label: 'Premium Valuation',
+      render: (value, row) => <span className="font-bold text-secondary-700">Birr {row.premiumBreakdown?.totalPayable?.toLocaleString() || 0}</span>
     },
     {
-      key: 'customerId', label: 'Customer',
-      render: (value) => value?.fullName || 'Unknown'
+      key: 'customerId', label: 'Principal Holder',
+      render: (value) => <span className="text-secondary-500 font-medium">{value?.fullName || 'Anonymous Entity'}</span>
     },
     {
-      key: 'actions', label: 'Actions',
+      key: 'actions', label: 'Control',
       render: (value, row) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => navigate(`/dashboard/policies/${row._id}`)}>
-            <EyeIcon className="h-4 w-4" />
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => navigate(`/dashboard/policies/${row._id}/edit`)}>
-            <PencilIcon className="h-4 w-4" />
-          </Button>
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/policies/${row._id}`); }}
+            className="p-2.5 rounded-xl bg-white border border-secondary-200 text-secondary-600 hover:text-primary-900 hover:bg-secondary-50 transition-all shadow-sm"
+          >
+            <EyeIcon className="h-4.5 w-4.5" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/policies/${row._id}/edit`); }}
+            className="p-2.5 rounded-xl bg-white border border-secondary-200 text-secondary-600 hover:text-primary-900 hover:bg-secondary-50 transition-all shadow-sm"
+          >
+            <PencilIcon className="h-4.5 w-4.5" />
+          </button>
         </div>
       )
     }
   ];
 
   return (
-    <div className="space-y-6">
-      <AdvancedSearch
-        onSearch={onSearch}
-        filters={searchFilters}
-        placeholder="Search policies by number, customer, or product..."
-      />
+    <div className="space-y-8">
+      <div className="flex-1 w-full max-w-4xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
+        <AdvancedSearch
+          onSearch={onSearch}
+          filters={searchFilters}
+          placeholder="Query instruments by number, holder, or coverage artifact..."
+        />
+      </div>
 
       {selectedPolicies.length > 0 && (
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-600">
-              {selectedPolicies.length} policies selected
-            </span>
-            <div className="flex gap-2">
-              <Button size="sm" onClick={() => handleBulkAction('approve')}>
-                Approve
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => handleBulkAction('reject')}>
-                Reject
-              </Button>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-primary-900 text-white p-6 rounded-[2rem] shadow-premium flex items-center justify-between"
+        >
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 bg-white/10 rounded-2xl flex items-center justify-center font-black text-lg">
+              {selectedPolicies.length}
+            </div>
+            <div>
+              <p className="font-display font-black tracking-tight text-lg">Batch Policy Actions</p>
+              <p className="text-white/40 text-[10px] font-black uppercase tracking-[2px] mt-0.5">Underwriting Protocol Tier</p>
             </div>
           </div>
-        </Card>
+          <div className="flex gap-3">
+            <button
+              onClick={() => handleBulkAction('approve')}
+              className="px-6 py-2.5 bg-accent-600 text-white border border-accent-400/50 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-accent-700 transition-colors"
+            >
+              Batch Validate
+            </button>
+            <button
+              onClick={() => handleBulkAction('reject')}
+              className="px-6 py-2.5 bg-white/5 border border-white/20 text-white rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-white/10 transition-colors"
+            >
+              Batch Invalidate
+            </button>
+          </div>
+        </motion.div>
       )}
 
-      <DataTable
-        columns={policyColumns}
-        data={policies}
-        loading={loading}
-        selectable={true}
-        selectedRows={selectedPolicies}
-        onSelectionChange={setSelectedPolicies}
-        onRowClick={(row) => navigate(`/dashboard/policies/${row._id}`)}
-      />
+      <div className="bg-white rounded-[2.5rem] shadow-premium border border-secondary-100 overflow-hidden px-4 py-2">
+        <DataTable
+          columns={policyColumns}
+          data={policies}
+          loading={loading}
+          selectable={true}
+          selectedRows={selectedPolicies}
+          onSelectionChange={setSelectedPolicies}
+          onRowClick={(row) => navigate(`/dashboard/policies/${row._id}`)}
+          premium={true}
+        />
+      </div>
     </div>
   );
 };
@@ -805,47 +1010,57 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
   };
 
   const claimColumns = [
-    { key: 'claimNumber', label: 'Claim Number', sortable: true },
     {
-      key: 'policyId', label: 'Policy',
-      render: (val) => val?.policyNumber || 'N/A'
+      key: 'claimNumber',
+      label: 'Incident ID',
+      sortable: true,
+      render: (value) => <span className="font-black text-primary-900">{value}</span>
     },
     {
-      key: 'incidentDate', label: 'Date', sortable: true,
-      render: (val) => val ? moment(val).format('MMM D, YYYY') : 'Unknown'
+      key: 'policyId', label: 'Security Link',
+      render: (val) => <span className="text-secondary-500 font-medium">{val?.policyNumber || 'N/A'}</span>
     },
     {
-      key: 'status', label: 'Status', sortable: true,
+      key: 'incidentDate', label: 'Occurrence Date', sortable: true,
+      render: (val) => <span className="text-secondary-400 font-medium text-xs">{val ? moment(val).format('MMM D, YYYY') : 'Unknown'}</span>
+    },
+    {
+      key: 'status', label: 'Adjudication Status', sortable: true,
       render: (val) => (
-        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-tighter ${val === 'approved' ? 'bg-emerald-100 text-emerald-700' :
-          val === 'rejected' ? 'bg-rose-100 text-rose-700' :
-            val === 'pending' ? 'bg-amber-100 text-amber-700' :
-              'bg-slate-100 text-slate-700'
-          }`}>
+        <span className={clsx(
+          "px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest border",
+          val === 'approved' ? 'bg-status-success/10 text-status-success border-status-success/20' :
+            val === 'rejected' ? 'bg-status-error/10 text-status-error border-status-error/20' :
+              val === 'pending' ? 'bg-status-warning/10 text-status-warning border-status-warning/20' :
+                'bg-secondary-100 text-secondary-500 border-secondary-200'
+        )}>
           {val}
         </span>
       )
     },
     {
-      key: 'estimatedLoss', label: 'Loss Type',
+      key: 'estimatedLoss', label: 'Exposure Valuation',
       render: (_, row) => (
         <div>
-          <p className="text-[10px] font-black text-slate-500 uppercase">{row.typeOfLoss || 'General'}</p>
-          <p className="text-xs font-bold text-slate-800">ETB {row.estimatedLoss?.toLocaleString() || '0'}</p>
+          <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest">{row.typeOfLoss || 'General Incident'}</p>
+          <p className="text-sm font-black text-primary-900 mt-0.5">Birr {row.estimatedLoss?.toLocaleString() || '0'}</p>
         </div>
       )
     },
     {
-      key: 'customerId', label: 'Customer',
-      render: (val) => val?.fullName || 'Anonymous'
+      key: 'customerId', label: 'Reporting Party',
+      render: (val) => <span className="text-secondary-600 font-bold">{val?.fullName || 'Anonymous Identity'}</span>
     },
     {
-      key: 'actions', label: 'Actions',
+      key: 'actions', label: 'Management',
       render: (_, row) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/claims/${row._id}`); }}>
-            Manage
-          </Button>
+          <button
+            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/claims/${row._id}`); }}
+            className="px-5 py-2 rounded-xl bg-primary-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-black transition-colors shadow-lg shadow-primary-900/10"
+          >
+            Adjudicate
+          </button>
         </div>
       )
     }
@@ -853,28 +1068,34 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
 
   if (error) {
     return (
-      <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
-        <ExclamationTriangleIcon className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500 font-bold mb-4">{error}</p>
-        <Button onClick={fetchClaims} variant="outline">Retry Fetch</Button>
+      <div className="text-center py-24 bg-white rounded-[2.5rem] border border-secondary-100 shadow-premium">
+        <ExclamationTriangleIcon className="h-16 w-16 text-status-warning mx-auto mb-6 opacity-20" />
+        <p className="text-primary-900 font-display font-black text-xl mb-4">Registry Connection Fragmented</p>
+        <p className="text-secondary-500 font-medium mb-8 max-w-md mx-auto">{error}</p>
+        <Button onClick={fetchClaims} className="bg-primary-900 text-white rounded-2xl px-8 shadow-xl">Reconnect Registry</Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <AdvancedSearch
-        onSearch={onSearch}
-        filters={searchFilters}
-        placeholder="Search claims by number, policy, or customer..."
-      />
+    <div className="space-y-8">
+      <div className="flex-1 w-full max-w-4xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
+        <AdvancedSearch
+          onSearch={onSearch}
+          filters={searchFilters}
+          placeholder="Query registry by incident ID, instrument link, or reporting party..."
+        />
+      </div>
 
-      <DataTable
-        columns={claimColumns}
-        data={claims}
-        loading={loading}
-        onRowClick={(row) => navigate(`/dashboard/claims/${row._id}`)}
-      />
+      <div className="bg-white rounded-[2.5rem] shadow-premium border border-secondary-100 overflow-hidden px-4 py-2">
+        <DataTable
+          columns={claimColumns}
+          data={claims}
+          loading={loading}
+          onRowClick={(row) => navigate(`/dashboard/claims/${row._id}`)}
+          premium={true}
+        />
+      </div>
     </div>
   );
 };
@@ -885,12 +1106,12 @@ const ReportsTab = () => {
   const [generating, setGenerating] = useState({});
 
   const availableReports = [
-    { id: 'policy_summary', name: 'Policy Summary Report', description: 'Comprehensive overview of all policies' },
-    { id: 'claims_report', name: 'Claims Analysis Report', description: 'Detailed claims statistics and trends' },
-    { id: 'financial_report', name: 'Financial Performance Report', description: 'Revenue, expenses, and profitability' },
-    { id: 'agent_performance', name: 'Agent Performance Report', description: 'Sales performance and commission analysis' },
-    { id: 'customer_analytics', name: 'Customer Analytics Report', description: 'Customer behavior and segmentation' },
-    { id: 'risk_assessment', name: 'Risk Assessment Report', description: 'Portfolio risk analysis and recommendations' }
+    { id: 'policy_summary', name: 'Policy Summary Report', description: 'Comprehensive overview of all policies', icon: DocumentCheckIcon },
+    { id: 'claims_report', name: 'Claims Analysis Report', description: 'Detailed claims statistics and trends', icon: ExclamationTriangleIcon },
+    { id: 'financial_report', name: 'Financial Performance Report', description: 'Revenue, expenses, and profitability', icon: CurrencyDollarIcon },
+    { id: 'agent_performance', name: 'Agent Performance Report', description: 'Sales performance and commission analysis', icon: UserGroupIcon },
+    { id: 'customer_analytics', name: 'Customer Analytics Report', description: 'Customer behavior and segmentation', icon: UsersIcon },
+    { id: 'risk_assessment', name: 'Risk Assessment Report', description: 'Portfolio risk analysis and recommendations', icon: ShieldCheckIcon }
   ];
 
   const generateReport = async (reportId, format = 'excel') => {
@@ -928,64 +1149,80 @@ const ReportsTab = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Generate Reports</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {availableReports.map((report) => (
-            <div key={report.id} className="p-4 border rounded-lg">
-              <h4 className="font-medium text-gray-900">{report.name}</h4>
-              <p className="text-sm text-gray-600 mt-1">{report.description}</p>
-              <div className="flex gap-2 mt-3">
-                <Button
-                  size="sm"
-                  onClick={() => generateReport(report.id, 'excel')}
-                  disabled={generating[report.id]}
-                >
-                  {generating[report.id] && generating[report.id] ? 'Generating...' : 'Excel'}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateReport(report.id, 'pdf')}
-                  disabled={generating[report.id]}
-                >
-                  PDF
-                </Button>
+    <div className="space-y-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {availableReports.map((report) => (
+          <motion.div
+            whileHover={{ y: -5 }}
+            key={report.id}
+            className="group bg-white p-8 rounded-[2.5rem] shadow-premium border border-secondary-100 flex flex-col justify-between"
+          >
+            <div>
+              <div className="p-4 bg-primary-50 rounded-2xl w-fit group-hover:bg-primary-900 group-hover:text-white transition-colors duration-300">
+                <report.icon className="h-7 w-7 text-primary-600 group-hover:text-white" />
               </div>
+              <h4 className="font-display font-black text-primary-900 mt-6 text-xl tracking-tight">{report.name}</h4>
+              <p className="text-secondary-400 font-medium text-sm mt-2 leading-relaxed">{report.description}</p>
             </div>
-          ))}
-        </div>
-      </Card>
+
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => generateReport(report.id, 'excel')}
+                disabled={generating[report.id]}
+                className="flex-1 px-4 py-3 bg-white border border-secondary-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-primary-900 hover:bg-secondary-50 transition-all disabled:opacity-50"
+              >
+                {generating[report.id] ? 'Compiling...' : 'Excel Matrix'}
+              </button>
+              <button
+                onClick={() => generateReport(report.id, 'pdf')}
+                disabled={generating[report.id]}
+                className="flex-1 px-4 py-3 bg-primary-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-primary-900/10 disabled:opacity-50"
+              >
+                Adobe PDF
+              </button>
+            </div>
+          </motion.div>
+        ))}
+      </div>
 
       {reports.length > 0 && (
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Recent Reports</h3>
-          <div className="space-y-3">
+        <div className="bg-primary-900 p-10 rounded-[3rem] shadow-premium relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-1/3 h-full bg-accent-500/5 blur-[80px] rounded-full pointer-events-none"></div>
+
+          <h3 className="text-xl font-display font-black text-white mb-8 flex items-center gap-3 relative z-10">
+            <ClockIcon className="h-6 w-6 text-accent-500" />
+            Recent Administrative Artifacts
+          </h3>
+
+          <div className="space-y-3 relative z-10">
             {reports.map((report) => (
-              <div key={report.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div>
-                  <p className="font-medium text-gray-900">{report.name}</p>
-                  <p className="text-sm text-gray-500">
-                    Generated {moment(report.generatedAt).fromNow()} • {report.format.toUpperCase()}
-                  </p>
+              <div key={report.id} className="flex items-center justify-between p-5 bg-white/5 backdrop-blur-md rounded-3xl border border-white/10 hover:bg-white/10 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 bg-white/10 rounded-xl flex items-center justify-center font-black text-[10px] text-white">
+                    {report.format.toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-bold text-white leading-tight">{report.name}</p>
+                    <p className="text-[10px] text-white/40 font-black uppercase tracking-widest mt-1">
+                      Finalized {moment(report.generatedAt).fromNow()}
+                    </p>
+                  </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
+                <button
                   onClick={() => {
                     const link = document.createElement('a');
                     link.href = report.blobUrl;
                     link.download = `${report.name.replace(/ /g, '_')}.${report.format === 'excel' ? 'xlsx' : 'pdf'}`;
                     link.click();
                   }}
+                  className="px-5 py-2.5 bg-accent-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-accent-700 transition-colors shadow-lg shadow-accent-600/20"
                 >
-                  Download Again
-                </Button>
+                  Retrieve
+                </button>
               </div>
             ))}
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );
@@ -1055,199 +1292,148 @@ const SystemTab = ({ systemHealth }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* System Health */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-6">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-full ${systemHealth.status === 'healthy' ? 'bg-green-100 text-green-600' :
-              systemHealth.status === 'warning' ? 'bg-yellow-100 text-yellow-600' :
-                'bg-red-100 text-red-600'
-              }`}>
-              <ShieldCheckIcon className="h-6 w-6" />
+        {[
+          { label: 'Infrastructure Status', value: systemHealth.status || 'Active', icon: ShieldCheckIcon, color: systemHealth.status === 'healthy' ? 'text-status-success' : 'text-status-error', bg: systemHealth.status === 'healthy' ? 'bg-status-success/10' : 'bg-status-error/10' },
+          { label: 'Operational Uptime', value: systemHealth.uptime || '99.99%', icon: ClockIcon, color: 'text-primary-600', bg: 'bg-primary-50' },
+          { label: 'Authenticated Sessions', value: systemMetrics.activeUsers || 0, icon: DevicePhoneMobileIcon, color: 'text-accent-600', bg: 'bg-accent-50' },
+        ].map((stat, i) => (
+          <div key={i} className="bg-white p-8 rounded-[2.5rem] shadow-premium border border-secondary-100 flex items-center gap-6">
+            <div className={clsx("p-4 rounded-2xl", stat.bg, stat.color)}>
+              <stat.icon className="h-7 w-7" />
             </div>
             <div>
-              <p className="text-sm font-medium text-gray-600">System Status</p>
-              <p className="text-lg font-bold text-gray-900 capitalize">{systemHealth.status || 'Unknown'}</p>
+              <p className="text-[10px] font-black uppercase tracking-[2px] text-secondary-400 leading-none mb-2">{stat.label}</p>
+              <p className="text-2xl font-display font-black text-primary-900 leading-none capitalize">{stat.value}</p>
             </div>
           </div>
-        </Card>
-
-        <Card className="p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-full bg-blue-100 text-blue-600">
-              <ClockIcon className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-gray-600">Uptime</p>
-              <p className="text-lg font-bold text-gray-900">{systemHealth.uptime || 'N/A'}</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-full bg-purple-100 text-purple-600">
-              <DevicePhoneMobileIcon className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-gray-600">Active Users</p>
-              <p className="text-lg font-bold text-gray-900">{systemMetrics.activeUsers || 0}</p>
-            </div>
-          </div>
-        </Card>
+        ))}
       </div>
 
-      {/* Global Configuration */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Cog6ToothIcon className="h-5 w-5 text-gray-400" />
-          Portal Configuration & Control
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        {/* Global Configuration */}
+        <div className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100">
+          <h3 className="text-xl font-display font-black text-primary-900 mb-8 flex items-center gap-3">
+            <Cog6ToothIcon className="h-6 w-6 text-secondary-300" />
+            Control Parameters
+          </h3>
           <div className="space-y-6">
-            <div>
-              <label className="flex items-center justify-between group cursor-pointer p-3 rounded-lg border border-gray-100 hover:bg-slate-50 transition-colors">
-                <div>
-                  <p className="text-sm font-bold text-gray-900">Maintenance Mode</p>
-                  <p className="text-xs text-gray-500">Temporarily disable public access and login.</p>
-                </div>
+            <div className="flex items-center justify-between p-5 bg-secondary-50/50 rounded-3xl border border-secondary-100">
+              <div>
+                <p className="font-bold text-primary-900 text-sm">Enterprise Maintenance</p>
+                <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-0.5">Global access restriction</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
                   checked={config.maintenance_mode}
                   onChange={(e) => handleConfigChange('maintenance_mode', e.target.checked)}
-                  className="h-5 w-5 rounded border-gray-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
+                  className="sr-only peer"
                 />
+                <div className="w-12 h-6 bg-secondary-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-900"></div>
               </label>
             </div>
-            <div>
-              <label className="flex items-center justify-between group cursor-pointer p-3 rounded-lg border border-gray-100 hover:bg-slate-50 transition-colors">
-                <div>
-                  <p className="text-sm font-bold text-gray-900">Self-Registration</p>
-                  <p className="text-xs text-gray-500">Allow new customers to create accounts.</p>
-                </div>
+
+            <div className="flex items-center justify-between p-5 bg-secondary-50/50 rounded-3xl border border-secondary-100">
+              <div>
+                <p className="font-bold text-primary-900 text-sm">Autonomous Registration</p>
+                <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-0.5">Self-onboarding for principals</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
                   checked={config.self_registration}
                   onChange={(e) => handleConfigChange('self_registration', e.target.checked)}
-                  className="h-5 w-5 rounded border-gray-300 text-primary-600 focus:ring-primary-500 cursor-pointer"
+                  className="sr-only peer"
                 />
+                <div className="w-12 h-6 bg-secondary-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent-600"></div>
               </label>
             </div>
-          </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Support Contact Email</label>
-              <input
-                type="email"
-                value={config.support_email}
-                onChange={(e) => setConfig(prev => ({ ...prev, support_email: e.target.value }))}
-                className="w-full p-2 border rounded font-medium text-sm focus:ring-2 focus:ring-primary-500 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Emergency Hotline</label>
-              <input
-                type="text"
-                value={config.emergency_hotline}
-                onChange={(e) => setConfig(prev => ({ ...prev, emergency_hotline: e.target.value }))}
-                className="w-full p-2 border rounded font-medium text-sm focus:ring-2 focus:ring-primary-500 outline-none"
-              />
-            </div>
-            <div className="pt-2">
+            <div className="space-y-4 pt-4 border-t border-secondary-100">
+              <div>
+                <label className="text-[10px] font-black text-secondary-400 uppercase tracking-widest mb-2 block px-2">Global Support Channel</label>
+                <input
+                  type="email"
+                  value={config.support_email}
+                  onChange={(e) => setConfig(prev => ({ ...prev, support_email: e.target.value }))}
+                  className="w-full bg-secondary-50 border border-secondary-200 rounded-2xl px-5 py-3 font-bold text-primary-900 text-sm focus:ring-2 focus:ring-primary-900/10 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-secondary-400 uppercase tracking-widest mb-2 block px-2">Emergency Response Line</label>
+                <input
+                  type="text"
+                  value={config.emergency_hotline}
+                  onChange={(e) => setConfig(prev => ({ ...prev, emergency_hotline: e.target.value }))}
+                  className="w-full bg-secondary-50 border border-secondary-200 rounded-2xl px-5 py-3 font-bold text-primary-900 text-sm focus:ring-2 focus:ring-primary-900/10 outline-none transition-all"
+                />
+              </div>
               <Button
-                size="sm"
-                className="w-full shadow-md"
                 onClick={() => {
                   handleConfigChange('support_email', config.support_email);
                   handleConfigChange('emergency_hotline', config.emergency_hotline);
                 }}
+                className="w-full bg-primary-900 text-white rounded-2xl py-4 shadow-xl shadow-primary-900/10 mt-2 font-black uppercase tracking-widest text-[11px]"
               >
-                Propagate Settings
+                Sync Global Parameters
               </Button>
             </div>
           </div>
         </div>
-      </Card>
 
-      {/* Performance Metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Database Performance</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Connection Pool</span>
-              <span className="font-medium">{systemMetrics.dbConnections || 0} active</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Query Response Time</span>
-              <span className="font-medium">{systemMetrics.avgQueryTime || 0}ms</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Cache Hit Rate</span>
-              <span className="font-medium">{systemMetrics.cacheHitRate || 0}%</span>
+        {/* Performance Metrics */}
+        <div className="space-y-6">
+          <div className="bg-white p-8 rounded-[2.5rem] shadow-premium border border-secondary-100">
+            <h3 className="text-lg font-display font-black text-primary-900 mb-6 px-1">Infrastructure Load</h3>
+            <div className="space-y-5">
+              {[
+                { label: 'Pool Connectivity', value: (systemMetrics.dbConnections || 0) + ' Links', percent: 45 },
+                { label: 'Latency Profile', value: (systemMetrics.avgResponseTime || 0) + 'ms', percent: 65, inverse: true },
+                { label: 'Cache Utilization', value: (systemMetrics.cacheHitRate || 0) + '%', percent: systemMetrics.cacheHitRate || 85 },
+              ].map((m, i) => (
+                <div key={i}>
+                  <div className="flex justify-between items-end mb-2">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-secondary-400">{m.label}</span>
+                    <span className="text-sm font-black text-primary-900">{m.value}</span>
+                  </div>
+                  <div className="h-1.5 bg-secondary-100 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: m.percent + '%' }}
+                      className={clsx("h-full rounded-full", m.inverse && m.percent > 70 ? 'bg-status-error' : 'bg-primary-900')}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        </Card>
 
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">API Performance</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Average Response Time</span>
-              <span className="font-medium">{systemMetrics.avgResponseTime || 0}ms</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Requests per Minute</span>
-              <span className="font-medium">{systemMetrics.requestsPerMinute || 0}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Error Rate</span>
-              <span className="font-medium">{systemMetrics.errorRate || 0}%</span>
+          <div className="bg-primary-900 p-8 rounded-[2.5rem] shadow-premium text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[60px] rounded-full pointer-events-none"></div>
+            <h3 className="text-lg font-display font-black mb-6 relative z-10">Critical Actions</h3>
+            <div className="grid grid-cols-2 gap-4 relative z-10">
+              {[
+                { id: 'clear-cache', label: 'Purge Cache', icon: ArrowPathIcon },
+                { id: 'run-diagnostics', label: 'Full Audit', icon: ChartBarIcon },
+                { id: 'security-scan', label: 'Fortify Scan', icon: ShieldCheckIcon },
+                { id: 'backup', label: 'System Snap', icon: Cog6ToothIcon },
+              ].map((act) => (
+                <button
+                  key={act.id}
+                  onClick={() => handleSystemAction(act.id)}
+                  className="flex flex-col items-center justify-center gap-3 p-5 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all group"
+                >
+                  <act.icon className="h-6 w-6 text-accent-500 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white/60 group-hover:text-white transition-colors">{act.label}</span>
+                </button>
+              ))}
             </div>
           </div>
-        </Card>
-      </div>
-
-      {/* System Actions */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">System Actions</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-20 hover:bg-slate-50"
-            onClick={() => handleSystemAction('clear-cache')}
-          >
-            <ArrowPathIcon className="h-5 w-5 text-blue-600" />
-            <span className="text-sm">Clear Cache</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-20 hover:bg-slate-50"
-            onClick={() => handleSystemAction('run-diagnostics')}
-          >
-            <ChartBarIcon className="h-5 w-5 text-green-600" />
-            <span className="text-sm">Run Diagnostics</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-20 hover:bg-slate-50"
-            onClick={() => handleSystemAction('security-scan')}
-          >
-            <ShieldCheckIcon className="h-5 w-5 text-red-600" />
-            <span className="text-sm">Security Scan</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="flex flex-col items-center gap-2 h-20 hover:bg-slate-50"
-            onClick={() => handleSystemAction('backup')}
-          >
-            <Cog6ToothIcon className="h-5 w-5 text-purple-600" />
-            <span className="text-sm">Daily Backup</span>
-          </Button>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };
@@ -1274,134 +1460,140 @@ const AdvancedAnalytics = ({ data, timeRange }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Predictive Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Revenue Forecast</h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Next Month Prediction</span>
-              <span className="font-bold text-green-600">$68,500</span>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100"
+        >
+          <div className="flex items-center gap-4 mb-8">
+            <div className="p-3 bg-primary-50 rounded-2xl">
+              <ArrowTrendingUpIcon className="h-6 w-6 text-primary-900" />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Quarterly Projection</span>
-              <span className="font-bold text-blue-600">$245,000</span>
+            <h3 className="text-2xl font-display font-black text-primary-900 tracking-tight">Revenue Projection</h3>
+          </div>
+          <div className="space-y-6">
+            <div className="flex justify-between items-center p-5 bg-secondary-50/50 rounded-2xl border border-secondary-100">
+              <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">Next Month Synthesis</span>
+              <span className="font-display font-black text-xl text-status-success">Birr 68,500</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Annual Forecast</span>
-              <span className="font-bold text-purple-600">$1,250,000</span>
+            <div className="flex justify-between items-center p-5 bg-secondary-50/50 rounded-2xl border border-secondary-100">
+              <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">Quarterly Forecast</span>
+              <span className="font-display font-black text-xl text-primary-900">Birr 245,000</span>
+            </div>
+            <div className="flex justify-between items-center p-5 bg-primary-900 rounded-2xl border border-primary-800 shadow-xl shadow-primary-900/10">
+              <span className="text-[11px] font-black text-primary-200 uppercase tracking-widest">Annual Yield Projection</span>
+              <span className="font-display font-black text-xl text-accent-400">Birr 1,250,000</span>
             </div>
           </div>
-        </Card>
+        </motion.div>
 
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Risk Assessment</h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Portfolio Risk Score</span>
-              <span className="font-bold text-yellow-600">Medium (6.2/10)</span>
+        <motion.div
+          whileHover={{ y: -5 }}
+          className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100"
+        >
+          <div className="flex items-center gap-4 mb-8">
+            <div className="p-3 bg-accent-50 rounded-2xl">
+              <ShieldCheckIcon className="h-6 w-6 text-accent-600" />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Claims Frequency Trend</span>
-              <span className="font-bold text-green-600">Decreasing</span>
+            <h3 className="text-2xl font-display font-black text-primary-900 tracking-tight">Risk Exposure Audit</h3>
+          </div>
+          <div className="space-y-6">
+            <div className="flex justify-between items-center p-5 bg-secondary-50/50 rounded-2xl border border-secondary-100">
+              <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">Systematic Risk Index</span>
+              <span className="font-display font-black text-xl text-status-warning">Medium (6.2/10)</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Market Volatility</span>
-              <span className="font-bold text-red-600">High</span>
+            <div className="flex justify-between items-center p-5 bg-secondary-50/50 rounded-2xl border border-secondary-100">
+              <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">Incident Frequency Velocity</span>
+              <span className="font-display font-black text-xl text-status-success">Decreasing</span>
+            </div>
+            <div className="flex justify-between items-center p-5 bg-secondary-50/50 rounded-2xl border border-secondary-100">
+              <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">Registry Volatility Variance</span>
+              <span className="font-display font-black text-xl text-status-error">High Portfolio Alert</span>
             </div>
           </div>
-        </Card>
+        </motion.div>
       </div>
 
       {/* Customer Segmentation */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Customer Segmentation</h3>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <div className="text-2xl font-bold text-blue-600">2,345</div>
-            <div className="text-sm text-gray-600">High-Value Customers</div>
-            <div className="text-xs text-gray-500 mt-1">Premium &gt; $5,000</div>
+      <div className="bg-primary-900 p-12 rounded-[3.5rem] shadow-premium relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-accent-500/5 blur-[100px] rounded-full pointer-events-none"></div>
+        <h3 className="text-2xl font-display font-black text-white mb-10 tracking-tight relative z-10 flex items-center gap-4">
+          <div className="p-3 bg-white/10 rounded-2xl">
+            <UserGroupIcon className="h-6 w-6 text-accent-400" />
           </div>
-          <div className="text-center p-4 bg-green-50 rounded-lg">
-            <div className="text-2xl font-bold text-green-600">4,567</div>
-            <div className="text-sm text-gray-600">Regular Customers</div>
-            <div className="text-xs text-gray-500 mt-1">Premium $1,000 - $5,000</div>
-          </div>
-          <div className="text-center p-4 bg-yellow-50 rounded-lg">
-            <div className="text-2xl font-bold text-yellow-600">1,890</div>
-            <div className="text-sm text-gray-600">New Customers</div>
-            <div className="text-xs text-gray-500 mt-1">Joined &lt; 6 months</div>
-          </div>
-          <div className="text-center p-4 bg-red-50 rounded-lg">
-            <div className="text-2xl font-bold text-red-600">678</div>
-            <div className="text-sm text-gray-600">At-Risk Customers</div>
-            <div className="text-xs text-gray-500 mt-1">Low engagement</div>
-          </div>
+          Principal Segmentation Registry
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+          {[
+            { label: 'Elite Node Network', value: '2,345', sub: 'Premium > Birr 5K', color: 'text-accent-400', bg: 'bg-white/5 border-white/10' },
+            { label: 'Standard Tier Registry', value: '4,567', sub: 'Premium Birr 1K-5K', color: 'text-primary-100', bg: 'bg-white/5 border-white/10' },
+            { label: 'Growth Node Intake', value: '1,890', sub: 'Onboarded < 6M', color: 'text-status-success', bg: 'bg-white/5 border-white/10' },
+            { label: 'Volatility Risk Alert', value: '678', sub: 'Low Engagement Score', color: 'text-status-error', bg: 'bg-white/5 border-white/10' }
+          ].map((seg, i) => (
+            <div key={i} className={clsx("p-8 rounded-[2rem] border transition-all hover:bg-white/10", seg.bg)}>
+              <div className={clsx("text-4xl font-display font-black mb-2", seg.color)}>{seg.value}</div>
+              <div className="text-[11px] font-black text-white uppercase tracking-widest mb-1">{seg.label}</div>
+              <div className="text-[9px] font-bold text-white/40 uppercase tracking-widest">{seg.sub}</div>
+            </div>
+          ))}
         </div>
-      </Card>
+      </div>
 
       {/* Performance Metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Agent Performance</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Average Conversion Rate</span>
-              <span className="font-medium">24.5%</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Top Agent Sales</span>
-              <span className="font-medium">$45,230</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">New Agent Acquisition</span>
-              <span className="font-medium">12 this month</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Claims Efficiency</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Average Processing Time</span>
-              <span className="font-medium">4.2 days</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">First Call Resolution</span>
-              <span className="font-medium">78.5%</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Customer Satisfaction</span>
-              <span className="font-medium">4.6/5</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Digital Engagement</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Mobile App Usage</span>
-              <span className="font-medium">68.4%</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Online Policy Purchases</span>
-              <span className="font-medium">42.1%</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-sm text-gray-600">Self-Service Adoption</span>
-              <span className="font-medium">55.7%</span>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {[
+          {
+            title: 'Agent Network Yield',
+            icon: UsersIcon,
+            metrics: [
+              { label: 'Conversion Synthesis', value: '24.5%' },
+              { label: 'Top Performer Payout', value: 'Birr 45,230' },
+              { label: 'Network Expansion Rate', value: '12 Identities/Mo' }
+            ]
+          },
+          {
+            title: 'Cycle Resolution Velocity',
+            icon: ClockIcon,
+            metrics: [
+              { label: 'Adjudication Cycle Mean', value: '4.2 Units' },
+              { label: 'First Resolution Success', value: '78.5%' },
+              { label: 'Satisfaction Core Index', value: '4.6/5.0' }
+            ]
+          },
+          {
+            title: 'Digital Ecosystem Intake',
+            icon: DevicePhoneMobileIcon,
+            metrics: [
+              { label: 'Mobile Interface Adoption', value: '68.4%' },
+              { label: 'Autonomous Acquisitions', value: '42.1%' },
+              { label: 'Self-Service Threshold', value: '55.7%' }
+            ]
+          }
+        ].map((sec, i) => (
+          <div key={i} className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100">
+            <h3 className="text-xl font-display font-black text-primary-900 mb-8 flex items-center gap-3">
+              <div className="p-2.5 bg-secondary-50 rounded-xl">
+                <sec.icon className="h-5 w-5 text-primary-900" />
+              </div>
+              {sec.title}
+            </h3>
+            <div className="space-y-6">
+              {sec.metrics.map((m, j) => (
+                <div key={j} className="flex justify-between items-center border-b border-secondary-50 pb-4 last:border-0 last:pb-0">
+                  <span className="text-[11px] font-black text-secondary-400 uppercase tracking-widest">{m.label}</span>
+                  <span className="text-sm font-black text-primary-900">{m.value}</span>
+                </div>
+              ))}
             </div>
           </div>
-        </Card>
+        ))}
       </div>
     </div>
   );
 };
 
-// Real-time Monitoring Component
 const RealTimeMonitor = () => {
   const [realTimeData, setRealTimeData] = useState({
     activeUsers: 0,
@@ -1411,7 +1603,6 @@ const RealTimeMonitor = () => {
   });
 
   useEffect(() => {
-    // Simulate real-time updates
     const interval = setInterval(() => {
       setRealTimeData({
         activeUsers: Math.floor(Math.random() * 100) + 50,
@@ -1425,34 +1616,40 @@ const RealTimeMonitor = () => {
   }, []);
 
   return (
-    <Card className="p-6">
-      <h3 className="text-lg font-bold text-gray-900 mb-4">Real-time System Monitor</h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="text-center">
-          <div className="text-2xl font-bold text-blue-600">{realTimeData.activeUsers}</div>
-          <div className="text-sm text-gray-600">Active Users</div>
+    <div className="bg-primary-900 p-12 rounded-[3.5rem] shadow-premium relative overflow-hidden text-white">
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-12 relative z-10">
+        <div>
+          <h3 className="text-3xl font-display font-black tracking-tight">System Live Operations</h3>
+          <p className="text-primary-100/60 text-[10px] font-black uppercase tracking-[3px] mt-2 flex items-center gap-3">
+            <span className="h-2 w-2 rounded-full bg-accent-400 animate-pulse"></span>
+            Real-time Infrastructure Telemetry Engine
+          </p>
         </div>
-        <div className="text-center">
-          <div className="text-2xl font-bold text-green-600">{realTimeData.currentRequests}</div>
-          <div className="text-sm text-gray-600">Current Requests</div>
-        </div>
-        <div className="text-center">
-          <div className="text-2xl font-bold text-yellow-600">{realTimeData.systemLoad}%</div>
-          <div className="text-sm text-gray-600">System Load</div>
-        </div>
-        <div className="text-center">
-          <div className="text-2xl font-bold text-red-600">{realTimeData.errorRate}%</div>
-          <div className="text-sm text-gray-600">Error Rate</div>
+        <div className="text-right">
+          <p className="text-[10px] font-black text-accent-400 uppercase tracking-widest mb-1">Audit Timestamp</p>
+          <p className="text-2xl font-mono font-black">{moment().format('HH:mm:ss')}</p>
         </div>
       </div>
-      <div className="mt-4 text-xs text-gray-500">
-        Last updated: {moment().format('HH:mm:ss')}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10">
+        {[
+          { label: 'Authenticated Principals', value: realTimeData.activeUsers, color: 'text-accent-400', icon: UsersIcon },
+          { label: 'Active Registry Requests', value: realTimeData.currentRequests, color: 'text-status-success', icon: ArrowPathIcon },
+          { label: 'Compute Resource Load', value: realTimeData.systemLoad + '%', color: 'text-white', icon: ChartBarIcon },
+          { label: 'Input Variance Rate', value: realTimeData.errorRate + '%', color: 'text-status-error', icon: ExclamationTriangleIcon }
+        ].map((stat, i) => (
+          <div key={i} className="bg-white/5 backdrop-blur-md p-10 rounded-[2.5rem] border border-white/10 group hover:bg-white/10 transition-all">
+            <div className={clsx("text-5xl font-display font-black mb-6", stat.color)}>{stat.value}</div>
+            <p className="text-[10px] font-black uppercase tracking-[2px] text-primary-100/40 group-hover:text-white transition-colors">{stat.label}</p>
+          </div>
+        ))}
       </div>
-    </Card>
+    </div>
   );
 };
 
-// AI Insights Component
 const AIInsights = () => {
   const [insights, setInsights] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -1464,12 +1661,11 @@ const AIInsights = () => {
   const fetchAIInsights = async () => {
     try {
       setLoading(true);
-      // Simulate AI insights generation
       const mockInsights = [
         {
           id: 1,
           type: 'prediction',
-          title: 'Claims Surge Prediction',
+          title: 'Claims Surge Projection',
           description: 'AI predicts 15% increase in motor claims next month due to seasonal factors',
           confidence: 87,
           impact: 'high',
@@ -1496,7 +1692,7 @@ const AIInsights = () => {
         {
           id: 4,
           type: 'opportunity',
-          title: 'Market Expansion',
+          title: 'Market Expansion Synthesis',
           description: 'Customer data analysis suggests strong potential in Tigray region for product expansion',
           confidence: 85,
           impact: 'medium',
@@ -1512,42 +1708,61 @@ const AIInsights = () => {
   };
 
   return (
-    <Card className="p-6">
-      <h3 className="text-lg font-bold text-gray-900 mb-4">AI-Powered Insights</h3>
+    <div className="space-y-10">
+      <div className="flex justify-between items-center px-4">
+        <div>
+          <h3 className="text-3xl font-display font-black text-primary-900 tracking-tight">AI Augmented Intelligence</h3>
+          <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px] mt-2">Neural Network Decision Support</p>
+        </div>
+        <div className="p-4 bg-primary-900 rounded-3xl shadow-xl shadow-primary-900/20">
+          <SparklesIcon className="h-8 w-8 text-accent-400" />
+        </div>
+      </div>
+
       {loading ? (
-        <div className="flex items-center justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="flex items-center justify-center py-40 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
+          <LoadingSpinner message="Consulting Neural Decision Matrix..." />
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {insights.map((insight) => (
-            <div key={insight.id} className="border rounded-lg p-4">
-              <div className="flex items-start justify-between mb-2">
-                <h4 className="font-medium text-gray-900">{insight.title}</h4>
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-1 rounded text-xs font-bold ${insight.impact === 'high' ? 'bg-red-100 text-red-800' :
-                    insight.impact === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-blue-100 text-blue-800'
-                    }`}>
-                    {insight.impact} impact
-                  </span>
-                  <span className="text-xs text-gray-500">{insight.confidence}% confidence</span>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              key={insight.id}
+              className="group bg-white rounded-[3rem] shadow-premium border border-secondary-100 overflow-hidden flex flex-col"
+            >
+              <div className="p-10 flex-1">
+                <div className="flex items-start justify-between mb-8">
+                  <div className={clsx(
+                    "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest",
+                    insight.impact === 'high' ? 'bg-status-error/10 text-status-error' :
+                      insight.impact === 'medium' ? 'bg-status-warning/10 text-status-warning' :
+                        'bg-status-info/10 text-status-info'
+                  )}>
+                    {insight.impact} impact index
+                  </div>
+                  <div className="text-xs font-black text-secondary-400 bg-secondary-50 px-3 py-1 rounded-lg border border-secondary-100">
+                    {insight.confidence}% Neural Confidence
+                  </div>
+                </div>
+
+                <h4 className="text-2xl font-display font-black text-primary-900 tracking-tight mb-4 group-hover:text-accent-600 transition-colors">{insight.title}</h4>
+                <p className="text-secondary-500 font-medium text-sm leading-relaxed mb-10">{insight.description}</p>
+
+                <div className="bg-primary-900 p-8 rounded-[2rem] border border-primary-800 shadow-xl shadow-primary-900/10 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 blur-3xl rounded-full"></div>
+                  <p className="text-accent-400 text-[10px] font-black uppercase tracking-[2px] mb-3 relative z-10">Neural Recommendation</p>
+                  <p className="text-sm font-bold text-white leading-relaxed relative z-10">{insight.recommendation}</p>
                 </div>
               </div>
-              <p className="text-sm text-gray-600 mb-3">{insight.description}</p>
-              <div className="bg-blue-50 p-3 rounded">
-                <p className="text-sm font-medium text-blue-900">Recommendation:</p>
-                <p className="text-sm text-blue-800">{insight.recommendation}</p>
-              </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}
-    </Card>
+    </div>
   );
 };
 
-// Compliance Dashboard Component
 const ComplianceDashboard = () => {
   const [complianceData, setComplianceData] = useState({
     regulatoryFilings: [],
@@ -1566,12 +1781,11 @@ const ComplianceDashboard = () => {
       setComplianceData(response.data);
     } catch (error) {
       console.error('Failed to fetch compliance data');
-      // Mock data for demonstration
       setComplianceData({
         regulatoryFilings: [
-          { id: 1, type: 'Financial Report', status: 'completed', dueDate: '2024-02-15', submittedDate: '2024-02-10' },
-          { id: 2, type: 'Claims Data', status: 'pending', dueDate: '2024-02-28', submittedDate: null },
-          { id: 3, type: 'Risk Assessment', status: 'overdue', dueDate: '2024-01-31', submittedDate: null }
+          { id: 1, type: 'Fiscal Transparency Report', status: 'completed', dueDate: '2024-02-15', submittedDate: '2024-02-10' },
+          { id: 2, type: 'Risk Exposure Audit', status: 'pending', dueDate: '2024-02-28', submittedDate: null },
+          { id: 3, type: 'Regulatory Data Feed', status: 'overdue', dueDate: '2024-01-31', submittedDate: null }
         ],
         auditStatus: {
           lastAudit: '2024-01-15',
@@ -1582,174 +1796,203 @@ const ComplianceDashboard = () => {
         complianceScore: 94.5,
         upcomingDeadlines: [
           { id: 1, description: 'Annual Regulatory Filing', dueDate: '2024-03-31', daysLeft: 15 },
-          { id: 2, description: 'Data Privacy Audit', dueDate: '2024-04-15', daysLeft: 30 },
-          { id: 3, description: 'Financial Statement Review', dueDate: '2024-05-01', daysLeft: 46 }
+          { id: 2, description: 'Neural Privacy Audit', dueDate: '2024-04-15', daysLeft: 30 },
+          { id: 3, description: 'Balance Sheet Reconciliation', dueDate: '2024-05-01', daysLeft: 46 }
         ]
       });
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Compliance Score */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-gray-900">Compliance Score</h3>
-          <div className="text-3xl font-bold text-green-600">{complianceData.complianceScore}%</div>
-        </div>
-        <div className="w-full bg-gray-200 rounded-full h-3">
-          <div
-            className="bg-green-600 h-3 rounded-full"
-            style={{ width: `${complianceData.complianceScore}%` }}
-          ></div>
-        </div>
-        <p className="text-sm text-gray-600 mt-2">Overall compliance rating based on regulatory requirements</p>
-      </Card>
-
-      {/* Regulatory Filings */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Regulatory Filings</h3>
-        <div className="space-y-3">
-          {complianceData.regulatoryFilings.map((filing) => (
-            <div key={filing.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+    <div className="space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className="lg:col-span-2 space-y-10">
+          <div className="bg-white p-12 rounded-[3.5rem] shadow-premium border border-secondary-100">
+            <div className="flex items-center justify-between mb-10">
               <div>
-                <p className="font-medium text-gray-900">{filing.type}</p>
-                <p className="text-sm text-gray-600">Due: {moment(filing.dueDate).format('MMM D, YYYY')}</p>
+                <h3 className="text-3xl font-display font-black text-primary-900 tracking-tight">Regulatory Scorecard</h3>
+                <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px] mt-2">Aggregate Compliance Health Index</p>
               </div>
-              <div className="text-right">
-                <span className={`px-2 py-1 rounded text-xs font-bold ${filing.status === 'completed' ? 'bg-green-100 text-green-800' :
-                  filing.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
-                  }`}>
-                  {filing.status}
-                </span>
-                {filing.submittedDate && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Submitted: {moment(filing.submittedDate).format('MMM D, YYYY')}
-                  </p>
+              <div className="text-6xl font-display font-black text-status-success">{complianceData.complianceScore}%</div>
+            </div>
+            <div className="w-full bg-secondary-100 rounded-full h-4 overflow-hidden p-1 border border-secondary-50 shadow-inner">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${complianceData.complianceScore}%` }}
+                className="bg-status-success h-full rounded-full shadow-lg shadow-status-success/20"
+              ></motion.div>
+            </div>
+            <p className="text-[10px] font-bold text-secondary-400 mt-6 uppercase tracking-widest text-center">Protocol Integrity threshold: 90% Base Validation</p>
+          </div>
+
+          <div className="bg-white rounded-[3.5rem] shadow-premium border border-secondary-100 overflow-hidden">
+            <div className="p-10 border-b border-secondary-50 bg-secondary-50/30">
+              <h3 className="text-xl font-display font-black text-primary-900 tracking-tight">Registry Filing Status</h3>
+            </div>
+            <div className="p-4 space-y-4">
+              {complianceData.regulatoryFilings.map((filing) => (
+                <div key={filing.id} className="flex items-center justify-between p-6 bg-secondary-50/50 rounded-[2rem] border border-secondary-100 hover:bg-white transition-all group">
+                  <div className="flex items-center gap-6">
+                    <div className={clsx(
+                      "p-4 rounded-2xl shadow-sm group-hover:scale-110 transition-transform",
+                      filing.status === 'completed' ? 'bg-status-success/10 text-status-success' :
+                        filing.status === 'pending' ? 'bg-status-warning/10 text-status-warning' :
+                          'bg-status-error/10 text-status-error'
+                    )}>
+                      <DocumentCheckIcon className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <p className="font-display font-black text-primary-900 text-lg leading-tight">{filing.type}</p>
+                      <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-1.5">
+                        Registry Deadline: {moment(filing.dueDate).format('MMM D, YYYY')}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className={clsx(
+                      "px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest",
+                      filing.status === 'completed' ? 'bg-status-success text-white' :
+                        filing.status === 'pending' ? 'bg-status-warning text-white' :
+                          'bg-status-error text-white'
+                    )}>
+                      {filing.status}
+                    </span>
+                    {filing.submittedDate && (
+                      <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-2 italic">
+                        Logged: {moment(filing.submittedDate).format('MMM D')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-10">
+          <div className="bg-primary-900 p-10 rounded-[3.5rem] shadow-premium text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 blur-3xl rounded-full"></div>
+            <h3 className="text-xl font-display font-black mb-10 tracking-tight relative z-10">Last External Audit</h3>
+
+            <div className="space-y-10 relative z-10">
+              <div className="flex justify-between items-center bg-white/5 p-6 rounded-[2rem] border border-white/10">
+                <span className="text-[11px] font-black text-primary-300 uppercase tracking-widest">Registry Log</span>
+                <span className="font-mono font-black text-white">{moment(complianceData.auditStatus?.lastAudit).format('MMM D, YYYY')}</span>
+              </div>
+
+              <div className="flex justify-between items-center bg-white/5 p-6 rounded-[2rem] border border-white/10">
+                <span className="text-[11px] font-black text-primary-300 uppercase tracking-widest">Next Validation</span>
+                <span className="font-mono font-black text-accent-400">{moment(complianceData.auditStatus?.nextAudit).format('MMM D, YYYY')}</span>
+              </div>
+
+              <div className="bg-white p-8 rounded-[2rem] text-center shadow-2xl">
+                <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest mb-2">Audit Compliance Tier</p>
+                <div className="text-3xl font-display font-black text-primary-900 mb-6 uppercase tracking-[1px]">{complianceData.auditStatus?.status}</div>
+
+                {complianceData.auditStatus?.findings > 0 && (
+                  <div className="p-4 bg-status-warning/10 rounded-2xl border border-status-warning/20">
+                    <p className="text-xs font-black text-status-warning uppercase tracking-tight">
+                      {complianceData.auditStatus.findings} Points Require Action
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
-          ))}
-        </div>
-      </Card>
+          </div>
 
-      {/* Upcoming Deadlines */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Upcoming Deadlines</h3>
-        <div className="space-y-3">
-          {complianceData.upcomingDeadlines.map((deadline) => (
-            <div key={deadline.id} className="flex items-center justify-between p-3 border rounded-lg">
-              <div>
-                <p className="font-medium text-gray-900">{deadline.description}</p>
-                <p className="text-sm text-gray-600">Due: {moment(deadline.dueDate).format('MMM D, YYYY')}</p>
-              </div>
-              <div className="text-right">
-                <span className={`px-2 py-1 rounded text-xs font-bold ${deadline.daysLeft <= 7 ? 'bg-red-100 text-red-800' :
-                  deadline.daysLeft <= 14 ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-blue-100 text-blue-800'
-                  }`}>
-                  {deadline.daysLeft} days left
-                </span>
-              </div>
+          <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100">
+            <h3 className="text-sm font-black text-primary-900 uppercase tracking-[3px] mb-8 flex items-center gap-3">
+              <ClockIcon className="h-5 w-5 text-accent-600" />
+              Critical Milestones
+            </h3>
+            <div className="space-y-6">
+              {complianceData.upcomingDeadlines.map((deadline) => (
+                <div key={deadline.id} className="p-6 bg-secondary-50/30 rounded-[2rem] border border-secondary-100 hover:shadow-xl hover:bg-white transition-all group">
+                  <p className="font-display font-black text-primary-900 leading-tight group-hover:text-accent-600 transition-colors">{deadline.description}</p>
+                  <p className="text-[10px] text-secondary-400 font-bold uppercase tracking-widest mt-2">{moment(deadline.dueDate).format('MMM D, YYYY')}</p>
+                  <div className="mt-5 flex items-center justify-between">
+                    <div className="h-1.5 flex-1 bg-secondary-100 rounded-full overflow-hidden mr-4">
+                      <div className={clsx(
+                        "h-full rounded-full transition-all duration-1000",
+                        deadline.daysLeft <= 7 ? 'bg-status-error' :
+                          deadline.daysLeft <= 14 ? 'bg-status-warning' :
+                            'bg-primary-900'
+                      )} style={{ width: `${100 - (deadline.daysLeft * 2)}%` }}></div>
+                    </div>
+                    <span className={clsx(
+                      "text-[10px] font-black uppercase whitespace-nowrap",
+                      deadline.daysLeft <= 7 ? 'text-status-error' : 'text-primary-900'
+                    )}>
+                      T - {deadline.daysLeft} Days
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* Audit Status */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Audit Status</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="text-center">
-            <div className="text-sm text-gray-600">Last Audit</div>
-            <div className="font-medium">{moment(complianceData.auditStatus?.lastAudit).format('MMM D, YYYY')}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-sm text-gray-600">Next Audit</div>
-            <div className="font-medium">{moment(complianceData.auditStatus?.nextAudit).format('MMM D, YYYY')}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-sm text-gray-600">Status</div>
-            <span className={`px-2 py-1 rounded text-xs font-bold ${complianceData.auditStatus?.status === 'compliant' ? 'bg-green-100 text-green-800' :
-              'bg-yellow-100 text-yellow-800'
-              }`}>
-              {complianceData.auditStatus?.status}
-            </span>
           </div>
         </div>
-        {complianceData.auditStatus?.findings > 0 && (
-          <div className="mt-4 p-3 bg-yellow-50 rounded-lg">
-            <p className="text-sm text-yellow-800">
-              {complianceData.auditStatus.findings} findings require attention
-            </p>
-          </div>
-        )}
-      </Card>
+      </div>
     </div>
   );
 };
 
-// Enhanced Analytics Tab Component
 const EnhancedAnalyticsTab = ({ data, timeRange, onTimeRangeChange }) => {
   const [selectedView, setSelectedView] = useState('overview');
 
   const views = [
-    { id: 'overview', name: 'Overview', component: () => <DashboardAnalytics data={data} timeRange={timeRange} /> },
-    { id: 'advanced', name: 'Advanced Analytics', component: () => <AdvancedAnalytics data={data} timeRange={timeRange} /> },
-    { id: 'realtime', name: 'Real-time Monitor', component: RealTimeMonitor },
-    { id: 'ai-insights', name: 'AI Insights', component: AIInsights },
-    { id: 'compliance', name: 'Compliance', component: ComplianceDashboard }
+    { id: 'overview', name: 'Performance Synergy', component: () => <DashboardAnalytics data={data} timeRange={timeRange} /> },
+    { id: 'advanced', name: 'Neural Synthesis', component: () => <AdvancedAnalytics data={data} timeRange={timeRange} /> },
+    { id: 'realtime', name: 'Live Telemetry', component: RealTimeMonitor },
+    { id: 'ai-insights', name: 'Augmented Logic', component: AIInsights },
+    { id: 'compliance', name: 'Regulatory Vault', component: ComplianceDashboard }
   ];
 
   const SelectedComponent = views.find(view => view.id === selectedView)?.component;
 
   return (
-    <div className="space-y-6">
-      {/* View Selector */}
-      <Card className="p-4">
-        <div className="flex flex-wrap gap-2">
+    <div className="space-y-10 animate-fade-in">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 bg-white p-3 rounded-[2.5rem] shadow-premium border border-secondary-100">
+        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-secondary-100 rounded-[2rem] border border-secondary-200 shadow-inner">
           {views.map((view) => (
             <button
               key={view.id}
               onClick={() => setSelectedView(view.id)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedView === view.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+              className={clsx(
+                "px-6 py-3 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all duration-300",
+                selectedView === view.id
+                  ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
+                  : "text-secondary-500 hover:text-primary-800 hover:bg-white/50"
+              )}
             >
               {view.name}
             </button>
           ))}
         </div>
-      </Card>
 
-      {/* Time Range Selector */}
-      <Card className="p-4">
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-gray-700">Time Range:</span>
+        <div className="flex items-center gap-4 bg-secondary-50 px-6 py-3 rounded-2xl border border-secondary-100 w-full lg:w-auto">
+          <span className="text-[10px] font-black text-secondary-400 uppercase tracking-widest">Temporal Focus:</span>
           <select
             value={timeRange}
             onChange={(e) => onTimeRangeChange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            className="bg-transparent border-none focus:ring-0 text-sm font-black text-primary-900 uppercase tracking-tight cursor-pointer"
           >
-            <option value="1h">Last Hour</option>
-            <option value="24h">Last 24 Hours</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-            <option value="1y">Last year</option>
+            <option value="1h">Immediate Hour</option>
+            <option value="24h">Daily Cycle</option>
+            <option value="7d">Weekly Sprint</option>
+            <option value="30d">Monthly Quarter</option>
+            <option value="90d">Quarterly Audit</option>
+            <option value="1y">Fiscal Year</option>
           </select>
         </div>
-      </Card>
+      </div>
 
-      {/* Selected View Content */}
-      <div className="animate-fade-in">
+      <div className="transition-all duration-500">
         {SelectedComponent && <SelectedComponent />}
       </div>
     </div>
   );
 };
+
 
 
 // Add export for new components
@@ -1790,84 +2033,111 @@ const FinancialReportingTab = () => {
 
   if (showFullAudit) {
     return (
-      <div className="space-y-4">
-        <div className="flex justify-between items-center">
-          <Button variant="outline" size="sm" onClick={() => setShowFullAudit(false)}>
-            &larr; Back to Financial Overview
-          </Button>
-          <h3 className="text-xl font-black text-gray-900">Comprehensive Audit Trail</h3>
+      <div className="space-y-6">
+        <div className="flex justify-between items-center px-4">
+          <button
+            onClick={() => setShowFullAudit(false)}
+            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-secondary-400 hover:text-primary-900 transition-colors"
+          >
+            <ArrowTrendingDownIcon className="h-4 w-4 rotate-90" />
+            Return to High-Level Synthesis
+          </button>
+          <h3 className="text-xl font-display font-black text-primary-900 uppercase tracking-tighter">Comprehensive Ledger Audit</h3>
         </div>
-        <FinancialManager />
+        <div className="bg-white rounded-[3rem] shadow-premium border border-secondary-100 p-8">
+          <FinancialManager />
+        </div>
       </div>
     );
   }
 
-  if (loading) return <LoadingSpinner message="Generating current report..." />;
+  if (loading) return <LoadingSpinner message="Synthesizing financial datasets..." />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-6 bg-gradient-to-br from-emerald-600 to-teal-700 text-white border-none shadow-xl">
-          <p className="text-emerald-100 text-[10px] font-black uppercase tracking-widest mb-1">Total Revenue (MTD)</p>
-          <h3 className="text-3xl font-black">ETB {reportData.totalRevenue.toLocaleString()}</h3>
-          <div className="mt-4 flex items-center gap-2 text-xs text-emerald-100 bg-white/10 w-fit px-2 py-1 rounded-full">
-            <ArrowTrendingUpIcon className="h-3 w-3" />
-            Live tracking enabled
+        <div className="bg-primary-900 p-10 rounded-[2.5rem] shadow-premium text-white relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[60px] rounded-full pointer-events-none group-hover:bg-accent-500/20 transition-all duration-700"></div>
+          <p className="text-accent-400 text-[10px] font-black uppercase tracking-[3px] mb-4">Gross Written Premium</p>
+          <h3 className="text-4xl font-display font-black tracking-tight">Birr {reportData.totalRevenue.toLocaleString()}</h3>
+          <div className="mt-8 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-white/40">
+            <div className="h-1.5 w-1.5 rounded-full bg-status-success animate-pulse"></div>
+            Real-time Liquidity Feed
           </div>
-        </Card>
-        <Card className="p-6 shadow-md border-gray-100">
-          <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Total Claims Paid</p>
-          <h3 className="text-3xl font-black text-rose-600">ETB {reportData.paidClaims.toLocaleString()}</h3>
-          <p className="text-xs text-gray-500 mt-2 italic text-rose-500">Traceable in audit logs</p>
-        </Card>
-        <Card className="p-6 shadow-md border-gray-100">
-          <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest mb-1">Agent Commissions</p>
-          <h3 className="text-3xl font-black text-indigo-600">ETB {reportData.paidCommissions.toLocaleString()}</h3>
-          <p className="text-xs text-gray-500 mt-2">Disbursed to active agents</p>
-        </Card>
+        </div>
+
+        <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-secondary-100">
+          <p className="text-secondary-400 text-[10px] font-black uppercase tracking-[3px] mb-4">Capital Outflow (Claims)</p>
+          <h3 className="text-4xl font-display font-black text-primary-900 tracking-tight">Birr {reportData.paidClaims.toLocaleString()}</h3>
+          <p className="text-[10px] text-status-error font-black uppercase tracking-widest mt-8">Settled Obligations</p>
+        </div>
+
+        <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-secondary-100">
+          <p className="text-secondary-400 text-[10px] font-black uppercase tracking-[3px] mb-4">Acquisition Overheads</p>
+          <h3 className="text-4xl font-display font-black text-primary-900 tracking-tight">Birr {reportData.paidCommissions.toLocaleString()}</h3>
+          <p className="text-[10px] text-primary-600 font-black uppercase tracking-widest mt-8">Commission Distributions</p>
+        </div>
       </div>
 
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <ClockIcon className="h-5 w-5 text-gray-400" />
-          Financial Management Logs
-        </h3>
+      <div className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100">
+        <div className="flex justify-between items-center mb-10">
+          <h3 className="text-xl font-display font-black text-primary-900 flex items-center gap-4">
+            <div className="p-3 bg-secondary-100 rounded-2xl">
+              <ClockIcon className="h-6 w-6 text-primary-900" />
+            </div>
+            Fiscal Audit Trail
+          </h3>
+          <button
+            onClick={() => setShowFullAudit(true)}
+            className="px-6 py-3 bg-primary-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-primary-900/10"
+          >
+            Deep Ledger Analysis
+          </button>
+        </div>
+
         <div className="space-y-4">
           {reportData.recentActivity.length > 0 ? reportData.recentActivity.map((act) => (
-            <div key={act.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:border-emerald-200 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className={`h-10 w-10 rounded-full flex items-center justify-center shadow-sm ${act.type === 'claim' ? 'bg-rose-50 text-rose-600' :
-                  act.type === 'commission' ? 'bg-indigo-50 text-indigo-600' :
-                    'bg-emerald-50 text-emerald-600'
-                  }`}>
-                  <CurrencyDollarIcon className="h-5 w-5" />
+            <motion.div
+              whileHover={{ x: 5 }}
+              key={act.id}
+              className="flex items-center justify-between p-6 bg-secondary-50/50 rounded-[2rem] border border-secondary-100 hover:bg-white hover:shadow-premium transition-all duration-300"
+            >
+              <div className="flex items-center gap-6">
+                <div className={clsx(
+                  "h-14 w-14 rounded-2xl flex items-center justify-center shadow-sm",
+                  act.type === 'claim' ? 'bg-status-error/10 text-status-error' :
+                    act.type === 'commission' ? 'bg-primary-100 text-primary-900' :
+                      'bg-status-success/10 text-status-success'
+                )}>
+                  <CurrencyDollarIcon className="h-7 w-7" />
                 </div>
                 <div>
-                  <p className="font-bold text-gray-900">{act.action}</p>
-                  <p className="text-xs text-gray-500">
-                    To <span className="font-bold text-gray-700">{act.recipient}</span> •
-                    Processed by <span className="font-bold text-gray-700">{act.manager}</span>
+                  <p className="font-display font-black text-primary-900 text-lg leading-tight">{act.action}</p>
+                  <p className="text-[11px] text-secondary-500 font-medium mt-1">
+                    Beneficiary: <span className="font-bold text-primary-900">{act.recipient}</span> •
+                    Authorized by: <span className="font-bold text-primary-900">{act.manager}</span>
                   </p>
-                  {act.reference && <p className="text-[10px] font-mono text-gray-400 mt-0.5">Ref: {act.reference}</p>}
+                  {act.reference && <p className="text-[9px] font-mono text-secondary-300 mt-2 uppercase">Ref Trace: {act.reference}</p>}
                 </div>
               </div>
               <div className="text-right">
-                <p className={`font-black ${act.type === 'premium' ? 'text-emerald-700' : 'text-slate-700'}`}>
-                  {act.type === 'premium' ? '+' : '-'} ETB {act.amount.toLocaleString()}
+                <p className={clsx(
+                  "text-xl font-display font-black",
+                  act.type === 'premium' ? 'text-status-success' : 'text-primary-900'
+                )}>
+                  {act.type === 'premium' ? '+' : '-'} Birr {act.amount.toLocaleString()}
                 </p>
-                <p className="text-[10px] text-gray-400 font-bold uppercase">{moment(act.date).format('MMM D, HH:mm')}</p>
+                <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-2">{moment(act.date).format('MMM D, HH:mm')}</p>
               </div>
-            </div>
+            </motion.div>
           )) : (
-            <div className="py-12 text-center text-gray-400 italic font-medium">No recent financial logs found in current cycle</div>
+            <div className="py-20 text-center bg-secondary-50/30 rounded-[2.5rem] border-2 border-dashed border-secondary-100">
+              <CurrencyDollarIcon className="h-12 w-12 text-secondary-200 mx-auto mb-4" />
+              <p className="text-secondary-400 font-black uppercase tracking-widest text-xs">No Fiscal Records in Current Cycle</p>
+            </div>
           )}
         </div>
-        <div className="mt-8 pt-6 border-t text-center">
-          <Button variant="outline" size="sm" onClick={() => setShowFullAudit(true)}>
-            View Full Audit Trail & Ledger
-          </Button>
-        </div>
-      </Card>
+      </div>
     </div>
   );
 };

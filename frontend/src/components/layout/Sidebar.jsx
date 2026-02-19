@@ -16,7 +16,8 @@ import {
     ChevronLeftIcon,
     ChevronRightIcon,
     ShieldCheckIcon,
-    EnvelopeIcon
+    EnvelopeIcon,
+    GlobeAltIcon
 } from "@heroicons/react/24/outline";
 import logo from "../../assets/logo.svg";
 import api, { BASE_URL } from "../../services/api";
@@ -38,7 +39,7 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         ];
 
         const publicLinks = [
-            { name: "Public Site", path: "/", icon: HomeIcon, secondary: true },
+            { name: "Public Site", path: "/", icon: GlobeAltIcon, secondary: true },
         ];
 
         const currentRole = role?.toLowerCase();
@@ -115,39 +116,39 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
 
     return (
         <motion.div
-            animate={{ width: collapsed ? 80 : 280 }}
-            className="hidden md:flex flex-col bg-[#0f172a] text-gray-300 h-screen sticky top-0 shadow-2xl z-30 transition-all duration-300 relative font-sans"
+            animate={{ width: collapsed ? 88 : 280 }}
+            className="hidden md:flex flex-col bg-primary-900 text-white h-screen sticky top-0 shadow-premium z-30 transition-all duration-300 relative font-sans border-r border-white/5"
         >
-            {/* Glossy Overlay */}
-            <div className="absolute inset-0 bg-white/5 pointer-events-none"></div>
-
             {/* Toggle Button */}
             <button
                 onClick={() => setCollapsed(!collapsed)}
-                className="absolute -right-3 top-10 bg-primary-600 text-white p-1 rounded-full shadow-lg hover:bg-primary-500 z-50 border border-[#0f172a]"
+                className="absolute -right-3 top-20 bg-accent-600 text-white p-1 rounded-full shadow-lg hover:bg-accent-700 z-50 transition-colors"
             >
                 {collapsed ? <ChevronRightIcon className="h-4 w-4" /> : <ChevronLeftIcon className="h-4 w-4" />}
             </button>
 
-            {/* Logo */}
-            <div className={`h-20 flex items-center ${collapsed ? 'justify-center' : 'px-6'} border-b border-gray-800 relative z-10`}>
-                <div className="bg-white/10 p-2 rounded-lg backdrop-blur-sm">
-                    <img src={logo} alt="T" className="h-8 w-8 object-contain" />
-                </div>
-                {!collapsed && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="ml-3 font-bold text-white tracking-wide"
-                    >
-                        Tsehay<span className="text-primary-500">Portal</span>
-                    </motion.div>
-                )}
+            {/* Logo Section */}
+            <div className={`h-24 flex items-center ${collapsed ? 'justify-center' : 'px-8'} relative z-10`}>
+                <Link to="/" className="flex items-center group">
+                    <div className="bg-white rounded-xl p-1.5 shadow-lg group-hover:scale-110 transition-transform">
+                        <img src={logo} alt="T" className="h-7 w-7 object-contain" />
+                    </div>
+                    {!collapsed && (
+                        <motion.div
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="ml-4 flex flex-col"
+                        >
+                            <span className="font-display font-extrabold text-xl tracking-tight leading-none group-hover:text-accent-400 transition-colors">TSEHAY</span>
+                            <span className="text-[10px] font-black uppercase tracking-[2px] text-accent-500 mt-1">Insurance</span>
+                        </motion.div>
+                    )}
+                </Link>
             </div>
 
-            {/* Navigation */}
-            <div className="flex-1 overflow-y-auto py-6 relative z-10 custom-scrollbar">
-                <nav className="space-y-1 px-3">
+            {/* Navigation Elements */}
+            <div className="flex-1 overflow-y-auto pt-6 px-4 custom-scrollbar">
+                <nav className="space-y-2">
                     {links.map((link) => {
                         const isActive = location.pathname === link.path;
                         const Icon = link.icon;
@@ -157,21 +158,27 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
                                 to={link.path}
                                 className={clsx(
                                     isActive
-                                        ? "bg-primary-600/20 text-white border-l-4 border-primary-500 shadow-[0_0_20px_rgba(234,179,8,0.2)]"
-                                        : "text-gray-400 hover:bg-white/5 hover:text-white border-l-4 border-transparent",
-                                    "group flex items-center py-3.5 text-sm font-medium rounded-r-xl transition-all mb-1",
-                                    collapsed ? "justify-center px-0 rounded-l-xl" : "px-4"
+                                        ? "bg-accent-600 text-white shadow-lg shadow-accent-600/20"
+                                        : "text-primary-200 hover:bg-white/5 hover:text-white",
+                                    "group flex items-center py-3 rounded-xl transition-all duration-200",
+                                    collapsed ? "justify-center" : "px-4"
                                 )}
                                 title={collapsed ? link.name : ""}
                             >
                                 <Icon
                                     className={clsx(
-                                        isActive ? "text-primary-400" : "text-gray-500 group-hover:text-white",
-                                        "flex-shrink-0 h-6 w-6 transition-colors"
+                                        isActive ? "text-white" : "text-primary-300 group-hover:text-white",
+                                        "flex-shrink-0 h-5 w-5 transition-colors"
                                     )}
                                 />
                                 {!collapsed && (
-                                    <span className="ml-3 truncate">{link.name}</span>
+                                    <span className="ml-3.5 text-[14px] font-bold tracking-tight">{link.name}</span>
+                                )}
+                                {isActive && !collapsed && (
+                                    <motion.div
+                                        layoutId="active-pill"
+                                        className="ml-auto w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_10px_white]"
+                                    />
                                 )}
                             </Link>
                         );
@@ -179,53 +186,51 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
                 </nav>
             </div>
 
-            {/* User Profile */}
-            <div className="border-t border-gray-800 p-4 bg-black/20 relative z-10">
-                <Link to="/dashboard/settings" className="block group mb-4">
-                    <div className={clsx("flex items-center", collapsed ? "justify-center" : "")}>
-                        <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-primary-500 to-secondary-500 p-0.5 shadow-lg group-hover:scale-105 transition-transform">
-                            <div className="h-full w-full rounded-full bg-[#0f172a] flex items-center justify-center text-sm font-bold text-white overflow-hidden">
-                                {user?.profilePicture?.url ? (
-                                    <img
-                                        src={`${BASE_URL}${user.profilePicture.url}`}
-                                        alt="Profile"
-                                        className="h-full w-full object-cover"
-                                        onError={(e) => {
-                                            e.target.onerror = null;
-                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=random`;
-                                        }}
-                                    />
-                                ) : (
-                                    user?.fullName?.charAt(0) || "U"
-                                )}
-                            </div>
-                        </div>
-                        {!collapsed && (
-                            <div className="ml-3 overflow-hidden">
-                                <p className="text-sm font-medium text-white truncate group-hover:text-primary-400 transition-colors">{user?.fullName}</p>
-                                <p className="text-xs text-gray-400 truncate capitalize">{user?.role} Account</p>
-                            </div>
+            {/* User Profile / Footer Section */}
+            <div className="p-4 border-t border-white/5 bg-black/10">
+                <div className={clsx("flex items-center", collapsed ? "justify-center" : "px-2")}>
+                    <div className="h-10 w-10 min-w-[40px] rounded-xl bg-accent-600 flex items-center justify-center text-sm font-bold shadow-lg overflow-hidden border border-white/10">
+                        {user?.profilePicture?.url ? (
+                            <img
+                                src={`${BASE_URL}${user.profilePicture.url}`}
+                                alt="Profile"
+                                className="h-full w-full object-cover"
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || 'User')}&background=random`;
+                                }}
+                            />
+                        ) : (
+                            user?.fullName?.charAt(0) || "U"
                         )}
                     </div>
-                </Link>
-
-                <div className="flex gap-2">
                     {!collapsed && (
-                        <Link to="/dashboard/settings" className="flex-1">
-                            <button className="w-full flex items-center justify-center py-2 px-4 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 transition-colors">
-                                <Cog6ToothIcon className="h-4 w-4 mr-2" /> Settings
-                            </button>
-                        </Link>
+                        <div className="ml-4 overflow-hidden">
+                            <p className="text-sm font-extrabold text-white truncate leading-none">{user?.fullName?.split(' ')[0]}</p>
+                            <p className="text-[10px] text-primary-400 font-bold uppercase tracking-wider mt-1.5">{user?.role?.replace('_', ' ')}</p>
+                        </div>
                     )}
+                </div>
+
+                <div className={`flex gap-2 mt-6 ${collapsed ? 'flex-col items-center' : ''}`}>
+                    <Link to="/dashboard/settings" className={collapsed ? '' : 'flex-grow'}>
+                        <button className={clsx(
+                            "flex items-center justify-center rounded-xl transition-all duration-200 bg-white/5 hover:bg-white/10 text-white border border-white/5",
+                            collapsed ? "p-2.5" : "w-full py-2.5 px-4 text-xs font-bold"
+                        )}>
+                            <Cog6ToothIcon className="h-4 w-4" />
+                            {!collapsed && <span className="ml-2">Account Settings</span>}
+                        </button>
+                    </Link>
                     <button
                         onClick={handleLogout}
                         className={clsx(
-                            "flex items-center justify-center p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 transition-colors",
-                            !collapsed ? "w-auto" : "w-full mt-2"
+                            "flex items-center justify-center rounded-xl bg-status-error/10 hover:bg-status-error/20 text-status-error transition-all border border-status-error/10",
+                            collapsed ? "p-2.5 mt-2" : "p-2.5"
                         )}
-                        title="Logout"
+                        title="Sign Out"
                     >
-                        <ArrowLeftOnRectangleIcon className="h-5 w-5" />
+                        <ArrowLeftOnRectangleIcon className="h-4 w-4" />
                     </button>
                 </div>
             </div>

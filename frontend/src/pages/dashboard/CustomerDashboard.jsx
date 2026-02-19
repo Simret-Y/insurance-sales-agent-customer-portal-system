@@ -17,11 +17,21 @@ import {
   DevicePhoneMobileIcon,
   ChatBubbleLeftRightIcon,
   QuestionMarkCircleIcon,
-  ArrowRightIcon
+  ArrowRightIcon,
+  GiftIcon,
+  UserGroupIcon,
+  ArrowPathIcon,
+  ArchiveBoxIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  MagnifyingGlassIcon,
+  FunnelIcon,
+  BoltIcon,
+  SparklesIcon
 } from "@heroicons/react/24/outline";
 import {
   LineChart, Line, PieChart, Pie, Cell, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area
 } from 'recharts';
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
@@ -34,13 +44,8 @@ import { formatBirrCompact, formatCompactNumber } from "../../utils/formatters";
 import AIAdvisor from "../../components/dashboard/customer/AIAdvisor";
 import LoyaltyStatus from "../../components/dashboard/customer/LoyaltyStatus";
 import ReferralPortal from "../../components/dashboard/customer/ReferralPortal";
-import {
-  SparklesIcon,
-  GiftIcon,
-  UserGroupIcon,
-  ArrowPathIcon,
-  ArchiveBoxIcon
-} from "@heroicons/react/24/outline";
+import { motion, AnimatePresence } from "framer-motion";
+import clsx from "clsx";
 
 const CustomerDashboard = () => {
   const { user } = useAuth();
@@ -80,13 +85,6 @@ const CustomerDashboard = () => {
         api.get("/loyalty/my-rewards")
       ]);
 
-      console.log('[CustomerDashboard] API Responses:', {
-        stats: statsRes.data,
-        policies: policiesRes.data,
-        payments: paymentsRes.data,
-        claims: claimsRes.data
-      });
-
       setDashboardData({
         stats: statsRes.data.stats || {},
         recentPolicies: policiesRes.data.policies || [],
@@ -102,40 +100,9 @@ const CustomerDashboard = () => {
         ],
         loyalty: loyaltyRes.data.loyalty || { points: 0, tier: 'bronze' }
       });
-
-      console.log('[CustomerDashboard] Setting dashboard data:', {
-        stats: statsRes.data.stats,
-        policiesCount: policiesRes.data.policies?.length,
-        recentPolicies: policiesRes.data.policies
-      });
     } catch (error) {
       console.error("Failed to fetch dashboard data", error);
       toast.error("Unable to load your dashboard");
-
-      // No fallback data - show zero/empty if API fails to provide data
-      setDashboardData({
-        stats: {
-          totalPolicies: 0,
-          activePolicies: 0,
-          pendingClaims: 0,
-          totalCoverage: 0,
-          premiumDue: 0,
-          daysToRenewal: 0,
-          claimSuccessRate: 0,
-          savings: 0
-        },
-        recentPolicies: [],
-        upcomingPayments: [],
-        claimsHistory: [],
-        recommendations: [],
-        alerts: [],
-        quickActions: [
-          { id: 1, title: 'File Claim', icon: 'document', link: '/dashboard/claims/new', color: 'blue' },
-          { id: 2, title: 'Make Payment', icon: 'currency', link: '/dashboard/payments', color: 'green' },
-          { id: 3, title: 'Contact Agent', icon: 'chat', link: '/dashboard/support', color: 'purple' },
-          { id: 4, title: 'View Documents', icon: 'folder', link: '/dashboard/documents', color: 'orange' }
-        ]
-      });
     } finally {
       setLoading(false);
     }
@@ -167,304 +134,361 @@ const CustomerDashboard = () => {
   };
 
   if (loading) {
-    return <LoadingSpinner message="Loading your dashboard..." />;
+    return (
+      <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
+        <LoadingSpinner message="Orchestrating Personalized Portfolio..." />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-8 font-sans animate-fade-in">
-      {/* Welcome Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-r from-primary-50 to-blue-50 p-8 rounded-3xl border border-primary-100">
-        <div className="flex-1">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 font-heading">
-            Welcome back, {user?.fullName?.split(' ')[0]}! 👋
-          </h1>
-          <p className="text-gray-600 mt-2 text-lg">Here's an overview of your insurance portfolio and coverage.</p>
-          <div className="flex flex-wrap gap-3 mt-4">
-            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm">
-              <ShieldCheckIcon className="h-4 w-4 text-primary-600" />
-              <span className="text-sm font-medium">{dashboardData.stats.totalCoverage ? formatBirrCompact(dashboardData.stats.totalCoverage) : 'Birr 0'} Total Coverage</span>
-            </div>
-            {dashboardData.stats.savings > 0 && (
-              <div className="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full">
-                <ArrowTrendingUpIcon className="h-4 w-4 text-green-600" />
-                <span className="text-sm font-medium text-green-700">
-                  {formatBirrCompact(dashboardData.stats.savings)} Saved
+    <div className="space-y-12 font-sans animate-fade-in pb-24 text-secondary-900">
+      {/* Enterprise Header */}
+      <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
+
+        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
+          <div className="max-w-3xl">
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="flex items-center gap-4 mb-6">
+                <div className="p-3 bg-accent-600 rounded-2xl shadow-xl shadow-accent-600/20">
+                  <ShieldCheckIcon className="h-8 w-8 text-white" />
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-[4px] text-accent-400">Institutional Portfolio System</span>
+              </div>
+              <h1 className="text-4xl md:text-6xl font-display font-black tracking-tight leading-none mb-6">
+                Client <span className="text-accent-400">Territory</span>
+              </h1>
+              <p className="text-primary-100/70 text-lg font-medium max-w-xl leading-relaxed">
+                Welcome, <span className="text-white font-black">{user?.fullName}</span>. Your aggregate coverage is verified at <span className="text-accent-400 font-black">{formatBirrCompact(dashboardData.stats.totalCoverage || 0)}</span>.
+              </p>
+            </motion.div>
+
+            <div className="flex flex-wrap gap-5 mt-10">
+              <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
+                <BoltIcon className="h-5 w-5 text-accent-400 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-black uppercase tracking-widest text-primary-100">
+                  {dashboardData.stats.activePolicies} Strategic Nodes Active
                 </span>
               </div>
+              {dashboardData.stats.savings > 0 && (
+                <div className="flex items-center gap-4 bg-accent-500 text-primary-900 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
+                  <ArrowTrendingUpIcon className="h-5 w-5" />
+                  <span className="text-xs uppercase tracking-widest">
+                    {formatBirrCompact(dashboardData.stats.savings)} Fiscal Yield
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-5 w-full lg:w-auto">
+            <Link to="/products" className="flex-1 lg:flex-none">
+              <Button className="w-full bg-accent-600 hover:bg-accent-500 text-white border-none shadow-2xl h-16 px-10 rounded-[1.5rem] font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+                <PlusIcon className="h-6 w-6 mr-3" />
+                Acquire Asset
+              </Button>
+            </Link>
+            <Link to="/faqs" className="flex-1 lg:flex-none">
+              <Button className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-10 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+                <QuestionMarkCircleIcon className="h-6 w-6 mr-3" />
+                Terminal Support
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Orchestrator */}
+      <div className="flex items-center gap-3 p-3 bg-secondary-100 rounded-[3rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+        {[
+          { id: 'overview', label: 'Systems Overview', icon: HomeIcon },
+          { id: 'policies', label: 'Registry Portfolio', icon: ArchiveBoxIcon },
+          { id: 'ai_advisor', label: 'Neural Advisor', icon: SparklesIcon },
+          { id: 'rewards', label: 'Yield Rewards', icon: GiftIcon },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={clsx(
+              "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
+              activeTab === tab.id
+                ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
+                : "text-secondary-400 hover:text-primary-900 hover:bg-white/50"
             )}
-          </div>
-        </div>
-        <div className="flex gap-3">
-          <Link to="/products">
-            <Button className="shadow-lg shadow-primary-500/30 hover:shadow-xl transition-all">
-              <PlusIcon className="h-5 w-5 mr-2" />
-              Get New Coverage
-            </Button>
-          </Link>
-          <Link to="/faqs">
-            <Button variant="outline" className="border-primary-200 hover:bg-primary-50">
-              <QuestionMarkCircleIcon className="h-5 w-5 mr-2" />
-              Help
-            </Button>
-          </Link>
-        </div>
+          >
+            <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-600" : "text-secondary-300 group-hover:text-primary-900")} />
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Primary Navigation Tabs */}
-      <div className="flex border-b border-gray-200 overflow-x-auto no-scrollbar scroll-smooth">
-        <button
-          onClick={() => setActiveTab('overview')}
-          className={`px-8 py-4 font-bold text-sm whitespace-nowrap transition-all border-b-2 ${activeTab === 'overview' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          Overview
-        </button>
-        <button
-          onClick={() => setActiveTab('policies')}
-          className={`px-8 py-4 font-bold text-sm whitespace-nowrap transition-all border-b-2 flex items-center gap-2 ${activeTab === 'policies' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          <ArchiveBoxIcon className="h-4 w-4" />
-          My Policies
-        </button>
-        <button
-          onClick={() => setActiveTab('ai_advisor')}
-          className={`px-8 py-4 font-bold text-sm whitespace-nowrap transition-all border-b-2 flex items-center gap-2 ${activeTab === 'ai_advisor' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          <SparklesIcon className="h-4 w-4" />
-          AI Advisor
-        </button>
-        <button
-          onClick={() => setActiveTab('rewards')}
-          className={`px-8 py-4 font-bold text-sm whitespace-nowrap transition-all border-b-2 flex items-center gap-2 ${activeTab === 'rewards' ? 'border-primary-600 text-primary-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-        >
-          <GiftIcon className="h-4 w-4" />
-          Rewards
-        </button>
-      </div>
-
-      {activeTab === 'overview' && (
-        <div className="space-y-8 animate-in fade-in duration-500">
-          {/* Alerts */}
-          {dashboardData.alerts.length > 0 && (
-            <div className="space-y-2">
-              {dashboardData.alerts.map(alert => (
-                <div key={alert.id} className={`p-4 rounded-lg border-l-4 ${alert.type === 'warning' ? 'bg-yellow-50 border-yellow-500' :
-                  alert.type === 'info' ? 'bg-blue-50 border-blue-500' : 'bg-green-50 border-green-500'
-                  }`}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <BellAlertIcon className={`h-5 w-5 ${alert.type === 'warning' ? 'text-yellow-600' :
-                        alert.type === 'info' ? 'text-blue-600' : 'text-green-600'
-                        }`} />
-                      <span className="font-medium text-gray-800">{alert.message}</span>
-                    </div>
-                    {alert.link && <Link to={alert.link} className="text-primary-600 hover:underline">Details →</Link>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Rewards Payout Card */}
-          <Card className="p-8 bg-black text-white overflow-hidden relative border-none shadow-2xl rounded-[2.5rem]">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-600/20 blur-[100px] rounded-full -mr-32 -mt-32"></div>
-            <div className="relative z-10 grid md:grid-cols-3 gap-8 items-center">
-              <div className="md:col-span-2">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-primary-500/20 rounded-xl">
-                    <GiftIcon className="w-6 h-6 text-primary-400" />
-                  </div>
-                  <h3 className="text-2xl font-black">Referral Settlements</h3>
-                </div>
-                {(() => {
-                  const pendingCount = (dashboardData.loyalty?.referrals || []).filter(r => r.status === 'policy_purchased').length;
-                  const earnings = pendingCount * 100;
-                  return (
-                    <div className="grid grid-cols-2 gap-8">
-                      <div>
-                        <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Available for Payout</p>
-                        <p className="text-3xl font-black text-emerald-400">ETB {earnings.toLocaleString()}</p>
-                      </div>
-                      <div>
-                        <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Success Count</p>
-                        <p className="text-3xl font-black">{pendingCount}</p>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-              <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem] text-center">
-                <p className="text-sm font-bold text-gray-400 mb-4">Min. Payout: ETB 100</p>
-                <Button
-                  className="w-full bg-primary-600 hover:bg-primary-500 text-white font-black py-4 rounded-2xl shadow-xl shadow-primary-600/20 disabled:grayscale disabled:opacity-50"
-                  disabled={((dashboardData.loyalty?.referrals || []).filter(r => r.status === 'policy_purchased').length * 100) < 100}
-                  onClick={async () => {
-                    try {
-                      const res = await api.post('/loyalty/refer/request-payout');
-                      toast.success(res.data.message);
-                      fetchDashboardData();
-                    } catch (err) {
-                      toast.error(err.response?.data?.message || "Payout request failed");
-                      if (err.response?.data?.message?.includes('bank account')) {
-                        navigate('/dashboard/settings');
-                      }
-                    }
-                  }}
-                >
-                  Disburse Now
-                </Button>
-              </div>
-            </div>
-          </Card>
-
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="p-6">
-              <div className="flex items-center gap-3 mb-2 text-gray-500 uppercase text-xs font-bold">
-                <ShieldCheckIcon className="h-5 w-5 text-blue-500" />
-                Total Policies
-              </div>
-              <div className="text-3xl font-black">{dashboardData.stats.totalPolicies}</div>
-              <div className="text-sm text-gray-500 mt-2">{dashboardData.stats.activePolicies} Active</div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-3 mb-2 text-gray-500 uppercase text-xs font-bold">
-                <DocumentCheckIcon className="h-5 w-5 text-green-500" />
-                Renewal
-              </div>
-              <div className="text-3xl font-black">{dashboardData.stats.daysToRenewal} Days</div>
-              <div className="text-sm text-gray-500 mt-2">Until next expiry</div>
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-3 mb-2 text-gray-500 uppercase text-xs font-bold">
-                <CurrencyDollarIcon className="h-5 w-5 text-purple-500" />
-                Premium Due
-              </div>
-              <div className="text-3xl font-black">{formatBirrCompact(dashboardData.stats.premiumDue || 0)}</div>
-              {dashboardData.stats.premiumDue > 0 && <Link to="/dashboard/payments" className="text-xs text-primary-600 font-bold mt-2">Pay Now →</Link>}
-            </Card>
-
-            <Card className="p-6">
-              <div className="flex items-center gap-3 mb-2 text-gray-500 uppercase text-xs font-bold">
-                <ExclamationTriangleIcon className="h-5 w-5 text-orange-500" />
-                Active Claims
-              </div>
-              <div className="text-3xl font-black">{dashboardData.stats.pendingClaims}</div>
-              <div className="text-sm text-gray-500 mt-2">{dashboardData.stats.claimSuccessRate}% success rate</div>
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-              <Card className="p-6">
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-xl font-bold">Recent Policies</h3>
-                  <button onClick={() => setActiveTab('policies')} className="text-primary-600 font-bold">View All</button>
-                </div>
-                <div className="space-y-4">
-                  {dashboardData.recentPolicies.map(p => {
-                    const PolicyIcon = getPolicyIcon(p.lineOfBusiness || p.policyType);
-                    return (
-                      <div key={p._id} className="flex justify-between items-center p-4 border rounded-xl hover:bg-gray-50 transition-colors">
-                        <div className="flex items-center gap-4">
-                          <div className="p-2 bg-primary-50 rounded-lg">
-                            <PolicyIcon className="h-6 w-6 text-primary-600" />
-                          </div>
-                          <div>
-                            <p className="font-bold">{p.productName}</p>
-                            <p className="text-xs text-gray-500">{p.policyNumber}</p>
-                          </div>
+      <AnimatePresence mode="wait">
+        {activeTab === 'overview' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-12">
+            {/* Real-time Intel Alerts */}
+            {dashboardData.alerts.length > 0 && (
+              <div className="space-y-4">
+                {dashboardData.alerts.map(alert => (
+                  <div
+                    key={alert.id}
+                    className={clsx(
+                      "p-8 rounded-[2.5rem] border-l-4 shadow-premium backdrop-blur-xl border border-secondary-100 transition-all hover:scale-[1.01]",
+                      alert.type === 'warning' ? 'bg-status-warning/5 border-status-warning' :
+                        alert.type === 'info' ? 'bg-status-info/5 border-status-info' :
+                          'bg-primary-50 border-primary-900'
+                    )}
+                  >
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                      <div className="flex items-center gap-6">
+                        <div className={clsx(
+                          "p-4 rounded-2xl shadow-lg",
+                          alert.type === 'warning' ? 'bg-status-warning text-white' :
+                            alert.type === 'info' ? 'bg-status-info text-white' :
+                              'bg-primary-900 text-white'
+                        )}>
+                          <BellAlertIcon className="h-6 w-6" />
                         </div>
-                        <div className="text-right">
-                          <p className="font-bold">{formatCurrency(p.premiumBreakdown?.totalPayable || 0)}</p>
-                          <Link to={`/dashboard/policies/${p._id}`} className="text-xs text-primary-600">Manage →</Link>
+                        <div>
+                          <p className="font-display font-black text-primary-900 text-lg tracking-tight uppercase leading-none">{alert.message}</p>
+                          <p className="text-[10px] text-secondary-400 font-black uppercase tracking-[2px] mt-2">Active Strategic Warning</p>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              </Card>
-            </div>
-
-            <Card className="p-6">
-              <h3 className="text-xl font-bold mb-6">Quick Actions</h3>
-              <div className="grid grid-cols-2 gap-4">
-                {dashboardData.quickActions.map(action => (
-                  <Link key={action.id} to={action.link} className={`p-4 rounded-2xl border hover:shadow-lg transition-all text-center flex flex-col items-center gap-3 bg-${action.color}-50 border-${action.color}-100 pb-6`}>
-                    <div className={`p-3 rounded-xl bg-white text-${action.color}-600 shadow-sm`}>
-                      {action.icon === 'gift' ? <GiftIcon className="h-6 w-6" /> : <ShieldCheckIcon className="h-6 w-6" />}
+                      {alert.link && (
+                        <Link to={alert.link}>
+                          <Button className="bg-primary-900 text-white h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px]">
+                            Execute Command <ArrowRightIcon className="h-4 w-4 ml-2" />
+                          </Button>
+                        </Link>
+                      )}
                     </div>
-                    <span className="font-bold text-sm text-gray-800">{action.title}</span>
-                  </Link>
+                  </div>
                 ))}
               </div>
-            </Card>
-          </div>
-        </div>
-      )}
+            )}
 
-      {activeTab === 'ai_advisor' && <AIAdvisor />}
+            {/* Performance Hierarchy Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[
+                { label: 'Active Coverage', value: dashboardData.stats.totalPolicies, sub: `${dashboardData.stats.activePolicies} Strategic Nodes`, icon: ShieldCheckIcon, color: "bg-primary-900" },
+                { label: 'Renewal Latency', value: dashboardData.stats.daysToRenewal || '—', sub: 'Calculated Variance', icon: ClockIcon, color: "bg-status-warning" },
+                { label: 'Premium Load', value: formatBirrCompact(dashboardData.stats.premiumDue || 0), sub: dashboardData.stats.premiumDue > 0 ? 'Action Required' : 'Registry Synchronized', icon: CurrencyDollarIcon, color: dashboardData.stats.premiumDue > 0 ? "bg-accent-600" : "bg-status-success" },
+                { label: 'Claims Integrated', value: dashboardData.stats.pendingClaims, sub: `${dashboardData.stats.claimSuccessRate}% Reliability`, icon: ExclamationTriangleIcon, color: "bg-primary-900" }
+              ].map((stat, i) => (
+                <motion.div
+                  whileHover={{ y: -10 }}
+                  key={i}
+                  className="group bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 relative overflow-hidden"
+                >
+                  <div className={clsx("absolute top-0 right-0 w-24 h-24 opacity-0 group-hover:opacity-100 transition-opacity blur-3xl", stat.color.replace('bg-', 'bg-/5'))}></div>
+                  <div className="flex items-center justify-between mb-10">
+                    <div className={clsx("p-5 rounded-3xl transition-all duration-500 shadow-sm group-hover:bg-primary-900 group-hover:text-white", stat.color.replace('bg-', 'bg-/10 text-'))}>
+                      <stat.icon className="h-8 w-8" />
+                    </div>
+                  </div>
+                  <div className="text-4xl font-display font-black text-primary-900 leading-none mb-4 tracking-tighter">{stat.value}</div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 leading-none">{stat.label}</p>
+                    <p className="text-[9px] font-bold text-secondary-300 uppercase tracking-widest mt-2">{stat.sub}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
 
-      {activeTab === 'rewards' && (
-        <div className="space-y-12 animate-in slide-in-from-bottom duration-500">
-          <LoyaltyStatus loyalty={dashboardData.loyalty} />
-          <ReferralPortal
-            user={user}
-            loyalty={dashboardData.loyalty}
-            onUpdate={(newLoyalty) => setDashboardData(prev => ({ ...prev, loyalty: newLoyalty }))}
-          />
-        </div>
-      )}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+              {/* Asset Registry Feed */}
+              <div className="lg:col-span-2 space-y-8">
+                <div className="flex justify-between items-end px-4">
+                  <div>
+                    <h3 className="text-3xl font-display font-black text-primary-900 leading-none tracking-tight">Instrument Registry</h3>
+                    <p className="text-secondary-400 font-black text-[10px] uppercase tracking-[3px] mt-3 italic">Live Functional Overlays</p>
+                  </div>
+                  <button onClick={() => setActiveTab('policies')} className="text-[11px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-colors">
+                    Institutional Portfolio
+                  </button>
+                </div>
 
-      {activeTab === 'policies' && (
-        <div className="space-y-6 animate-in slide-in-from-bottom duration-500">
-          <Card className="p-8">
-            <h1 className="text-2xl font-black mb-8">My Insurance Portfolio</h1>
-            <div className="space-y-6">
+                <div className="space-y-4">
+                  {dashboardData.recentPolicies.length > 0 ? (
+                    dashboardData.recentPolicies.map(p => {
+                      const PolicyIcon = getPolicyIcon(p.lineOfBusiness || p.policyType);
+                      return (
+                        <motion.div
+                          whileHover={{ x: 10 }}
+                          key={p._id}
+                          className="group flex justify-between items-center p-8 bg-white rounded-[2.5rem] border border-secondary-100 shadow-premium hover:border-accent-600/20 transition-all"
+                        >
+                          <div className="flex items-center gap-8">
+                            <div className="p-5 bg-secondary-50 rounded-[1.5rem] group-hover:scale-110 group-hover:bg-primary-900 group-hover:text-white transition-all duration-500 shadow-inner">
+                              <PolicyIcon className="h-8 w-8" />
+                            </div>
+                            <div>
+                              <p className="font-display font-black text-primary-900 text-xl leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{p.productName}</p>
+                              <p className="text-[10px] text-secondary-400 font-black uppercase tracking-[3px] mt-2 italic shadow-inner bg-secondary-50 w-fit px-3 py-1 rounded-full">{p.policyNumber}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-2xl font-display font-black text-primary-900 tracking-tighter">{formatCurrency(p.premiumBreakdown?.totalPayable || 0)}</p>
+                            <Link to={`/dashboard/policies/${p._id}`} className="inline-flex items-center gap-3 mt-3 text-[10px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-all group-hover:gap-5">
+                              Audit Node <ArrowRightIcon className="h-4 w-4" />
+                            </Link>
+                          </div>
+                        </motion.div>
+                      );
+                    })
+                  ) : (
+                    <div className="py-24 text-center bg-secondary-50/50 rounded-[3.5rem] border-2 border-dashed border-secondary-200">
+                      <ArchiveBoxIcon className="h-16 w-16 text-secondary-200 mx-auto mb-6 opacity-30" />
+                      <p className="text-secondary-400 font-black uppercase tracking-[4px] text-xs">Zero Operational Nodes Detected</p>
+                      <Link to="/products">
+                        <Button className="mt-8 bg-primary-900 text-white rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px] shadow-2xl">Initialize New Node</Button>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Terminal Interventions */}
+              <div className="space-y-10">
+                <h3 className="text-2xl font-display font-black text-primary-900 px-4 tracking-tight leading-none uppercase tracking-[2px]">Intervention Hub</h3>
+                <div className="grid grid-cols-1 gap-6">
+                  {dashboardData.quickActions.map(action => (
+                    <Link
+                      key={action.id}
+                      to={action.link}
+                      className="group flex items-center p-6 bg-white rounded-[2.5rem] border border-secondary-100 shadow-premium hover:shadow-premium-hover transition-all duration-500 overflow-hidden relative"
+                    >
+                      <div className={clsx(
+                        "p-4 rounded-2xl transition-all duration-500 group-hover:scale-110 shadow-xl",
+                        action.color === 'blue' ? 'bg-primary-900 text-white' :
+                          action.color === 'green' ? 'bg-status-success text-white' :
+                            action.color === 'purple' ? 'bg-accent-600 text-white' :
+                              'bg-status-warning text-white'
+                      )}>
+                        {action.icon === 'gift' ? <GiftIcon className="h-6 w-6" /> :
+                          action.icon === 'document' ? <DocumentCheckIcon className="h-6 w-6" /> :
+                            action.icon === 'currency' ? <CurrencyDollarIcon className="h-6 w-6" /> :
+                              <ChatBubbleLeftRightIcon className="h-6 w-6" />}
+                      </div>
+                      <div className="ml-6">
+                        <span className="block font-display font-black text-primary-900 tracking-tight text-lg uppercase leading-tight">{action.title}</span>
+                        <span className="text-[9px] text-secondary-400 font-black uppercase tracking-widest mt-1 block group-hover:text-accent-600 transition-colors">Institutional Protocol</span>
+                      </div>
+                      <ArrowRightIcon className="ml-auto h-6 w-6 text-secondary-200 group-hover:text-accent-500 group-hover:translate-x-2 transition-all" />
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Ecosystem Yield Terminal */}
+                <div className="relative overflow-hidden bg-primary-900 p-10 rounded-[3.5rem] shadow-premium text-white group hover:bg-primary-950 transition-all duration-700">
+                  <div className="absolute top-0 right-0 w-48 h-48 bg-accent-500/10 blur-[60px] rounded-full -mr-24 -mt-24 group-hover:scale-125 transition-transform"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-4 mb-10">
+                      <div className="p-3 bg-accent-600 rounded-2xl shadow-xl shadow-accent-600/20">
+                        <GiftIcon className="w-8 h-8 text-white" />
+                      </div>
+                      <h4 className="text-2xl font-display font-black tracking-tight leading-none">Synergy <br />Distributions</h4>
+                    </div>
+
+                    {(() => {
+                      const pendingCount = (dashboardData.loyalty?.referrals || []).filter(r => r.status === 'policy_purchased').length;
+                      const earnings = pendingCount * 100;
+                      return (
+                        <div className="space-y-10">
+                          <div className="flex flex-col gap-2 border-b border-white/10 pb-6">
+                            <p className="text-primary-100/40 text-[9px] font-black uppercase tracking-[3px]">Accumulated Liquidity</p>
+                            <p className="text-4xl font-display font-black text-accent-400 leading-none tracking-tighter">ETB {earnings.toLocaleString()}</p>
+                          </div>
+                          <Button
+                            className="w-full bg-white text-primary-900 rounded-[1.5rem] h-16 font-black uppercase tracking-[3px] text-xs shadow-2xl transition-all transform hover:scale-[1.03] active:scale-95 disabled:opacity-50 border-none"
+                            disabled={earnings < 100}
+                            onClick={async () => {
+                              try {
+                                const res = await api.post('/loyalty/refer/request-payout');
+                                toast.success("Distribution cycle initiated.");
+                                fetchDashboardData();
+                              } catch (err) {
+                                toast.error(err.response?.data?.message || "Protocol refusal.");
+                                if (err.response?.data?.message?.includes('bank account')) {
+                                  navigate('/dashboard/settings');
+                                }
+                              }
+                            }}
+                          >
+                            Execute Disbursement
+                          </Button>
+                          <p className="text-[10px] text-center text-primary-100/20 font-black uppercase tracking-[4px]">Verified Settlement Ledger Active</p>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'ai_advisor' && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><AIAdvisor /></motion.div>}
+
+        {activeTab === 'rewards' && (
+          <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-12">
+            <LoyaltyStatus loyalty={dashboardData.loyalty} />
+            <ReferralPortal
+              user={user}
+              loyalty={dashboardData.loyalty}
+              onUpdate={(newLoyalty) => setDashboardData(prev => ({ ...prev, loyalty: newLoyalty }))}
+            />
+          </motion.div>
+        )}
+
+        {activeTab === 'policies' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-8">
+            <h1 className="text-3xl font-display font-black text-primary-900 px-4">Portfolio Mastery</h1>
+            <div className="grid grid-cols-1 gap-6">
               {dashboardData.recentPolicies.map(policy => {
                 const PolicyIcon = getPolicyIcon(policy.lineOfBusiness || policy.policyType);
                 return (
-                  <div key={policy._id} className="flex flex-col md:flex-row justify-between items-center p-6 border-2 border-transparent hover:border-primary-500 rounded-3xl bg-gray-50 transition-all group">
-                    <div className="flex items-center gap-6">
-                      <div className="p-5 bg-white rounded-2xl shadow-sm group-hover:scale-110 transition-transform">
-                        <PolicyIcon className="h-10 w-10 text-primary-600" />
+                  <div key={policy._id} className="group p-10 bg-white rounded-[3rem] border border-secondary-100 shadow-premium hover:border-primary-900 transition-all duration-500 flex flex-col md:flex-row justify-between items-center gap-10">
+                    <div className="flex items-center gap-10">
+                      <div className="p-8 bg-secondary-50 rounded-[2.5rem] shadow-inner group-hover:bg-primary-900 group-hover:text-white transition-all duration-700">
+                        <PolicyIcon className="h-10 w-10" />
                       </div>
-                      <div>
-                        <h4 className="text-xl font-black text-gray-900 leading-tight">{policy.productName}</h4>
-                        <p className="text-gray-500 font-bold uppercase tracking-wider text-xs mt-1">Ref: {policy.policyNumber}</p>
-                        <div className="flex items-center gap-4 mt-3">
-                          <span className={`px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest ${policy.status === 'active' ? 'bg-green-500 text-white' :
-                              policy.status === 'under_review' ? 'bg-blue-500 text-white' :
-                                'bg-yellow-500 text-white'
-                            }`}>
-                            {policy.status === 'under_review' ? 'Under Review' : policy.status}
+                      <div className="space-y-3">
+                        <h4 className="text-3xl font-display font-black text-primary-900 leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{policy.productName}</h4>
+                        <div className="flex items-center gap-4">
+                          <span className="text-secondary-400 font-black uppercase tracking-[3px] text-[10px] bg-secondary-50 px-4 py-1.5 rounded-full">{policy.policyNumber}</span>
+                          <span className={clsx(
+                            "px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[3px] shadow-sm",
+                            policy.status === 'active' ? 'bg-status-success text-white' :
+                              policy.status === 'under_review' ? 'bg-accent-600 text-white' :
+                                'bg-status-warning text-white'
+                          )}>
+                            {policy.status === 'under_review' ? 'In Analysis' : policy.status}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="text-center md:text-right mt-6 md:mt-0">
-                      <p className="text-3xl font-black text-gray-900">{formatCurrency(policy.premiumBreakdown?.totalPayable || 0)}</p>
-                      <Link to={`/dashboard/policies/${policy._id}`} className="mt-4 px-6 py-2 bg-primary-600 text-white rounded-full font-bold inline-flex items-center gap-2 hover:bg-primary-700 transition-colors">
-                        Manage Account <ArrowRightIcon className="h-4 w-4" />
+                    <div className="text-center md:text-right space-y-6">
+                      <p className="text-4xl font-display font-black text-primary-900 tracking-tighter leading-none">{formatCurrency(policy.premiumBreakdown?.totalPayable || 0)}</p>
+                      <Link to={`/dashboard/policies/${policy._id}`}>
+                        <Button className="bg-primary-900 text-white rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all transform hover:scale-110 active:scale-90">
+                          Configure Node <ArrowRightIcon className="h-4 w-4 ml-3" />
+                        </Button>
                       </Link>
                     </div>
                   </div>
                 )
               })}
             </div>
-          </Card>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
 
-export default CustomerDashboard;
+
 
 // Additional Components and Utilities for Enhanced Dashboard
 
@@ -489,170 +513,187 @@ export const DashboardAnalytics = ({ data, timeRange = '30d' }) => {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return (
+    <div className="py-24 flex justify-center">
+      <LoadingSpinner message="Orchestrating Analytical Lattice..." />
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Key Performance Indicators */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="space-y-12 animate-fade-in">
+      {/* Institutional Key Performance Indicators */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         <KPICard
-          title="Customer Satisfaction"
+          title="Consensus Satisfaction"
           value={analyticsData?.metrics?.satisfaction || "94%"}
           change="+2.1%"
           trend="up"
-          icon={<HeartIcon className="h-6 w-6" />}
+          icon={<HeartIcon className="h-7 w-7" />}
           color="green"
         />
         <KPICard
-          title="Policy Retention"
+          title="Retention Fidelity"
           value={analyticsData?.metrics?.retentionRate || "0%"}
           change={null}
           trend={null}
-          icon={<ShieldCheckIcon className="h-6 w-6" />}
+          icon={<ShieldCheckIcon className="h-7 w-7" />}
           color="blue"
         />
         <KPICard
-          title="Claim Processing"
+          title="Claim Latency"
           value={analyticsData?.metrics?.processingTime || "2.3d"}
           change="-0.4d"
           trend="up"
-          icon={<ClockIcon className="h-6 w-6" />}
+          icon={<ClockIcon className="h-7 w-7" />}
           color="orange"
         />
         <KPICard
-          title="Active Customers"
+          title="Active Registry"
           value={analyticsData?.metrics?.activeCustomers || 0}
           change={null}
           trend={null}
-          icon={<DevicePhoneMobileIcon className="h-6 w-6" />}
+          icon={<DevicePhoneMobileIcon className="h-7 w-7" />}
           color="purple"
         />
       </div>
 
-      {/* Charts and Visualizations */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Revenue Trends Chart */}
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Financial Growth (Revenue)</h3>
-          <div className="h-64">
+      {/* Synergistic Visualizations */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100">
+          <h3 className="text-xl font-display font-black text-primary-900 mb-10 flex items-center gap-3 lowercase tracking-widest">
+            <ArrowTrendingUpIcon className="h-6 w-6 text-accent-600" />
+            Fiscal Progression
+          </h3>
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={analyticsData?.charts?.revenueTrend || []}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <AreaChart data={analyticsData?.charts?.revenueTrend || []}>
+                <defs>
+                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#102A43" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#102A43" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 900 }}
                   tickFormatter={(tick) => moment(tick).format('MMM D')}
                 />
-                <YAxis tick={{ fontSize: 10 }} />
-                <Tooltip formatter={(value) => [`ETB ${value.toLocaleString()}`, 'Revenue']} />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="value"
-                  name="Daily Revenue"
-                  stroke="#3b82f6"
-                  strokeWidth={3}
-                  dot={{ fill: '#3b82f6', r: 4 }}
-                  activeDot={{ r: 6 }}
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 900 }} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#102A43', border: 'none', borderRadius: '20px', padding: '20px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}
+                  itemStyle={{ color: '#fff', fontWeight: 900, textTransform: 'uppercase', fontSize: '10px' }}
                 />
-              </LineChart>
+                <Area type="monotone" dataKey="value" stroke="#102A43" strokeWidth={5} fillOpacity={1} fill="url(#colorValue)" />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </div>
 
-        {/* Policy Distribution */}
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Portfolio composition</h3>
-          <div className="h-64">
+        <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100">
+          <h3 className="text-xl font-display font-black text-primary-900 mb-10 flex items-center gap-3 lowercase tracking-widest">
+            <ArchiveBoxIcon className="h-6 w-6 text-accent-600" />
+            Registry Synthesis
+          </h3>
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={analyticsData?.charts?.policyDistribution || []}
                   cx="50%"
                   cy="50%"
-                  outerRadius={80}
-                  fill="#8884d8"
+                  innerRadius={80}
+                  outerRadius={105}
+                  paddingAngle={10}
                   dataKey="value"
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  stroke="none"
                 >
                   {(analyticsData?.charts?.policyDistribution || []).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'][index % 5]} />
+                    <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#102A43', border: 'none', borderRadius: '16px', color: '#fff' }}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </Card>
+        </div>
       </div>
 
-      {/* Recent Activity Feed */}
-      <Card className="p-6">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">Recent Activity</h3>
-        <div className="space-y-4">
+      {/* Operational Audit Feed */}
+      <div className="space-y-8">
+        <h3 className="text-2xl font-display font-black text-primary-900 px-6 uppercase tracking-[3px] leading-none">Operational Audit</h3>
+        <div className="grid grid-cols-1 gap-4">
           {analyticsData?.recentActivity?.map((activity, index) => (
-            <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-              <div className="flex-shrink-0">
-                <div className={`p-2 rounded-full ${activity.type === 'policy_created' ? 'bg-green-100 text-green-600' :
-                  activity.type === 'claim_submitted' ? 'bg-orange-100 text-orange-600' :
-                    activity.type === 'payment_received' ? 'bg-blue-100 text-blue-600' :
-                      'bg-gray-100 text-gray-600'
-                  }`}>
-                  {activity.type === 'policy_created' && <ShieldCheckIcon className="h-4 w-4" />}
-                  {activity.type === 'claim_submitted' && <ExclamationTriangleIcon className="h-4 w-4" />}
-                  {activity.type === 'payment_received' && <CurrencyDollarIcon className="h-4 w-4" />}
-                </div>
+            <motion.div
+              whileHover={{ x: 10 }}
+              key={index}
+              className="flex items-center gap-8 p-8 bg-white border border-secondary-100 rounded-[2.5rem] shadow-premium group transition-all"
+            >
+              <div className={clsx(
+                "p-4 rounded-2xl shadow-lg transition-transform group-hover:scale-110",
+                activity.type === 'policy_created' ? 'bg-status-success text-white' :
+                  activity.type === 'claim_submitted' ? 'bg-status-warning text-white' :
+                    activity.type === 'payment_received' ? 'bg-status-info text-white' :
+                      'bg-primary-900 text-white'
+              )}>
+                {activity.type === 'policy_created' && <ShieldCheckIcon className="h-6 w-6" />}
+                {activity.type === 'claim_submitted' && <ExclamationTriangleIcon className="h-6 w-6" />}
+                {activity.type === 'payment_received' && <CurrencyDollarIcon className="h-6 w-6" />}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900">{activity.description}</p>
-                <p className="text-xs text-gray-500">{moment(activity.timestamp).fromNow()}</p>
+              <div className="flex-1">
+                <p className="text-lg font-black text-primary-900 leading-tight uppercase tracking-tight">{activity.description}</p>
+                <p className="text-[10px] text-secondary-400 font-bold uppercase tracking-[2px] mt-2 italic">{moment(activity.timestamp).fromNow()}</p>
               </div>
-            </div>
-          )) || []}
+            </motion.div>
+          )) || <div className="p-20 text-center bg-secondary-50 border-2 border-dashed border-secondary-200 rounded-[3rem] text-secondary-300 font-black uppercase tracking-[4px]">Audit Registry Vacant</div>}
         </div>
-      </Card>
+      </div>
     </div>
   );
 };
 
-// KPI Card Component
+// High-Fidelity KPI Card Component
 export const KPICard = ({ title, value, change, trend, icon, color }) => {
-  const colorClasses = {
-    green: 'text-green-600 bg-green-50',
-    blue: 'text-blue-600 bg-blue-50',
-    orange: 'text-orange-600 bg-orange-50',
-    purple: 'text-purple-600 bg-purple-50',
-    red: 'text-red-600 bg-red-50'
+  const colorMap = {
+    green: 'bg-status-success text-white shadow-status-success/20',
+    blue: 'bg-primary-900 text-white shadow-primary-900/20',
+    orange: 'bg-status-warning text-white shadow-status-warning/20',
+    purple: 'bg-accent-600 text-white shadow-accent-600/20',
+    red: 'bg-status-error text-white shadow-status-error/20'
   };
 
   return (
-    <Card className="p-6">
+    <motion.div whileHover={{ y: -5 }} className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100 relative group overflow-hidden">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+        <div className="space-y-3">
+          <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px] leading-none mb-4">{title}</p>
+          <p className="text-4xl font-display font-black text-primary-900 leading-none tracking-tighter">{value}</p>
           {change && (
-            <div className={`flex items-center gap-1 mt-2 text-sm font-medium ${trend === 'up' ? 'text-green-600' : 'text-red-600'
+            <div className={`flex items-center gap-2 mt-4 text-[10px] font-black uppercase tracking-widest ${trend === 'up' ? 'text-status-success' : 'text-status-error'
               }`}>
               {trend === 'up' ? (
                 <ArrowTrendingUpIcon className="h-4 w-4" />
               ) : (
                 <ArrowTrendingDownIcon className="h-4 w-4" />
               )}
-              <span>{change}</span>
+              <span>{change} Integrated</span>
             </div>
           )}
         </div>
-        <div className={`p-3 rounded-full ${colorClasses[color]}`}>
+        <div className={clsx("p-5 rounded-[2rem] transition-all group-hover:scale-110", colorMap[color])}>
           {icon}
         </div>
       </div>
-    </Card>
+    </motion.div>
   );
 };
 
-// Advanced Search and Filter Component
-export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search..." }) => {
+// Enterprise Search Shell
+export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search Registry ID..." }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilters, setActiveFilters] = useState({});
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -672,110 +713,77 @@ export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search..." })
   };
 
   return (
-    <Card className="p-6">
-      <div className="space-y-4">
-        {/* Basic Search */}
-        <div className="flex gap-3">
-          <div className="flex-1 relative">
-            <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+    <Card className="p-10 rounded-[3rem] shadow-premium border border-secondary-100 mb-10">
+      <div className="space-y-8">
+        <div className="flex gap-6">
+          <div className="flex-1 relative group">
+            <MagnifyingGlassIcon className="absolute left-6 top-1/2 transform -translate-y-1/2 h-6 w-6 text-secondary-400 group-hover:text-primary-900 transition-colors" />
             <input
               type="text"
               placeholder={placeholder}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full pl-16 pr-8 py-5 bg-secondary-50 border border-secondary-100 rounded-3xl focus:ring-4 focus:ring-primary-900/5 focus:border-primary-900 focus:bg-white transition-all text-primary-900 font-bold placeholder:text-secondary-300 shadow-inner"
             />
           </div>
-          <Button onClick={handleSearch} className="px-6">
-            Search
+          <Button onClick={handleSearch} className="px-12 bg-primary-900 text-white rounded-3xl font-black uppercase tracking-widest text-xs h-16 shadow-2xl">
+            Execute Search
           </Button>
           <Button
             variant="outline"
             onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+            className="w-16 h-16 rounded-3xl border-secondary-200 flex items-center justify-center bg-white hover:bg-secondary-50"
           >
-            <FilterIcon className="h-5 w-5" />
+            <FunnelIcon className="h-6 w-6 text-secondary-500" />
           </Button>
         </div>
 
-        {/* Advanced Filters */}
-        {isAdvancedOpen && (
-          <div className="border-t pt-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Date Range */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
-                <div className="space-y-2">
-                  <input
-                    type="date"
-                    onChange={(e) => updateFilter('dateFrom', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500"
-                  />
-                  <input
-                    type="date"
-                    onChange={(e) => updateFilter('dateTo', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500"
-                  />
+        <AnimatePresence>
+          {isAdvancedOpen && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="border-t border-secondary-50 pt-8 overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-secondary-400 tracking-[3px] mb-4">Date Constraint</label>
+                  <div className="space-y-3">
+                    <input type="date" onChange={(e) => updateFilter('dateFrom', e.target.value)} className="w-full px-5 py-3 bg-secondary-50 border border-secondary-100 rounded-2xl focus:ring-2 focus:ring-primary-900 outline-none font-bold text-sm" />
+                    <input type="date" onChange={(e) => updateFilter('dateTo', e.target.value)} className="w-full px-5 py-3 bg-secondary-50 border border-secondary-100 rounded-2xl focus:ring-2 focus:ring-primary-900 outline-none font-bold text-sm" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-secondary-400 tracking-[3px] mb-4">Integrity Status</label>
+                  <select onChange={(e) => updateFilter('status', e.target.value)} className="w-full px-5 py-4 bg-secondary-50 border border-secondary-100 rounded-3xl focus:ring-2 focus:ring-primary-900 outline-none font-bold text-sm">
+                    <option value="">Global Hierarchy</option>
+                    <option value="active">Active Nodes</option>
+                    <option value="pending">Analysis Pending</option>
+                    <option value="expired">Terminated Nodes</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black uppercase text-secondary-400 tracking-[3px] mb-4">Asset Value Scope</label>
+                  <div className="flex items-center gap-4">
+                    <input type="number" placeholder="Min" onChange={(e) => updateFilter('minAmount', e.target.value)} className="w-full px-5 py-3 bg-secondary-50 border border-secondary-100 rounded-2xl outline-none font-bold text-sm" />
+                    <span className="text-secondary-200 font-black">—</span>
+                    <input type="number" placeholder="Max" onChange={(e) => updateFilter('maxAmount', e.target.value)} className="w-full px-5 py-3 bg-secondary-50 border border-secondary-100 rounded-2xl outline-none font-bold text-sm" />
+                  </div>
                 </div>
               </div>
 
-              {/* Status Filter */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select
-                  onChange={(e) => updateFilter('status', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="active">Active</option>
-                  <option value="pending">Pending</option>
-                  <option value="expired">Expired</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+              <div className="flex justify-end gap-4 mt-10">
+                <Button variant="ghost" onClick={() => { setActiveFilters({}); setSearchTerm(''); }} className="text-secondary-400 font-black uppercase tracking-widest text-[10px]">Purge Filters</Button>
+                <Button onClick={handleSearch} className="bg-primary-900 text-white px-10 rounded-2xl h-14 font-black uppercase tracking-widest text-[10px]">Re-verify Hierarchy</Button>
               </div>
-
-              {/* Amount Range */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Amount Range</label>
-                <div className="space-y-2">
-                  <input
-                    type="number"
-                    placeholder="Min amount"
-                    onChange={(e) => updateFilter('minAmount', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Max amount"
-                    onChange={(e) => updateFilter('maxAmount', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setActiveFilters({});
-                  setSearchTerm('');
-                }}
-              >
-                Clear Filters
-              </Button>
-              <Button onClick={handleSearch}>
-                Apply Filters
-              </Button>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </Card>
   );
 };
 
-// Data Table Component with Sorting, Pagination
+// Institutional Data Grid
 export const DataTable = ({
   columns,
   data,
@@ -796,75 +804,31 @@ export const DataTable = ({
     onSort && onSort(key, direction);
   };
 
-  const handleRowSelect = (rowId) => {
-    if (!selectable) return;
-
-    const newSelection = selectedRows.includes(rowId)
-      ? selectedRows.filter(id => id !== rowId)
-      : [...selectedRows, rowId];
-
-    onSelectionChange && onSelectionChange(newSelection);
-  };
-
-  if (loading) {
-    return (
-      <Card className="p-6">
-        <div className="space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    );
-  }
+  if (loading) return (
+    <div className="py-20 flex justify-center bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
+      <LoadingSpinner message="Scanning Registry Database..." />
+    </div>
+  );
 
   return (
-    <Card className="overflow-hidden">
+    <div className="bg-white rounded-[3.5rem] shadow-premium border border-secondary-100 overflow-hidden text-secondary-900">
       <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50">
+        <table className="w-full text-left">
+          <thead className="bg-secondary-50/50 border-b border-secondary-100">
             <tr>
-              {selectable && (
-                <th className="px-6 py-3 text-left">
-                  <input
-                    type="checkbox"
-                    checked={selectedRows.length === data.length && data.length > 0}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        onSelectionChange && onSelectionChange(data.map(row => row.id));
-                      } else {
-                        onSelectionChange && onSelectionChange([]);
-                      }
-                    }}
-                    className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                  />
-                </th>
-              )}
+              {selectable && <th className="py-8 px-10"><input type="checkbox" className="rounded-lg border-secondary-300 text-primary-900 focus:ring-primary-900" /></th>}
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                  className="py-8 px-10 text-[10px] font-black uppercase tracking-[3px] text-secondary-400 cursor-pointer hover:text-primary-900 group"
                   onClick={() => column.sortable !== false && handleSort(column.key)}
                 >
                   <div className="flex items-center gap-2">
                     {column.label}
                     {column.sortable !== false && (
                       <div className="flex flex-col">
-                        <ChevronUpIcon
-                          className={`h-3 w-3 ${sortConfig.key === column.key && sortConfig.direction === 'asc'
-                            ? 'text-primary-600'
-                            : 'text-gray-300'
-                            }`}
-                        />
-                        <ChevronDownIcon
-                          className={`h-3 w-3 -mt-1 ${sortConfig.key === column.key && sortConfig.direction === 'desc'
-                            ? 'text-primary-600'
-                            : 'text-gray-300'
-                            }`}
-                        />
+                        <ChevronUpIcon className={clsx("h-3 w-3", sortConfig.key === column.key && sortConfig.direction === 'asc' ? 'text-accent-600 font-black' : 'text-secondary-100')} />
+                        <ChevronDownIcon className={clsx("h-3 w-3 -mt-1", sortConfig.key === column.key && sortConfig.direction === 'desc' ? 'text-accent-600 font-black' : 'text-secondary-100')} />
                       </div>
                     )}
                   </div>
@@ -872,25 +836,16 @@ export const DataTable = ({
               ))}
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="divide-y divide-secondary-50 font-display">
             {data.map((row, index) => (
               <tr
                 key={row.id || index}
-                className={`hover:bg-gray-50 ${onRowClick ? 'cursor-pointer' : ''}`}
+                className={clsx("hover:bg-secondary-50/30 transition-all duration-300 group", onRowClick && 'cursor-pointer')}
                 onClick={() => onRowClick && onRowClick(row)}
               >
-                {selectable && (
-                  <td className="px-6 py-4">
-                    <input
-                      type="checkbox"
-                      checked={selectedRows.includes(row.id)}
-                      onChange={() => handleRowSelect(row.id)}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                  </td>
-                )}
+                {selectable && <td className="py-8 px-10"><input type="checkbox" checked={selectedRows.includes(row.id)} className="rounded-lg" /></td>}
                 {columns.map((column) => (
-                  <td key={column.key} className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td key={column.key} className="py-8 px-10 text-sm font-black text-primary-900 leading-none">
                     {column.render ? column.render(row[column.key], row) : row[column.key]}
                   </td>
                 ))}
@@ -900,47 +855,39 @@ export const DataTable = ({
         </table>
       </div>
 
-      {/* Pagination */}
       {pagination && (
-        <div className="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-700">
-              Showing {pagination.page} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} results
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagination.page === 1}
-                onClick={() => onPageChange && onPageChange(pagination.page - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={pagination.page === pagination.totalPages}
-                onClick={() => onPageChange && onPageChange(pagination.page + 1)}
-              >
-                Next
-              </Button>
-            </div>
+        <div className="bg-secondary-50/30 px-10 py-8 border-t border-secondary-100 flex items-center justify-between">
+          <p className="text-[10px] font-black uppercase tracking-[2px] text-secondary-400">
+            Node {pagination.page} / {pagination.totalPages} <span className="text-secondary-200 mx-2">|</span> Total {pagination.total} Records
+          </p>
+          <div className="flex gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pagination.page === 1}
+              onClick={() => onPageChange && onPageChange(pagination.page - 1)}
+              className="rounded-xl border-secondary-200 h-10 px-6 font-black uppercase tracking-widest text-[10px]"
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={pagination.page === pagination.totalPages}
+              onClick={() => onPageChange && onPageChange(pagination.page + 1)}
+              className="rounded-xl border-secondary-200 h-10 px-6 font-black uppercase tracking-widest text-[10px]"
+            >
+              Next
+            </Button>
           </div>
         </div>
       )}
-    </Card>
+    </div>
   );
 };
 
-// Import additional icons (these would need to be imported at the top)
-const SearchIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>;
-const FilterIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>;
-const ChevronUpIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" /></svg>;
-const ChevronDownIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>;
-const ArrowTrendingDownIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 17a2 2 0 002-2V5a2 2 0 00-4 0v10a2 2 0 004 0zM3 11a2 2 0 012-2h10a2 2 0 012 2v6a2 2 0 01-4 0V9a2 2 0 00-4 0v8a2 2 0 004 0v-2" /></svg>;
+const ArrowTrendingDownIcon = ({ className }) => <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg>;
+const SearchIcon = MagnifyingGlassIcon;
+const FilterIcon = FunnelIcon;
 
-// Colors for charts
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
-
-// Import chart components (these would need to be installed)
-// const { ResponsiveContainer, LineChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Line, PieChart, Pie, Cell } = require('recharts');
+export default CustomerDashboard;

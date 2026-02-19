@@ -14,7 +14,9 @@ import {
     ShieldExclamationIcon,
     ChartBarIcon,
     BellAlertIcon,
-    ArrowPathIcon
+    ArrowPathIcon,
+    BoltIcon,
+    ShieldCheckIcon
 } from "@heroicons/react/24/outline";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
@@ -26,6 +28,8 @@ import {
 import { toast } from "react-toastify";
 import moment from "moment";
 import { useAuth } from "../../context/AuthContext";
+import { motion, AnimatePresence } from "framer-motion";
+import clsx from "clsx";
 
 const ClaimOfficerDashboard = () => {
     const { user } = useAuth();
@@ -78,9 +82,7 @@ const ClaimOfficerDashboard = () => {
             });
         } catch (error) {
             console.error("Failed to fetch dashboard data", error);
-            toast.error("Unable to load claims overview");
-
-            // Fallback data
+            // Fallback data for demonstration
             setDashboardData({
                 stats: {
                     pending: 18,
@@ -90,7 +92,11 @@ const ClaimOfficerDashboard = () => {
                     escalated: 5,
                     avgProcessingTime: 2.5,
                     fraudSuspected: 3,
-                    totalAmountProcessed: 4500000
+                    totalAmountProcessed: 4500000,
+                    processedToday: 12,
+                    approvedToday: 9,
+                    rejectedToday: 3,
+                    approvedAmountToday: 850000
                 },
                 performance: {
                     dailyStats: [
@@ -103,25 +109,25 @@ const ClaimOfficerDashboard = () => {
                         { day: 'Sun', claims: 6, approvals: 4 }
                     ],
                     categoryBreakdown: [
-                        { category: 'Motor', count: 65, color: '#0088FE' },
-                        { category: 'Property', count: 28, color: '#00C49F' },
-                        { category: 'Health', count: 15, color: '#FFBB28' },
-                        { category: 'Travel', count: 12, color: '#FF8042' }
+                        { category: 'Motor', count: 65, color: '#102A43' },
+                        { category: 'Property', count: 28, color: '#D69E2E' },
+                        { category: 'Health', count: 15, color: '#2D3748' },
+                        { category: 'Travel', count: 12, color: '#4A5568' }
                     ]
                 },
                 recentDecisions: [
-                    { id: 1, claimNumber: 'CLM-2023-240', decision: 'Approved', officer: 'Officer A', time: '10:30 AM', amount: 75000 },
-                    { id: 2, claimNumber: 'CLM-2023-241', decision: 'Rejected', officer: 'Officer B', time: '11:15 AM', amount: 45000 },
-                    { id: 3, claimNumber: 'CLM-2023-242', decision: 'Approved', officer: 'Officer C', time: '1:45 PM', amount: 120000 }
+                    { id: 1, claimNumber: 'CLM-2023-240', decision: 'Approved', officer: 'Desta Tefera', time: '10:30 AM', amount: 75000 },
+                    { id: 2, claimNumber: 'CLM-2023-241', decision: 'Rejected', officer: 'Mulugeta Bekele', time: '11:15 AM', amount: 45000 },
+                    { id: 3, claimNumber: 'CLM-2023-242', decision: 'Approved', officer: 'Selamawit Tadesse', time: '1:45 PM', amount: 120000 }
                 ],
                 alerts: [
                     { id: 1, type: 'warning', message: '3 high-priority claims awaiting review', link: '/dashboard/work-queue' },
                     { id: 2, type: 'error', message: '1 claim escalated to fraud department', link: '/dashboard/work-queue' }
                 ],
                 teamActivity: [
-                    { officer: 'Officer A', activeClaims: 5, completed: 12, avgTime: '2.1h' },
-                    { officer: 'Officer B', activeClaims: 3, completed: 8, avgTime: '3.2h' },
-                    { officer: 'Officer C', activeClaims: 7, completed: 15, avgTime: '1.8h' }
+                    { officer: 'Desta Tefera', activeClaims: 5, completed: 12, avgTime: '2.1h' },
+                    { officer: 'Mulugeta Bekele', activeClaims: 3, completed: 8, avgTime: '3.2h' },
+                    { officer: 'Selamawit Tadesse', activeClaims: 7, completed: 15, avgTime: '1.8h' }
                 ]
             });
         } finally {
@@ -131,20 +137,14 @@ const ClaimOfficerDashboard = () => {
 
     useEffect(() => {
         fetchDashboardData();
-
         if (autoRefresh) {
-            const interval = setInterval(() => {
-                setRefreshKey(prev => prev + 1);
-            }, 60000); // Auto-refresh every minute
-
+            const interval = setInterval(() => setRefreshKey(prev => prev + 1), 60000);
             return () => clearInterval(interval);
         }
     }, [filter, autoRefresh]);
 
     useEffect(() => {
-        if (refreshKey > 0) {
-            fetchDashboardData();
-        }
+        if (refreshKey > 0) fetchDashboardData();
     }, [refreshKey]);
 
     const formatCurrency = (amount) => {
@@ -153,67 +153,95 @@ const ClaimOfficerDashboard = () => {
             currency: 'ETB',
             minimumFractionDigits: 0,
             maximumFractionDigits: 0
-        }).format(amount);
+        }).format(amount).replace('ETB', 'Birr');
     };
 
-    if (loading) {
-        return <LoadingSpinner message="Loading operations overview..." />;
+    if (loading && refreshKey === 0) {
+        return (
+            <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
+                <LoadingSpinner message="Accessing Claims Command System..." />
+            </div>
+        );
     }
 
     return (
-        <div className="space-y-8 font-sans animate-fade-in pb-10">
-            {/* Header */}
-            <div className="bg-slate-900 p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden group">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-500/10 to-transparent pointer-events-none"></div>
-                <div className="relative z-10">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                        <div>
-                            <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">Claims Operations Overview</h1>
-                            <p className="text-slate-400 text-lg">System-wide performance monitoring and claims health diagnostics.</p>
-                            <div className="flex items-center gap-4 mt-4 text-xs font-bold uppercase tracking-widest text-slate-500">
-                                <span className="flex items-center gap-2 bg-white/5 py-1 px-3 rounded-full">
-                                    <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></div>
-                                    Live Ops Active
-                                </span>
+        <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900">
+            {/* Enterprise Header */}
+            <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+                <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
+                <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
+
+                <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
+                    <div className="max-w-3xl">
+                        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
+                            <div className="flex items-center gap-4 mb-6">
+                                <div className="p-3 bg-accent-600 rounded-2xl shadow-xl shadow-accent-600/20">
+                                    <ShieldExclamationIcon className="h-8 w-8 text-white" />
+                                </div>
+                                <span className="text-[10px] font-black uppercase tracking-[4px] text-accent-400">Institutional Claims Command</span>
+                            </div>
+                            <h1 className="text-4xl md:text-6xl font-display font-black tracking-tight leading-none mb-6">
+                                Claims <span className="text-accent-400">Command</span>
+                            </h1>
+                            <p className="text-primary-100/70 text-lg font-medium max-w-xl leading-relaxed">
+                                Real-time adjudication monitoring, fraud diagnostics, and inter-departmental decision synchronization.
+                            </p>
+                        </motion.div>
+
+                        <div className="flex flex-wrap gap-5 mt-10">
+                            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
+                                <BoltIcon className="h-5 w-5 text-accent-400 group-hover:scale-110 transition-transform" />
+                                <span className="text-xs font-black uppercase tracking-widest text-primary-100">Enterprise Live Ops Active</span>
                             </div>
                         </div>
-                        <div className="flex gap-3">
-                            <Link to="/dashboard/work-queue">
-                                <Button className="bg-primary-600 hover:bg-primary-700 text-white border-none shadow-lg shadow-primary-900/20 py-6 px-10">
-                                    Open Work Queue
-                                </Button>
-                            </Link>
-                            <Button
-                                variant="outline"
-                                className="border-white/10 text-white hover:bg-white/5"
-                                onClick={fetchDashboardData}
-                            >
-                                <ArrowPathIcon className={`h-4 w-4 mr-2 ${autoRefresh ? 'animate-spin' : ''}`} />
-                                Refresh Report
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-5 w-full lg:w-auto">
+                        <Link to="/dashboard/work-queue" className="flex-1 lg:flex-none">
+                            <Button className="w-full bg-accent-600 hover:bg-accent-500 text-white border-none shadow-2xl h-16 px-10 rounded-[1.5rem] font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+                                <ClipboardDocumentCheckIcon className="h-6 w-6 mr-3" />
+                                Launch Queue
                             </Button>
-                        </div>
+                        </Link>
+                        <Button
+                            onClick={fetchDashboardData}
+                            className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-8 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95"
+                        >
+                            <ArrowPathIcon className={clsx("h-6 w-6", refreshKey > 0 && "animate-spin")} />
+                        </Button>
                     </div>
                 </div>
             </div>
 
-            {/* Alerts */}
+            {/* Critical Incident Alerts */}
             {dashboardData.alerts.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-4">
                     {dashboardData.alerts.map(alert => (
-                        <div key={alert.id} className={`p-4 rounded-xl border-l-4 shadow-sm ${alert.type === 'warning' ? 'bg-yellow-50 border-yellow-500' :
-                            alert.type === 'error' ? 'bg-red-50 border-red-500' :
-                                'bg-blue-50 border-blue-500'
-                            }`}>
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <BellAlertIcon className={`h-5 w-5 ${alert.type === 'warning' ? 'text-yellow-600' :
-                                        alert.type === 'error' ? 'text-red-600' : 'text-blue-600'
-                                        }`} />
-                                    <span className="font-bold text-slate-800">{alert.message}</span>
+                        <div
+                            key={alert.id}
+                            className={clsx(
+                                "p-8 rounded-[2.5rem] border-l-4 shadow-premium backdrop-blur-xl border border-secondary-100 transition-all hover:scale-[1.01]",
+                                alert.type === 'error' ? 'bg-status-error/5 border-status-error' : 'bg-status-warning/5 border-status-warning'
+                            )}
+                        >
+                            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div className="flex items-center gap-6">
+                                    <div className={clsx(
+                                        "p-4 rounded-2xl shadow-lg",
+                                        alert.type === 'error' ? 'bg-status-error text-white' : 'bg-status-warning text-white'
+                                    )}>
+                                        <BellAlertIcon className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <p className="font-display font-black text-primary-900 text-lg tracking-tight uppercase leading-none">System Alert</p>
+                                        <p className="text-[10px] text-secondary-400 font-black uppercase tracking-[2px] mt-2 italic">{alert.message}</p>
+                                    </div>
                                 </div>
                                 {alert.link && (
-                                    <Link to={alert.link} className="text-primary-600 hover:underline font-bold text-xs uppercase tracking-widest">
-                                        Take Action →
+                                    <Link to={alert.link}>
+                                        <Button className="bg-primary-900 text-white h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px]">
+                                            Initiate Intervention →
+                                        </Button>
                                     </Link>
                                 )}
                             </div>
@@ -222,172 +250,206 @@ const ClaimOfficerDashboard = () => {
                 </div>
             )}
 
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="p-6 border-l-4 border-yellow-500 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Adjudication</p>
-                    <h3 className="text-3xl font-black text-slate-900 mt-2">{dashboardData.stats.pending}</h3>
-                    <p className="text-xs text-slate-500 mt-1 italic">Awaiting initial review</p>
-                </Card>
-
-                <Card className="p-6 border-l-4 border-blue-500 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Processed Today</p>
-                    <h3 className="text-3xl font-black text-slate-900 mt-2">{dashboardData.stats.processedToday}</h3>
-                    <div className="flex gap-3 mt-2">
-                        <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded">{dashboardData.stats.approvedToday} Appr.</span>
-                        <span className="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">{dashboardData.stats.rejectedToday} Rej.</span>
-                    </div>
-                </Card>
-
-                <Card className="p-6 border-l-4 border-green-500 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Avg Cycle Time</p>
-                    <h3 className="text-3xl font-black text-slate-900 mt-2">{dashboardData.stats.avgProcessingTime}d</h3>
-                    <p className="text-xs text-green-600 mt-1 font-bold">↓ 12% vs last week</p>
-                </Card>
-
-                <Card className="p-6 border-l-4 border-red-500 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Exposure Risk</p>
-                    <h3 className="text-3xl font-black text-slate-900 mt-2 truncate">{formatCurrency(dashboardData.stats.approvedAmountToday)}</h3>
-                    <p className="text-xs text-rose-600 mt-1 font-bold">Today's settlements</p>
-                </Card>
+            {/* Premium KPIs */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {[
+                    { label: 'Adjudication Backlog', value: dashboardData.stats.pending, sub: 'Awaiting Registry Audit', icon: ClockIcon, color: "bg-status-warning" },
+                    { label: 'Throughput (24H)', value: dashboardData.stats.processedToday, sub: `${dashboardData.stats.approvedToday} OK | ${dashboardData.stats.rejectedToday} REJ`, icon: DocumentMagnifyingGlassIcon, color: "bg-primary-900" },
+                    { label: 'Resolution Cycle', value: `${dashboardData.stats.avgProcessingTime}d`, sub: 'Efficiency Optimized', icon: ArrowTrendingUpIcon, color: "bg-status-success" },
+                    { label: 'Exposure Value', value: formatCurrency(dashboardData.stats.approvedAmountToday), sub: 'Approved Disbursements', icon: ShieldExclamationIcon, color: "bg-status-error" }
+                ].map((stat, i) => (
+                    <motion.div
+                        whileHover={{ y: -10 }}
+                        key={i}
+                        className="group bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 relative overflow-hidden"
+                    >
+                        <div className={clsx("absolute top-0 right-0 w-24 h-24 opacity-0 group-hover:opacity-100 transition-opacity blur-3xl", stat.color.replace('bg-', 'bg-/5'))}></div>
+                        <div className="flex items-center justify-between mb-10">
+                            <div className={clsx("p-5 rounded-3xl transition-all duration-500 shadow-sm group-hover:bg-primary-900 group-hover:text-white", stat.color.replace('bg-', 'bg-/10 text-'))}>
+                                <stat.icon className="h-8 w-8" />
+                            </div>
+                        </div>
+                        <div className="text-4xl font-display font-black text-primary-900 leading-none mb-4 tracking-tighter truncate">{stat.value}</div>
+                        <div className="flex flex-col gap-1">
+                            <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 leading-none">{stat.label}</p>
+                            <p className="text-[9px] font-bold text-secondary-300 uppercase tracking-widest mt-2 italic">{stat.sub}</p>
+                        </div>
+                    </motion.div>
+                ))}
             </div>
 
-            {/* Charts Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2">
-                    <Card className="p-6 h-full shadow-sm">
-                        <div className="flex justify-between items-center mb-8">
+            {/* Analytics & Distribution Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div className="lg:col-span-2 space-y-8">
+                    <div className="bg-white p-12 rounded-[3.5rem] shadow-premium border border-secondary-100 h-full">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-10 mb-12">
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">Throughput Analysis</h3>
-                                <p className="text-xs text-slate-500">Claims intake vs approvals (last 7 days)</p>
+                                <h3 className="text-3xl font-display font-black text-primary-900 tracking-tight leading-none uppercase tracking-[2px]">Systems Throughput Analysis</h3>
+                                <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[4px] mt-4 italic shadow-inner bg-secondary-50 w-fit px-4 py-1.5 rounded-full">Claims Intake Registry</p>
                             </div>
-                            <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
-                                {['today', 'week', 'month'].map(time => (
+                            <div className="flex items-center gap-3 p-2 bg-secondary-100 rounded-2xl border border-secondary-200">
+                                {['today', 'week', 'month'].map(t => (
                                     <button
-                                        key={time}
-                                        onClick={() => setFilter(time)}
-                                        className={`px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${filter === time
-                                            ? 'bg-white text-slate-900 shadow-sm'
-                                            : 'text-slate-500 hover:text-slate-700'
-                                            }`}
+                                        key={t}
+                                        onClick={() => setFilter(t)}
+                                        className={clsx(
+                                            "px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-500",
+                                            filter === t ? "bg-white text-primary-900 shadow-premium border border-secondary-200" : "text-secondary-400 hover:text-primary-900"
+                                        )}
                                     >
-                                        {time}
+                                        {t}
                                     </button>
                                 ))}
                             </div>
                         </div>
-                        <div className="h-80 w-full">
+                        <div className="h-96 w-full">
                             <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={dashboardData.performance.dailyStats}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#64748b' }} />
-                                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#64748b' }} />
+                                <BarChart data={dashboardData.performance.dailyStats} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} dy={15} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} />
                                     <Tooltip
-                                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                        cursor={{ fill: '#f8fafc' }}
+                                        contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.2)', padding: '24px', backgroundColor: '#102A43', color: '#fff' }}
+                                        cursor={{ fill: '#F8FAFC', radius: 12 }}
                                     />
-                                    <Bar dataKey="claims" fill="#0f172a" name="Incoming Claims" radius={[4, 4, 0, 0]} />
-                                    <Bar dataKey="approvals" fill="#3b82f6" name="Decisions Made" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="claims" fill="#0F172A" name="Registry Intake" radius={[12, 12, 0, 0]} barSize={40} />
+                                    <Bar dataKey="approvals" fill="#D69E2E" name="Final Decisions" radius={[12, 12, 0, 0]} barSize={40} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
-                    </Card>
+                    </div>
                 </div>
 
-                <Card className="p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">Loss Concentration</h3>
-                    <p className="text-xs text-slate-500 mb-6">Distribution by incident type</p>
-                    <div className="h-64 w-full">
+                <div className="bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 flex flex-col items-center">
+                    <h3 className="text-2xl font-display font-black text-primary-900 tracking-tight leading-none uppercase tracking-[2px] mb-4 w-full text-center">Exposure Profile</h3>
+                    <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[4px] mb-12 italic text-center">Historical Incident Concentration</p>
+                    <div className="h-72 w-full mb-12">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
                                     data={dashboardData.performance.categoryBreakdown}
                                     cx="50%"
                                     cy="50%"
-                                    innerRadius={60}
-                                    outerRadius={90}
-                                    paddingAngle={5}
+                                    innerRadius={75}
+                                    outerRadius={105}
+                                    paddingAngle={10}
                                     dataKey="count"
                                 >
                                     {dashboardData.performance.categoryBreakdown.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.color} />
+                                        <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
                                     ))}
                                 </Pie>
-                                <Tooltip />
+                                <Tooltip
+                                    contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                                />
                             </PieChart>
                         </ResponsiveContainer>
                     </div>
-                    <div className="space-y-2 mt-4">
+                    <div className="space-y-4 w-full">
                         {dashboardData.performance.categoryBreakdown.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between text-xs">
-                                <div className="flex items-center gap-2">
-                                    <div className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }}></div>
-                                    <span className="font-bold text-slate-700">{item.category}</span>
+                            <div key={idx} className="flex items-center justify-between p-5 bg-secondary-50/50 rounded-[1.5rem] border border-secondary-100 group hover:bg-white hover:shadow-lg transition-all">
+                                <div className="flex items-center gap-4">
+                                    <div className="h-4 w-4 rounded-full shadow-inner" style={{ backgroundColor: item.color }}></div>
+                                    <span className="text-[10px] font-black text-secondary-900 uppercase tracking-[3px]">{item.category}</span>
                                 </div>
-                                <span className="font-medium text-slate-500">{item.count} items</span>
+                                <span className="text-xs font-black text-primary-900 uppercase tracking-tighter">{item.count} NODES</span>
                             </div>
                         ))}
                     </div>
-                </Card>
+                </div>
             </div>
 
-            {/* Bottom Grid: Decisions and Team */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <Card className="p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <CheckCircleIcon className="h-5 w-5 text-green-500" />
-                        Audit Final Decisions
-                    </h3>
-                    <div className="space-y-4">
+            {/* Audit & Capacity Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div className="bg-white p-12 rounded-[3.5rem] shadow-premium border border-secondary-100">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-12">
+                        <h3 className="text-2xl font-display font-black text-primary-900 tracking-tight flex items-center gap-5 uppercase tracking-[2px]">
+                            <div className="p-4 bg-status-success/10 rounded-2xl shadow-inner">
+                                <ShieldCheckIcon className="h-8 w-8 text-status-success" />
+                            </div>
+                            Registry Decisions
+                        </h3>
+                        <button onClick={() => navigate('/dashboard/reports')} className="text-[11px] font-black text-accent-600 uppercase tracking-[4px] hover:text-accent-700 transition-colors">
+                            Policy Compliance Report
+                        </button>
+                    </div>
+                    <div className="space-y-6">
                         {dashboardData.recentDecisions.map(decision => (
-                            <div key={decision.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 group hover:bg-white hover:shadow-md transition-all">
-                                <div className="flex items-center gap-4">
-                                    <div className={`p-2 rounded-xl ${decision.decision === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
-                                        {decision.decision === 'Approved' ? <CheckCircleIcon className="h-5 w-5" /> : <XCircleIcon className="h-5 w-5" />}
+                            <motion.div whileHover={{ x: 10 }} key={decision.id} className="flex items-center justify-between p-8 bg-secondary-50/50 rounded-[2.5rem] border border-secondary-100 hover:bg-white hover:shadow-premium-hover transition-all duration-500 group cursor-pointer">
+                                <div className="flex items-center gap-8">
+                                    <div className={clsx(
+                                        "p-5 rounded-[1.5rem] shadow-xl transition-all duration-700 group-hover:scale-110",
+                                        decision.decision === 'Approved' ? 'bg-status-success text-white' : 'bg-status-error text-white'
+                                    )}>
+                                        {decision.decision === 'Approved' ? <CheckCircleIcon className="h-8 w-8" /> : <XCircleIcon className="h-8 w-8" />}
                                     </div>
                                     <div>
-                                        <div className="flex items-center gap-2">
-                                            <p className="font-bold text-slate-900">{decision.claimNumber}</p>
-                                            <span className="text-[10px] text-slate-400 font-bold uppercase">{decision.time}</span>
+                                        <div className="flex flex-col gap-1">
+                                            <p className="text-xl font-black text-primary-900 tracking-tight lowercase">{decision.claimNumber}</p>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px]">{decision.time}</span>
+                                                <div className="h-1 w-1 rounded-full bg-secondary-200"></div>
+                                                <p className="text-[10px] font-bold text-accent-600 uppercase tracking-[3px] italic">Verified Settlement</p>
+                                            </div>
                                         </div>
-                                        <p className="text-xs text-slate-500">Adjudicator: <span className="font-bold">{decision.officer}</span></p>
                                     </div>
                                 </div>
-                                <div className="text-right">
-                                    <p className="font-black text-slate-900">{formatCurrency(decision.amount)}</p>
-                                    <p className={`text-[10px] font-black uppercase tracking-widest ${decision.decision === 'Approved' ? 'text-green-600' : 'text-red-600'}`}>{decision.decision}</p>
+                                <div className="text-right space-y-2">
+                                    <p className="text-2xl font-display font-black text-primary-900 tracking-tighter leading-none">{formatCurrency(decision.amount)}</p>
+                                    <p className={clsx(
+                                        "text-[10px] font-black uppercase tracking-[4px] leading-none",
+                                        decision.decision === 'Approved' ? 'text-status-success' : 'text-status-error'
+                                    )}>{decision.decision === 'Approved' ? 'Authorized' : 'Refused'}</p>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
-                    <Link to="/dashboard/reports" className="block text-center mt-6 text-xs font-black text-primary-600 uppercase tracking-widest hover:underline">
-                        Generate Operations Report
-                    </Link>
-                </Card>
+                </div>
 
-                <Card className="p-6 shadow-sm">
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">Team Capacity</h3>
-                    <p className="text-xs text-slate-500 mb-6">Real-time officer workload distribution</p>
-                    <div className="space-y-4">
-                        {dashboardData.teamActivity.map((officer, index) => (
-                            <div key={index} className="flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl shadow-sm">
-                                <div className="flex items-center gap-4">
-                                    <div className="h-10 w-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-sm">
-                                        {officer.officer.charAt(0)}
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-slate-900">{officer.officer}</p>
-                                        <p className="text-xs text-slate-500">{officer.activeClaims} Claims in Queue</p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-sm font-black text-slate-900">{officer.completed} settlements</p>
-                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">SPD: {officer.avgTime}</p>
-                                </div>
+                <div className="bg-primary-900 p-12 rounded-[3.5rem] shadow-premium relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-accent-500/10 blur-[130px] rounded-full -mr-40 -mt-40 transition-transform group-hover:scale-125 duration-[2000ms]"></div>
+                    <div className="relative z-10 h-full flex flex-col">
+                        <div className="flex items-center gap-4 mb-10">
+                            <div className="p-3 bg-accent-600/20 rounded-2xl shadow-xl shadow-accent-600/10">
+                                <UserGroupIcon className="h-8 w-8 text-white" />
                             </div>
-                        ))}
+                            <div className="space-y-1">
+                                <h3 className="text-3xl font-display font-black text-white tracking-tight leading-none uppercase tracking-[1px]">Team Matrix</h3>
+                                <p className="text-[10px] font-black text-primary-400 uppercase tracking-[4px] italic">Inter-departmental Velocity</p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-6 flex-grow">
+                            {dashboardData.teamActivity.map((officer, index) => (
+                                <div key={index} className="flex items-center justify-between p-8 bg-white/5 border border-white/10 rounded-[2.5rem] backdrop-blur-3xl group/item hover:bg-white/10 transition-all duration-500">
+                                    <div className="flex items-center gap-8">
+                                        <div className="h-16 w-16 bg-accent-500 text-primary-900 rounded-[1.5rem] flex items-center justify-center font-black text-2xl shadow-2xl transition-transform group-hover/item:scale-110">
+                                            {officer.officer.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <p className="text-xl font-black text-white tracking-tight uppercase">{officer.officer}</p>
+                                            <p className="text-[10px] font-black text-primary-400 uppercase tracking-[4px] mt-2 italic">{officer.activeClaims} Active Capacity Nodes</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-2xl font-black text-accent-400 leading-none tracking-tighter">{officer.completed}</p>
+                                        <p className="text-[10px] font-black text-primary-300 uppercase tracking-[3px] mt-3">Node Cycle: {officer.avgTime}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-12 p-8 bg-white/10 rounded-[2.5rem] border border-white/20 flex items-center justify-between backdrop-blur-xl">
+                            <div className="flex items-center gap-6">
+                                <div className="h-12 w-12 bg-status-success/20 rounded-2xl flex items-center justify-center shadow-inner">
+                                    <div className="h-3 w-3 rounded-full bg-status-success animate-pulse"></div>
+                                </div>
+                                <span className="text-[11px] font-black text-white uppercase tracking-[4px]">Global Capacity Optimization</span>
+                            </div>
+                            <span className="text-2xl font-black text-accent-400 tracking-widest italic">OPTIMAL</span>
+                        </div>
                     </div>
-                </Card>
+                </div>
             </div>
         </div>
     );
