@@ -118,9 +118,9 @@ const MegaNavbar = () => {
     };
 
     return (
-        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 font-sans bg-secondary-50/90 dark:bg-secondary-950/90 backdrop-blur-lg border-b border-secondary-100/50 dark:border-secondary-800/50 ${scrolled ? 'shadow-premium' : ''}`} onMouseLeave={() => setHoveredTab(null)}>
+        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 font-sans bg-transparent ${scrolled ? 'bg-secondary-50/10 dark:bg-secondary-950/10 backdrop-blur-sm shadow-premium' : ''}`} onMouseLeave={() => setHoveredTab(null)}>
             {/* Top Bar */}
-            <div className={`relative z-[60] transition-all duration-300 ${scrolled ? 'h-0 opacity-0 overflow-hidden' : 'h-10 opacity-100 overflow-visible'} bg-primary-950 text-white/80 text-[11px] font-medium tracking-wide border-b border-white/5`}>
+            <div className={`relative z-[60] transition-all duration-300 ${scrolled ? 'h-0 opacity-0 overflow-hidden' : 'h-10 opacity-100 overflow-visible'} bg-transparent text-secondary-600 dark:text-white/60 text-[11px] font-medium tracking-wide border-b border-secondary-100/10 dark:border-white/5`}>
                 <div className="max-w-7xl mx-auto h-full flex justify-between items-center px-4 sm:px-6 lg:px-8">
                     <div className="flex space-x-6 items-center">
                         <Link to="/" className="hover:text-accent-400 transition-colors uppercase">{t('nav.personal')}</Link>

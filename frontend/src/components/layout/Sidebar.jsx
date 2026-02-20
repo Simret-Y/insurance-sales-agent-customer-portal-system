@@ -21,6 +21,7 @@ import {
     Squares2X2Icon
 } from "@heroicons/react/24/outline";
 import logo from "../../assets/logo.svg";
+import tiscLogo from "../../assets/TISc_Logo.png";
 import api, { BASE_URL } from "../../services/api";
 
 const Sidebar = ({ collapsed, setCollapsed, isMobile = false }) => {
@@ -130,7 +131,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobile = false }) => {
             <div className={`h-24 flex items-center ${actualCollapsed ? 'justify-center' : 'px-8'} relative z-10 border-b border-white/5`}>
                 <Link to="/" className="flex items-center group">
                     <div className="bg-gradient-to-br from-white to-secondary-200 rounded-xl p-2 shadow-premium group-hover:rotate-6 transition-transform">
-                        <img src={logo} alt="T" className="h-7 w-7 object-contain mix-blend-multiply" />
+                        <img src={tiscLogo} alt="TSEHAY" className="h-8 w-8 object-contain" />
                     </div>
                     {!actualCollapsed && (
                         <motion.div

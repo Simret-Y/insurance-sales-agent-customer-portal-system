@@ -86,7 +86,7 @@ const DashboardLayout = () => {
 
             <div className={`flex-1 flex flex-col w-0 overflow-hidden min-h-screen transition-all duration-500 ${collapsed ? 'md:pl-[88px]' : 'md:pl-[280px]'}`}>
                 {/* Header */}
-                <header className="sticky top-0 z-30 flex-shrink-0 flex h-20 bg-white/70 dark:bg-secondary-900/70 backdrop-blur-xl border-b border-secondary-200 dark:border-secondary-800 transition-colors duration-500 lg:px-10">
+                <header className="sticky top-0 z-30 flex-shrink-0 flex h-20 bg-transparent backdrop-blur-sm border-b border-secondary-200/50 dark:border-secondary-800/50 transition-colors duration-500 lg:px-10">
                     <div className="flex-1 flex justify-between items-center px-4 sm:px-0">
                         <div className="flex items-center gap-6">
                             <button
