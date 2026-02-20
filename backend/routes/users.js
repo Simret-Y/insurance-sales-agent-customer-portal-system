@@ -22,31 +22,61 @@ import PDFDocument from "pdfkit";
 import nodemailer from "nodemailer";
 import twilio from "twilio";
 import QRCode from "qrcode";
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import dotenv from "dotenv";
 
+dotenv.config();
 import sharedUpload from "../middleware/upload.js";
 
 const router = express.Router();
 
-// Configure multer for profile images and documents
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    let uploadDir = "uploads/temp";
-    if (file.fieldname === "profilePicture" || file.fieldname === "profileImage") {
-      uploadDir = "uploads/profiles";
-    } else {
-      uploadDir = `uploads/users/${req.params.id || req.user?.id || 'misc'}`;
-    }
+let storage;
 
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+
+  storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: async (req, file) => {
+      let folderName = "tsehay_users_misc";
+      if (file.fieldname === "profilePicture" || file.fieldname === "profileImage") {
+        folderName = "tsehay_profiles";
+      } else {
+        folderName = `tsehay_users_${req.params.id || req.user?.id || 'misc'}`;
+      }
+      return {
+        folder: folderName,
+        allowed_formats: ["jpg", "png", "jpeg", "webp", "pdf", "docx", "xls", "xlsx"],
+      };
     }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
-    cb(null, uniqueName);
-  },
-});
+  });
+} else {
+  // Configure multer for profile images and documents
+  storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+      let uploadDir = "uploads/temp";
+      if (file.fieldname === "profilePicture" || file.fieldname === "profileImage") {
+        uploadDir = "uploads/profiles";
+      } else {
+        uploadDir = `uploads/users/${req.params.id || req.user?.id || 'misc'}`;
+      }
+
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+      const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
+      cb(null, uniqueName);
+    },
+  });
+}
 
 const fileFilter = (req, file, cb) => {
   const allowedImageTypes = /jpeg|jpg|png|gif|webp/;
@@ -801,7 +831,7 @@ router.get(
 router.put(
   "/profile",
   authMiddleware,
-  upload.fields([{ name: "profilePicture", maxCount: 1 }, { name: "profileImage", maxCount: 1 }]),
+  upload,
   [
     body("fullName").optional().trim().isLength({ min: 2 }),
     body("phone").optional().trim(),
