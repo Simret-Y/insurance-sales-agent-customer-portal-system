@@ -867,7 +867,7 @@ router.put(
       if (req.files && (req.files.profilePicture || req.files.profileImage)) {
         const file = req.files.profilePicture?.[0] || req.files.profileImage?.[0];
         user.profilePicture = {
-          url: `/uploads/profiles/${file.filename}`,
+          url: file.path && file.path.startsWith("http") ? file.path : `/uploads/profiles/${file.filename}`,
           uploadedAt: new Date()
         };
       }

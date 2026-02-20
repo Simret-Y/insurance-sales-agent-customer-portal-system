@@ -64,7 +64,7 @@ router.post("/register", upload.single("profilePicture"), async (req, res) => {
       role: role || "customer",
       address,
       profilePicture: {
-        url: `/uploads/profiles/${req.file.filename}`,
+        url: req.file.path && req.file.path.startsWith("http") ? req.file.path : `/uploads/profiles/${req.file.filename}`,
         publicId: req.file.filename
       },
       isActive: true, // Auto-activate (email verification disabled for production)
