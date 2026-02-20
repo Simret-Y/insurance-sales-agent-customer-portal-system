@@ -45,7 +45,7 @@ const ServiceCenterPage = () => {
     };
 
     return (
-        <div className="bg-[#f8fafc] dark:bg-secondary-950 min-h-screen pb-16 transition-colors duration-500">
+        <div className="bg-[#f8fafc] dark:bg-secondary-950 min-h-screen pb-16 transition-colors duration-500 pt-32">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header Section */}
                 <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">

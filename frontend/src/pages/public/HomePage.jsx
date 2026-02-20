@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/common/Button";
 import SmartQuoteCalculator from "../../components/features/SmartQuoteCalculator";
-import LiveTicker from "../../components/features/LiveTicker";
 import ChatWidget from "../../components/features/ChatWidget";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -41,12 +40,7 @@ const HomePage = () => {
         <div className="bg-secondary-50 dark:bg-secondary-950 overflow-hidden font-sans transition-colors duration-500">
 
             {/* Hero Section */}
-            <section className="relative min-h-[80vh] flex items-center bg-primary-950 overflow-hidden">
-                {/* Embedded Live Ticker just below the fixed navbar */}
-                <div className="absolute top-0 w-full z-40">
-                    <LiveTicker />
-                </div>
-
+            <section className="relative min-h-[80vh] flex items-center bg-primary-950 overflow-hidden pt-32">
                 {/* Background Decor */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <motion.div

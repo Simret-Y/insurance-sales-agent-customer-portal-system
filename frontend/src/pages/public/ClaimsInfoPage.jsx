@@ -11,7 +11,6 @@ import {
     PhoneIcon
 } from "@heroicons/react/24/outline";
 import { motion, AnimatePresence } from "framer-motion";
-import LiveTicker from "../../components/features/LiveTicker";
 import ChatWidget from "../../components/features/ChatWidget";
 
 const ClaimsInfoPage = () => {
@@ -54,11 +53,11 @@ const ClaimsInfoPage = () => {
     return (
         <div className="bg-secondary-50 dark:bg-secondary-950 min-h-screen pb-12 font-sans transition-colors duration-500 overflow-hidden">
             <div className="absolute top-0 w-full z-40">
-                <LiveTicker />
+
             </div>
 
             {/* Hero Section */}
-            <section className="relative py-20 lg:py-32 bg-primary-950 text-white overflow-hidden">
+            <section className="relative py-20 lg:pt-48 lg:pb-32 bg-primary-950 text-white overflow-hidden">
                 <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
                 <div className="absolute top-0 right-0 w-2/3 h-full bg-accent-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
 

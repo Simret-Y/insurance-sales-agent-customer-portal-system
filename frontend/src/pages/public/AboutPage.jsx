@@ -11,7 +11,6 @@ import {
     CheckBadgeIcon,
     ArrowRightIcon
 } from "@heroicons/react/24/outline";
-import LiveTicker from "../../components/features/LiveTicker";
 import ChatWidget from "../../components/features/ChatWidget";
 
 const AboutPage = () => {
@@ -39,12 +38,10 @@ const AboutPage = () => {
 
     return (
         <div className="bg-secondary-50 dark:bg-secondary-950 min-h-screen pb-12 font-sans transition-colors duration-500 overflow-hidden">
-            <div className="absolute top-0 w-full z-40">
-                <LiveTicker />
-            </div>
+
 
             {/* Hero Section */}
-            <section className="relative min-h-[70vh] flex items-center bg-primary-950 text-white overflow-hidden">
+            <section className="relative min-h-[70vh] flex items-center bg-primary-950 text-white overflow-hidden pt-48">
                 <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
                 <div className="absolute inset-0">
                     <motion.div style={{ y: y1 }} className="absolute -top-[20%] -right-1/4 w-[800px] h-[800px] bg-accent-600/10 rounded-full blur-[120px]" />

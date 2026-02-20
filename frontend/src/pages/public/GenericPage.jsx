@@ -125,7 +125,7 @@ const GenericPage = () => {
     return (
         <div className="min-h-screen bg-white font-sans">
             {/* Page Header */}
-            <div className="bg-primary-900 text-white py-24 relative overflow-hidden">
+            <div className="bg-primary-900 text-white pt-48 pb-24 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary-800 to-primary-950 opacity-50"></div>
                 <div className="max-w-7xl mx-auto px-4 relative z-10">
                     <motion.div

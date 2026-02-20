@@ -13,7 +13,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
-import LiveTicker from "../../components/features/LiveTicker";
 import ChatWidget from "../../components/features/ChatWidget";
 
 const products = [
@@ -88,11 +87,11 @@ const ProductsPage = () => {
     return (
         <div className="bg-secondary-50 dark:bg-secondary-950 min-h-screen pb-12 font-sans transition-colors duration-500">
             <div className="absolute top-0 w-full z-40">
-                <LiveTicker />
+
             </div>
 
             {/* Header Section */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32">
                 <div className="text-center max-w-3xl mx-auto mb-16 relative">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px] -z-10"></div>
                     <span className="text-accent-600 font-extrabold uppercase tracking-[3px] text-xs">Coverage Options</span>
