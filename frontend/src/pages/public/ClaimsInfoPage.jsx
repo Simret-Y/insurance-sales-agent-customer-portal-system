@@ -57,9 +57,9 @@ const ClaimsInfoPage = () => {
             </div>
 
             {/* Hero Section */}
-            <section className="relative py-20 lg:pt-48 lg:pb-32 bg-primary-950 text-white overflow-hidden">
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
-                <div className="absolute top-0 right-0 w-2/3 h-full bg-accent-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+            <section className="relative py-20 lg:pt-48 lg:pb-32 bg-white dark:bg-secondary-950 text-secondary-950 dark:text-white overflow-hidden border-b border-secondary-100 dark:border-secondary-900">
+                <div className="absolute inset-0 bg-primary-500/5 pointer-events-none"></div>
+                <div className="absolute top-0 right-0 w-2/3 h-full bg-accent-500/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
                     <motion.div
@@ -67,22 +67,22 @@ const ClaimsInfoPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
                     >
-                        <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full px-4 py-2 text-[12px] font-bold text-status-warning uppercase tracking-[1.5px] mb-8 shadow-premium">
+                        <span className="inline-flex items-center gap-2 bg-secondary-100 dark:bg-white/10 backdrop-blur-xl border border-secondary-200 dark:border-white/20 rounded-full px-4 py-2 text-[12px] font-bold text-primary-600 dark:text-accent-400 uppercase tracking-[1.5px] mb-8 shadow-sm">
                             <ShieldExclamationIcon className="h-4 w-4" />
                             Smart Claims Processing
                         </span>
-                        <h1 className="text-5xl md:text-7xl font-display font-extrabold tracking-tight mb-6">
-                            Hassle-Free <span className="text-transparent bg-clip-text bg-gradient-premium italic">Recovery.</span>
+                        <h1 className="text-5xl md:text-7xl font-display font-extrabold tracking-tight mb-6 text-secondary-950 dark:text-white">
+                            Hassle-Free <span className="text-primary-600 dark:text-accent-400 italic">Recovery.</span>
                         </h1>
-                        <p className="text-xl text-primary-200 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
+                        <p className="text-xl text-secondary-600 dark:text-primary-200 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
                             We know accidents are stressful. That's why we've made our claims process entirely digital, completely transparent, and incredibly fast.
                         </p>
                         <div className="flex flex-wrap justify-center gap-6">
                             <Link to="/dashboard/claims/new">
-                                <button className="btn-accent h-16 px-10 text-lg shadow-[0_0_20px_rgba(245,158,11,0.3)]">File a Claim Now</button>
+                                <button className="btn-accent h-16 px-10 text-lg shadow-xl shadow-accent-500/20">File a Claim Now</button>
                             </Link>
                             <Link to="/dashboard/claims">
-                                <Button variant="outline" size="lg" className="h-16 px-10 text-lg border-white/30 text-white hover:bg-white/10 glass-card">Track Status</Button>
+                                <Button variant="outline" size="lg" className="h-16 px-10 text-lg border-secondary-200 text-secondary-900 dark:text-white hover:bg-secondary-100 glass-card">Track Status</Button>
                             </Link>
                         </div>
                     </motion.div>
@@ -165,7 +165,7 @@ const ClaimsInfoPage = () => {
 
                         {/* Emergency Contact Right */}
                         <div className="lg:col-span-5">
-                            <div className="glass-card bg-primary-900 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-premium hover:shadow-neon transition-shadow duration-500">
+                            <div className="glass-card bg-primary-700 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-premium hover:shadow-neon transition-shadow duration-500">
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-status-error/20 rounded-full blur-[80px]"></div>
 
                                 <div className="relative z-10">

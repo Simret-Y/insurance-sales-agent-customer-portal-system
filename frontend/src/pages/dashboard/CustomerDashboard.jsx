@@ -93,10 +93,10 @@ const CustomerDashboard = () => {
         recommendations: statsRes.data.recommendations || [],
         alerts: statsRes.data.alerts || [],
         quickActions: statsRes.data.stats?.quickActions || [
-          { id: 1, title: 'File Claim', icon: 'document', link: '/dashboard/claims/new', color: 'blue' },
-          { id: 2, title: 'Make Payment', icon: 'currency', link: '/dashboard/payments', color: 'green' },
-          { id: 3, title: 'Contact Agent', icon: 'chat', link: '/dashboard/support', color: 'purple' },
-          { id: 4, title: 'Loyalty Rewards', icon: 'gift', link: '/dashboard/rewards', color: 'pink' }
+          { id: 1, title: 'File Claim', icon: 'document', link: '/dashboard/claims/new', color: 'primary' },
+          { id: 2, title: 'Make Payment', icon: 'currency', link: '/dashboard/payments', color: 'accent' },
+          { id: 3, title: 'Contact Agent', icon: 'chat', link: '/dashboard/support', color: 'primary-light' },
+          { id: 4, title: 'Loyalty Rewards', icon: 'gift', link: '/dashboard/rewards', color: 'accent-light' }
         ],
         loyalty: loyaltyRes.data.loyalty || { points: 0, tier: 'bronze' }
       });
@@ -150,7 +150,7 @@ const CustomerDashboard = () => {
   return (
     <div className="space-y-12 font-sans animate-fade-in pb-24 text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Enterprise Header */}
-      <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-700 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -367,10 +367,10 @@ const CustomerDashboard = () => {
                     >
                       <div className={clsx(
                         "p-4 rounded-2xl transition-all duration-500 group-hover:scale-110 shadow-xl",
-                        action.color === 'blue' ? 'bg-primary-950 text-white' :
-                          action.color === 'green' ? 'bg-status-success text-white' :
-                            action.color === 'purple' ? 'bg-accent-600 text-white' :
-                              'bg-status-warning text-white'
+                        action.color === 'primary' ? 'bg-primary-950 text-white' :
+                          action.color === 'accent' ? 'bg-status-success text-white' :
+                            action.color === 'primary-light' ? 'bg-accent-600 text-white' :
+                              'bg-primary-500 text-white'
                       )}>
                         {action.icon === 'gift' ? <GiftIcon className="h-6 w-6" /> :
                           action.icon === 'document' ? <DocumentCheckIcon className="h-6 w-6" /> :
@@ -574,8 +574,8 @@ export const DashboardAnalytics = ({ data, timeRange = '30d' }) => {
               <AreaChart data={analyticsData?.charts?.revenueTrend || []}>
                 <defs>
                   <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#102A43" stopOpacity={0.1} />
-                    <stop offset="95%" stopColor="#102A43" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#00a2c7" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#00a2c7" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
@@ -588,10 +588,10 @@ export const DashboardAnalytics = ({ data, timeRange = '30d' }) => {
                 />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94A3B8', fontWeight: 900 }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#102A43', border: 'none', borderRadius: '20px', padding: '20px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}
+                  contentStyle={{ backgroundColor: '#00a2c7', border: 'none', borderRadius: '20px', padding: '20px', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}
                   itemStyle={{ color: '#fff', fontWeight: 900, textTransform: 'uppercase', fontSize: '10px' }}
                 />
-                <Area type="monotone" dataKey="value" stroke="#102A43" strokeWidth={5} fillOpacity={1} fill="url(#colorValue)" />
+                <Area type="monotone" dataKey="value" stroke="#00a2c7" strokeWidth={5} fillOpacity={1} fill="url(#colorValue)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -616,11 +616,11 @@ export const DashboardAnalytics = ({ data, timeRange = '30d' }) => {
                   stroke="none"
                 >
                   {(analyticsData?.charts?.policyDistribution || []).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5]} />
+                    <Cell key={`cell-${index}`} fill={['#00a2c7', '#fdc010', '#0088aa', '#bd8109', '#004b5f'][index % 5]} />
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#102A43', border: 'none', borderRadius: '16px', color: '#fff' }}
+                  contentStyle={{ backgroundColor: '#00a2c7', border: 'none', borderRadius: '16px', color: '#fff' }}
                 />
               </PieChart>
             </ResponsiveContainer>

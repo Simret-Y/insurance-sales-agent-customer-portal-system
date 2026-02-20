@@ -31,7 +31,7 @@ const ServiceCenterPage = () => {
     ]);
 
     const tabs = [
-        { id: "id_cards", label: "Digital ID Cards", icon: IdentificationIcon, color: "text-blue-500" },
+        { id: "id_cards", label: "Digital ID Cards", icon: IdentificationIcon, color: "text-primary-500" },
         { id: "coi", label: "Certificate of Insurance", icon: DocumentCheckIcon, color: "text-emerald-500" },
         { id: "roadside", label: "Roadside Assistance", icon: TruckIcon, color: "text-red-500" },
         { id: "branches", label: "Branch Network", icon: GlobeAltIcon, color: "text-secondary-500" },
@@ -109,7 +109,7 @@ const ServiceCenterPage = () => {
                                         <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Digital ID Management</h2>
                                         <button
                                             onClick={() => setIsFlipped(!isFlipped)}
-                                            className="text-primary-600 flex items-center text-sm font-bold hover:underline"
+                                            className="text-primary-600 dark:text-primary-400 flex items-center text-sm font-bold hover:underline"
                                         >
                                             <ArrowPathIcon className="h-4 w-4 mr-1" /> Flip Card
                                         </button>
@@ -173,12 +173,12 @@ const ServiceCenterPage = () => {
                                         </div>
 
                                         <div className="space-y-6">
-                                            <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100">
-                                                <h4 className="text-blue-900 font-bold mb-2 flex items-center">
+                                            <div className="p-5 bg-primary-50 dark:bg-primary-900/20 rounded-2xl border border-primary-100 dark:border-primary-800">
+                                                <h4 className="text-primary-900 dark:text-primary-100 font-bold mb-2 flex items-center">
                                                     <ExclamationTriangleIcon className="h-5 w-5 mr-2" />
                                                     Legal Notice
                                                 </h4>
-                                                <p className="text-xs text-blue-700 leading-relaxed">
+                                                <p className="text-xs text-primary-700 dark:text-primary-300 leading-relaxed">
                                                     Since Proclamation No. 12/2025, digital insurance IDs are legally equivalent to physical copies.
                                                     Ensure your phone is charged during traffic inspections.
                                                 </p>

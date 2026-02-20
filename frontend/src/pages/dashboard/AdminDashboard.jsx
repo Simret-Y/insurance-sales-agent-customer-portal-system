@@ -348,7 +348,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
               {metrics?.revenueChange || '0%'}
             </div>
           </div>
-          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+          <div className="text-4xl font-display font-black text-secondary-900 leading-none">
             {metrics?.totalRevenue ? `ETB ${metrics.totalRevenue.toLocaleString()}` : 'ETB 0'}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Total Aggregate Revenue</p>
@@ -363,7 +363,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
               {metrics?.policiesChange || '0%'}
             </div>
           </div>
-          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+          <div className="text-4xl font-display font-black text-secondary-900 leading-none">
             {metrics?.activePolicies || 0}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Active Underwritten Policies</p>
@@ -378,7 +378,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
               {metrics?.claimsChange || '0%'}
             </div>
           </div>
-          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+          <div className="text-4xl font-display font-black text-secondary-900 leading-none">
             {metrics?.pendingClaims || 0}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Claims Awaiting Verification</p>
@@ -402,7 +402,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
               System Resilience
             </span>
           </div>
-          <div className="text-4xl font-display font-black text-primary-900 leading-none">
+          <div className="text-4xl font-display font-black text-secondary-900 leading-none">
             {data.systemHealth?.status === 'healthy' ? 'OPTIMAL' : 'DEGRADED'}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Core Infrastructure Status</p>
@@ -410,7 +410,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
       </div>
 
       {/* Quick Access Control Panel */}
-      <div className="relative overflow-hidden bg-primary-900 p-10 md:p-14 rounded-[3rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-700 p-10 md:p-14 rounded-[3rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none"></div>
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-10">
@@ -439,8 +439,8 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
                   action.color
                 )}
               >
-                <div className="p-4 bg-white/10 rounded-2xl group-hover:scale-110 group-hover:bg-white group-hover:text-primary-900 transition-all">
-                  <action.icon className="h-8 w-8 text-white group-hover:text-primary-900" />
+                <div className="p-4 bg-white/10 rounded-2xl group-hover:scale-110 group-hover:bg-white group-hover:text-primary-700 transition-all">
+                  <action.icon className="h-8 w-8 text-white group-hover:text-primary-700" />
                 </div>
                 <span className="text-[11px] font-black uppercase tracking-[2px] text-white text-center leading-tight">
                   {action.label}
@@ -472,7 +472,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
                     stroke="none"
                   >
                     {(charts?.policyDistribution || []).map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5]} />
+                      <Cell key={`cell-${index}`} fill={['#00a2c7', '#fdc010', '#0088aa', '#bd8109', '#004b5f'][index % 5]} />
                     ))}
                   </Pie>
                   <Tooltip
@@ -485,7 +485,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
             <div className="grid grid-cols-2 gap-4 mt-8 px-4">
               {(charts?.policyDistribution || []).map((entry, index) => (
                 <div key={index} className="flex items-center gap-3 p-3 rounded-2xl bg-secondary-50 border border-secondary-100/50">
-                  <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ['#102A43', '#D69E2E', '#2D3748', '#4A5568', '#718096'][index % 5] }}></div>
+                  <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ['#00a2c7', '#fdc010', '#0088aa', '#bd8109', '#004b5f'][index % 5] }}></div>
                   <div className="flex-1">
                     <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest leading-none mb-1">{entry.name}</p>
                     <p className="text-sm font-black text-primary-900 leading-none">{entry.value} Items</p>
@@ -746,12 +746,12 @@ const UsersTab = ({ searchFilters, onSearch, handleBulkAction }) => {
       sortable: true,
       render: (value) => {
         const roleColors = {
-          admin: 'bg-indigo-100 text-indigo-700 border-indigo-200',
-          finance_manager: 'bg-amber-100 text-amber-700 border-amber-200',
-          underwriter: 'bg-blue-100 text-blue-700 border-blue-200',
-          claim_officer: 'bg-orange-100 text-orange-700 border-orange-200',
-          agent: 'bg-cyan-100 text-cyan-700 border-cyan-200',
-          customer: 'bg-emerald-100 text-emerald-700 border-emerald-200'
+          admin: 'bg-primary-100 text-primary-700 border-primary-200',
+          finance_manager: 'bg-accent-100 text-accent-700 border-accent-200',
+          underwriter: 'bg-primary-50 text-primary-600 border-primary-100',
+          claim_officer: 'bg-accent-50 text-accent-600 border-accent-100',
+          agent: 'bg-primary-200 text-primary-800 border-primary-300',
+          customer: 'bg-secondary-100 text-secondary-700 border-secondary-200'
         };
         const colorClass = roleColors[value] || 'bg-secondary-100 text-secondary-700 border-secondary-200';
         return (

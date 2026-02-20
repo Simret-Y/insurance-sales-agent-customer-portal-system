@@ -181,7 +181,7 @@ const UserDetailPage = () => {
                 <Card className="lg:col-span-1 p-0 overflow-hidden border-t-4 border-primary-500">
                     <div className="bg-slate-50 p-8 text-center">
                         <div className="relative group mx-auto mb-4 w-28 h-28">
-                            <div className="h-full w-full bg-primary-100 text-primary-600 rounded-full flex items-center justify-center border-4 border-white shadow-lg overflow-hidden relative">
+                            <div className="h-full w-full bg-primary-50 text-primary-600 rounded-full flex items-center justify-center border-4 border-white shadow-lg overflow-hidden relative">
                                 {uploading && (
                                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10">
                                         <div className="animate-spin h-6 w-6 border-2 border-white border-t-transparent rounded-full"></div>
@@ -235,11 +235,11 @@ const UserDetailPage = () => {
                                 <h2 className="text-2xl font-bold text-gray-900">{user.fullName}</h2>
                                 <span className={clsx(
                                     "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mt-3 inline-block border shadow-sm",
-                                    user.role === 'admin' ? 'bg-indigo-600 text-white border-indigo-700' :
-                                        user.role === 'finance_manager' ? 'bg-amber-600 text-white border-amber-700' :
-                                            user.role === 'underwriter' ? 'bg-blue-600 text-white border-blue-700' :
-                                                user.role === 'claim_officer' ? 'bg-orange-600 text-white border-orange-700' :
-                                                    user.role === 'agent' ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-emerald-600 text-white border-emerald-700'
+                                    user.role === 'admin' ? 'bg-primary-700 text-white border-primary-800' :
+                                        user.role === 'finance_manager' ? 'bg-accent-600 text-white border-accent-700' :
+                                            user.role === 'underwriter' ? 'bg-primary-600 text-white border-primary-700' :
+                                                user.role === 'claim_officer' ? 'bg-accent-500 text-white border-accent-600' :
+                                                    user.role === 'agent' ? 'bg-primary-500 text-white border-primary-600' : 'bg-secondary-600 text-white border-secondary-700'
                                 )}>
                                     {user.role?.replace('_', ' ')}
                                 </span>
@@ -289,7 +289,7 @@ const UserDetailPage = () => {
                                 policies.map(p => (
                                     <div key={p._id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => navigate(`/dashboard/policies/${p._id}`)}>
                                         <div className="flex items-center gap-4">
-                                            <div className="p-2 bg-blue-50 text-blue-600 rounded">
+                                            <div className="p-2 bg-primary-50 text-primary-600 rounded">
                                                 <DocumentTextIcon className="h-6 w-6" />
                                             </div>
                                             <div>
@@ -318,7 +318,7 @@ const UserDetailPage = () => {
                                 claims.map(c => (
                                     <div key={c._id} className="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => navigate(`/dashboard/claims/${c._id}`)}>
                                         <div className="flex items-center gap-4">
-                                            <div className="p-2 bg-orange-50 text-orange-600 rounded">
+                                            <div className="p-2 bg-accent-50 text-accent-600 rounded">
                                                 <ClipboardDocumentCheckIcon className="h-6 w-6" />
                                             </div>
                                             <div>
@@ -350,7 +350,7 @@ const UserDetailPage = () => {
                                     auditLogs.map((log) => (
                                         <li key={log._id} className="p-4 hover:bg-slate-50 transition-colors">
                                             <div className="flex items-center space-x-4">
-                                                <div className={`p-2 rounded-full ${log.action === 'LOGIN' ? 'bg-blue-100 text-blue-600' :
+                                                <div className={`p-2 rounded-full ${log.action === 'LOGIN' ? 'bg-primary-50 text-primary-600' :
                                                     log.action.includes('SUSPEND') ? 'bg-red-100 text-red-600' :
                                                         'bg-gray-100 text-gray-600'
                                                     }`}>

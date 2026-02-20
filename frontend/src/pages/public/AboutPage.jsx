@@ -41,7 +41,7 @@ const AboutPage = () => {
 
 
             {/* Hero Section */}
-            <section className="relative min-h-[70vh] flex items-center bg-primary-950 text-white overflow-hidden pt-48">
+            <section className="relative min-h-[70vh] flex items-center bg-primary-600 text-white overflow-hidden pt-48">
                 <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay pointer-events-none"></div>
                 <div className="absolute inset-0">
                     <motion.div style={{ y: y1 }} className="absolute -top-[20%] -right-1/4 w-[800px] h-[800px] bg-accent-600/10 rounded-full blur-[120px]" />
@@ -118,7 +118,7 @@ const AboutPage = () => {
                                 <div className="flex justify-center">
                                     <s.icon className={`w-10 h-10 ${s.color}`} />
                                 </div>
-                                <div className="text-5xl font-black text-primary-950 dark:text-white font-display tracking-tight text-gradient">{s.val}</div>
+                                <div className="text-5xl font-black text-primary-600 dark:text-white font-display tracking-tight text-gradient">{s.val}</div>
                                 <div className="text-sm font-bold text-secondary-500 uppercase tracking-widest">{s.label}</div>
                             </motion.div>
                         ))}
@@ -153,7 +153,7 @@ const AboutPage = () => {
                             className="space-y-8"
                         >
                             <span className="text-accent-600 font-extrabold uppercase tracking-[4px] text-xs">Our History</span>
-                            <h2 className="text-4xl md:text-5xl font-display font-black text-primary-950 dark:text-white tracking-tight leading-[1.1]">
+                            <h2 className="text-4xl md:text-5xl font-display font-black text-primary-900 dark:text-white tracking-tight leading-[1.1]">
                                 A Decalogue of <span className="italic text-primary-500">Stability.</span>
                             </h2>
                             <p className="text-lg text-secondary-600 dark:text-secondary-400 leading-relaxed font-medium">
@@ -178,7 +178,7 @@ const AboutPage = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-20">
                         <span className="text-accent-600 font-extrabold uppercase tracking-[4px] text-xs">Values</span>
-                        <h2 className="text-4xl md:text-5xl font-display font-black text-primary-950 dark:text-white mt-4">The DNA of Excellence</h2>
+                        <h2 className="text-4xl md:text-5xl font-display font-black text-primary-900 dark:text-white mt-4">The DNA of Excellence</h2>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -204,17 +204,17 @@ const AboutPage = () => {
 
             {/* CTA */}
             <section className="py-32 px-4">
-                <div className="max-w-7xl mx-auto relative rounded-[4rem] overflow-hidden bg-primary-950 p-12 lg:p-24 text-center">
-                    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10" />
-                    <div className="absolute -top-1/2 left-0 w-full h-full bg-accent-500/20 blur-[150px]" />
+                <div className="max-w-7xl mx-auto relative rounded-[4rem] overflow-hidden bg-white dark:bg-secondary-900 p-12 lg:p-24 text-center border border-secondary-100 dark:border-secondary-800 shadow-premium">
+                    <div className="absolute inset-0 bg-primary-500/5 dark:bg-primary-900/10 pointer-events-none" />
+                    <div className="absolute -top-1/2 left-0 w-full h-full bg-accent-500/5 blur-[150px]" />
 
                     <div className="relative z-10 space-y-10">
-                        <h2 className="text-4xl md:text-6xl font-display font-black text-white leading-tight">
-                            Experience the <br /> <span className="text-gradient">Tsehay Difference.</span>
+                        <h2 className="text-4xl md:text-6xl font-display font-black text-secondary-950 dark:text-white leading-tight">
+                            Experience the <br /> <span className="text-primary-600 dark:text-primary-400">Tsehay Difference.</span>
                         </h2>
                         <div className="flex flex-wrap justify-center gap-6">
                             <button className="btn-accent h-16 px-12 text-lg">Partner With Us</button>
-                            <button className="glass-card bg-white/10 text-white h-16 px-12 text-lg border border-white/20 hover:bg-white/20 transition-all">Download Annual Report</button>
+                            <button className="glass-card bg-secondary-50 dark:bg-secondary-800 text-secondary-900 dark:text-white h-16 px-12 text-lg border border-secondary-200 dark:border-secondary-700 hover:bg-secondary-100 transition-all">Download Annual Report</button>
                         </div>
                     </div>
                 </div>

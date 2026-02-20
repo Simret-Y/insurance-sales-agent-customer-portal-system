@@ -40,7 +40,7 @@ const HomePage = () => {
         <div className="bg-secondary-50 dark:bg-secondary-950 overflow-hidden font-sans transition-colors duration-500">
 
             {/* Hero Section */}
-            <section className="relative min-h-[80vh] flex items-center bg-primary-950 overflow-hidden pt-32">
+            <section className="relative min-h-[80vh] flex items-center bg-primary-600 overflow-hidden pt-32">
                 {/* Background Decor */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <motion.div
@@ -194,21 +194,21 @@ const HomePage = () => {
 
             {/* Newsletter CTA */}
             <section className="py-24 px-4 sm:px-6 lg:px-8 bg-secondary-50 dark:bg-secondary-950 transition-colors duration-500">
-                <div className="max-w-7xl mx-auto rounded-[3rem] bg-gradient-premium p-12 lg:p-24 relative overflow-hidden group shadow-premium hover:shadow-neon transition-shadow duration-500">
-                    <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-600/10 rotate-12 translate-x-1/2 transition-transform duration-700 group-hover:rotate-6"></div>
+                <div className="max-w-7xl mx-auto rounded-[3rem] bg-white dark:bg-secondary-900 p-12 lg:p-24 relative overflow-hidden group shadow-premium border border-secondary-100 dark:border-secondary-800">
+                    <div className="absolute top-0 right-0 w-1/2 h-full bg-primary-500/5 rotate-12 translate-x-1/2 transition-transform duration-700 group-hover:rotate-6"></div>
                     <div className="relative z-10 text-center space-y-8">
-                        <h2 className="text-4xl md:text-6xl font-display font-bold text-accent-400 tracking-tight">
+                        <h2 className="text-4xl md:text-6xl font-display font-black text-secondary-950 dark:text-white tracking-tight">
                             {t('homepage.cta_title')}
                         </h2>
-                        <p className="text-xl text-accent-100/90 max-w-2xl mx-auto">
+                        <p className="text-xl text-secondary-600 dark:text-secondary-400 max-w-2xl mx-auto font-medium leading-relaxed">
                             {t('homepage.cta_subtitle')}
                         </p>
                         <div className="flex flex-wrap justify-center gap-6 pt-6 font-medium">
                             <Link to="/register">
-                                <button className="btn-accent h-16 px-12 text-lg shadow-[0_0_20px_rgba(45,212,191,0.4)]">{t('homepage.cta_create_account')}</button>
+                                <button className="btn-accent h-16 px-12 text-lg shadow-xl shadow-accent-500/20">{t('homepage.cta_create_account')}</button>
                             </Link>
                             <Link to="/contact">
-                                <Button variant="outline" size="lg" className="h-16 px-12 text-lg border-accent-400/40 text-accent-300 hover:bg-white/10 hover:text-white glass-card transition-all">{t('homepage.cta_talk_agent')}</Button>
+                                <Button variant="outline" size="lg" className="h-16 px-12 text-lg border-secondary-200 text-secondary-900 dark:text-white hover:bg-secondary-100 dark:hover:bg-white/10 glass-card transition-all">{t('homepage.cta_talk_agent')}</Button>
                             </Link>
                         </div>
                     </div>

@@ -129,7 +129,7 @@ const AgentDashboard = () => {
   return (
     <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Premium Agent Header */}
-      <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-700 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -302,19 +302,19 @@ const AgentDashboard = () => {
                       <AreaChart data={dashboardData.performance.salesTrend}>
                         <defs>
                           <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#102A43" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#102A43" stopOpacity={0} />
+                            <stop offset="5%" stopColor="#00a2c7" stopOpacity={0.15} />
+                            <stop offset="95%" stopColor="#00a2c7" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
                         <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} dy={15} />
                         <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, fill: '#94A3B8' }} dx={-15} />
                         <Tooltip
-                          contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', padding: '24px', backgroundColor: '#102A43', color: '#fff' }}
+                          contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', padding: '24px', backgroundColor: '#00a2c7', color: '#fff' }}
                           itemStyle={{ color: '#fff', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase' }}
                         />
-                        <Area type="monotone" dataKey="sales" stroke="#102A43" strokeWidth={5} fillOpacity={1} fill="url(#colorSales)" />
-                        <Area type="monotone" dataKey="commission" stroke="#D69E2E" strokeWidth={3} fill="transparent" />
+                        <Area type="monotone" dataKey="sales" stroke="#00a2c7" strokeWidth={5} fillOpacity={1} fill="url(#colorSales)" />
+                        <Area type="monotone" dataKey="commission" stroke="#fdc010" strokeWidth={3} fill="transparent" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -336,11 +336,11 @@ const AgentDashboard = () => {
                           stroke="none"
                         >
                           {dashboardData.performance.productMix.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={['#102A43', '#D69E2E', '#2D3748', '#4A5568'][index % 4]} />
+                            <Cell key={`cell-${index}`} fill={['#00a2c7', '#fdc010', '#0088aa', '#bd8109'][index % 4]} />
                           ))}
                         </Pie>
                         <Tooltip
-                          contentStyle={{ borderRadius: '16px', border: 'none', backgroundColor: '#102A43', color: '#fff' }}
+                          contentStyle={{ borderRadius: '16px', border: 'none', backgroundColor: '#00a2c7', color: '#fff' }}
                         />
                         <Legend verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ paddingTop: '40px', fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '2px' }} />
                       </PieChart>

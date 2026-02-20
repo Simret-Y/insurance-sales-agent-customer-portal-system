@@ -120,20 +120,20 @@ const MegaNavbar = () => {
     return (
         <nav className={`fixed top-0 w-full z-50 transition-all duration-300 font-sans ${scrolled ? 'bg-secondary-50/90 dark:bg-secondary-950/90 backdrop-blur-md shadow-premium border-b border-secondary-200/50 dark:border-secondary-800/50' : 'bg-transparent'}`} onMouseLeave={() => setHoveredTab(null)}>
             {/* Top Bar */}
-            <div className={`relative z-[60] transition-all duration-300 ${scrolled ? 'h-0 opacity-0 overflow-hidden' : 'h-10 opacity-100 overflow-visible'} bg-transparent text-secondary-600 dark:text-white/60 text-[11px] font-medium tracking-wide ${scrolled ? '' : 'border-b border-white/5'}`}>
+            <div className={`relative z-[60] transition-all duration-300 ${scrolled ? 'h-0 opacity-0 overflow-hidden' : 'h-10 opacity-100 overflow-visible'} bg-transparent text-secondary-950 dark:text-white text-[11px] font-bold tracking-wide ${scrolled ? '' : 'border-b border-white/5'}`}>
                 <div className="max-w-7xl mx-auto h-full flex justify-between items-center px-4 sm:px-6 lg:px-8">
                     <div className="flex space-x-6 items-center">
-                        <Link to="/" className="hover:text-accent-400 transition-colors uppercase">{t('nav.personal')}</Link>
-                        <Link to="/business/home" className="hover:text-accent-400 transition-colors uppercase">{t('nav.commercial')}</Link>
-                        <Link to="/company/investors" className="hover:text-accent-400 transition-colors uppercase">{t('nav.investors')}</Link>
+                        <Link to="/" className="hover:text-primary-500 transition-colors uppercase">{t('nav.personal')}</Link>
+                        <Link to="/business/home" className="hover:text-primary-500 transition-colors uppercase">{t('nav.commercial')}</Link>
+                        <Link to="/company/investors" className="hover:text-primary-500 transition-colors uppercase">{t('nav.investors')}</Link>
                     </div>
                     <div className="flex items-center space-x-6 h-full">
-                        <div className="hidden md:flex items-center space-x-4 border-r border-white/10 pr-6 h-full">
+                        <div className="hidden md:flex items-center space-x-4 border-r border-secondary-200 dark:border-white/10 pr-6 h-full">
                             <span className="flex items-center gap-1.5"><PhoneIcon className="h-3 w-3" /> +251 114 705 381</span>
-                            <Link to="/management" className="hover:text-accent-400">{t('nav.board_management')}</Link>
+                            <Link to="/management" className="hover:text-primary-500 transition-colors">{t('nav.board_management')}</Link>
                         </div>
                         <div className="flex items-center space-x-4">
-                            <button onClick={toggleDarkMode} className="text-white/80 hover:text-accent-400 transition-colors p-1">
+                            <button onClick={toggleDarkMode} className="text-white/80 hover:text-primary-500 transition-colors p-1">
                                 {isDarkMode ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
                             </button>
                             <LanguageSwitcher desktop={true} />
