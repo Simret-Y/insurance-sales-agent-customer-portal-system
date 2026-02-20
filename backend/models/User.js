@@ -151,11 +151,11 @@ const userSchema = new mongoose.Schema({
     idType: {
       type: String,
       enum: ['national_id', 'passport', 'drivers_license', 'birth_certificate'],
-      required: function () { return this.role === 'customer' && this.isVerified; }
+      required: function () { return this.role === 'customer' && this.identification && this.identification.isVerified; }
     },
     idNumber: {
       type: String,
-      required: function () { return this.role === 'customer' && this.isVerified; },
+      required: function () { return this.role === 'customer' && this.identification && this.identification.isVerified; },
       unique: true,
       sparse: true
     },
