@@ -22,13 +22,13 @@ const Navbar = () => {
     ];
 
     return (
-        <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
+        <nav className="bg-secondary-50/80 dark:bg-secondary-950/80 backdrop-blur-md sticky top-0 z-50 border-b border-secondary-100 dark:border-secondary-800 transition-colors duration-500">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between h-16">
                     <div className="flex items-center">
                         <Link to="/" className="flex-shrink-0 flex items-center">
                             <span className="text-2xl font-bold font-heading text-primary-600">Tsehay</span>
-                            <span className="text-2xl font-bold font-heading text-gray-900 ml-1">Insurance</span>
+                            <span className="text-2xl font-bold font-heading text-secondary-900 dark:text-white ml-1">Insurance</span>
                         </Link>
                     </div>
 
@@ -38,7 +38,7 @@ const Navbar = () => {
                             <Link
                                 key={link.name}
                                 to={link.path}
-                                className="text-gray-600 hover:text-primary-600 font-medium transition-colors"
+                                className="text-secondary-600 dark:text-secondary-400 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors"
                             >
                                 {link.name}
                             </Link>
@@ -81,13 +81,13 @@ const Navbar = () => {
 
             {/* Mobile Menu */}
             {isOpen && (
-                <div className="md:hidden bg-white border-t border-gray-100">
+                <div className="md:hidden bg-secondary-50 dark:bg-secondary-900 border-t border-secondary-100 dark:border-secondary-800 transition-colors duration-500">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.name}
                                 to={link.path}
-                                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50"
+                                className="block px-3 py-2 rounded-md text-base font-medium text-secondary-700 dark:text-secondary-200 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-secondary-100 dark:hover:bg-secondary-800"
                                 onClick={() => setIsOpen(false)}
                             >
                                 {link.name}
@@ -97,7 +97,7 @@ const Navbar = () => {
                             <>
                                 <Link
                                     to="/dashboard"
-                                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50"
+                                    className="block px-3 py-2 rounded-md text-base font-medium text-secondary-700 dark:text-secondary-200 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-secondary-100 dark:hover:bg-secondary-800"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     Dashboard
@@ -107,7 +107,7 @@ const Navbar = () => {
                                         handleLogout();
                                         setIsOpen(false);
                                     }}
-                                    className="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50"
+                                    className="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-secondary-700 dark:text-secondary-200 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-secondary-100 dark:hover:bg-secondary-800"
                                 >
                                     Logout
                                 </button>
