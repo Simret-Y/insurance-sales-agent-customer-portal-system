@@ -104,7 +104,7 @@ const ProductPage = () => {
         <div className="min-h-screen bg-gray-50 font-sans">
 
             {/* Hero Section */}
-            <div className="bg-primary-900 text-white py-16 relative overflow-hidden">
+            <div className="bg-primary-900 text-white pt-16 pb-24 relative overflow-hidden">
                 {/* Abstract Background */}
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-primary-800/30 -skew-x-12 transform origin-top translate-x-32"></div>
                 <div className="absolute bottom-0 left-0 w-1/3 h-full bg-primary-800/20 skew-x-12 transform origin-bottom -translate-x-16"></div>

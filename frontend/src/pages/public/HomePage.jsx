@@ -61,7 +61,7 @@ const HomePage = () => {
                     <div className="absolute w-full h-full border-[rgba(255,255,255,0.05)] border-[1px] rounded-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-[2] border-dashed animate-spin-slow"></div>
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full pt-20 pb-32">
                     <div className="grid lg:grid-cols-2 gap-16 items-center">
                         {/* Left Column */}
                         <motion.div
