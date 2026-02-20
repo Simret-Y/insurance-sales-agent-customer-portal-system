@@ -118,7 +118,7 @@ const MegaNavbar = () => {
     };
 
     return (
-        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 font-sans bg-white dark:bg-secondary-900 ${scrolled ? 'shadow-premium' : ''}`} onMouseLeave={() => setHoveredTab(null)}>
+        <nav className={`fixed top-0 w-full z-50 transition-all duration-300 font-sans bg-secondary-50/90 dark:bg-secondary-950/90 backdrop-blur-lg border-b border-secondary-100/50 dark:border-secondary-800/50 ${scrolled ? 'shadow-premium' : ''}`} onMouseLeave={() => setHoveredTab(null)}>
             {/* Top Bar */}
             <div className={`relative z-[60] transition-all duration-300 ${scrolled ? 'h-0 opacity-0 overflow-hidden' : 'h-10 opacity-100 overflow-visible'} bg-primary-950 text-white/80 text-[11px] font-medium tracking-wide border-b border-white/5`}>
                 <div className="max-w-7xl mx-auto h-full flex justify-between items-center px-4 sm:px-6 lg:px-8">
@@ -233,7 +233,7 @@ const MegaNavbar = () => {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 15 }}
                             transition={{ duration: 0.25, cubicBezier: [0.16, 1, 0.3, 1] }}
-                            className="absolute left-0 w-full bg-white shadow-premium-hover border border-secondary-100 rounded-2xl overflow-hidden z-40 mt-1"
+                            className="absolute left-0 w-full bg-secondary-50/95 dark:bg-secondary-900/95 backdrop-blur-xl shadow-premium-hover border border-secondary-100 dark:border-secondary-800 rounded-2xl overflow-hidden z-40 mt-1"
                             onMouseEnter={() => setHoveredTab(hoveredTab)}
                             onMouseLeave={() => setHoveredTab(null)}
                         >
@@ -248,7 +248,7 @@ const MegaNavbar = () => {
                                                 <li key={link.nameKey}>
                                                     <Link
                                                         to={link.path}
-                                                        className="text-secondary-700 hover:text-accent-600 flex items-center group transition-colors text-[14px] font-medium"
+                                                        className="text-secondary-700 dark:text-secondary-300 hover:text-accent-600 dark:hover:text-accent-400 flex items-center group transition-colors text-[14px] font-medium"
                                                         onClick={() => setHoveredTab(null)}
                                                     >
                                                         <span className="w-0 group-hover:w-2 h-0.5 bg-accent-500 mr-0 group-hover:mr-2 transition-all"></span>
@@ -283,18 +283,18 @@ const MegaNavbar = () => {
                         initial={{ opacity: 0, x: "100%" }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: "100%" }}
-                        className="lg:hidden fixed inset-0 z-50 bg-white"
+                        className="lg:hidden fixed inset-0 z-50 bg-secondary-50 dark:bg-secondary-950"
                     >
                         <div className="p-4 flex justify-between items-center border-b border-secondary-100">
                             <img src={logo} alt="Logo" className="h-10" />
-                            <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-secondary-800">
+                            <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-secondary-800 dark:text-white">
                                 <XMarkIcon className="h-7 w-7" />
                             </button>
                         </div>
                         <div className="px-6 py-8 space-y-10 overflow-y-auto max-h-[calc(100vh-80px)]">
                             {NAVIGATION_DATA.map((tab) => (
                                 <div key={tab.titleKey}>
-                                    <h3 className="font-display font-bold text-2xl text-secondary-900 mb-6">{t(tab.titleKey)}</h3>
+                                    <h3 className="font-display font-bold text-2xl text-secondary-900 dark:text-white mb-6">{t(tab.titleKey)}</h3>
                                     <div className="grid grid-cols-1 gap-8 opacity-80 pl-2">
                                         {tab.columns.map((col, idx) => (
                                             <div key={idx}>
@@ -304,7 +304,7 @@ const MegaNavbar = () => {
                                                         <li key={link.nameKey}>
                                                             <Link
                                                                 to={link.path}
-                                                                className="text-lg font-semibold text-secondary-700"
+                                                                className="text-lg font-semibold text-secondary-700 dark:text-secondary-200"
                                                                 onClick={() => setMobileMenuOpen(false)}
                                                             >
                                                                 {t(link.nameKey)}
