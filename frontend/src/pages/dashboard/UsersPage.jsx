@@ -17,6 +17,7 @@ const UsersPage = () => {
     const [formData, setFormData] = useState({ fullName: "", role: "", phone: "" });
     const [updating, setUpdating] = useState(false);
     const [page, setPage] = useState(1);
+    const [selectedRole, setSelectedRole] = useState("all");
     const [pagination, setPagination] = useState({ totalPages: 1, totalRecords: 0 });
 
     const fetchUsers = async () => {
@@ -25,8 +26,9 @@ const UsersPage = () => {
             const res = await api.get("/admin/users/search", {
                 params: {
                     q: searchTerm,
+                    role: selectedRole === "all" ? undefined : selectedRole,
                     page: page,
-                    limit: 15 // Increased slightly or kept as needed
+                    limit: 15
                 }
             });
             setUsers(res.data.users || []);
@@ -45,7 +47,7 @@ const UsersPage = () => {
         }, 500);
 
         return () => clearTimeout(delayDebounceFn);
-    }, [searchTerm, page]);
+    }, [searchTerm, page, selectedRole]);
 
     const handleEditClick = (user) => {
         setSelectedUser(user);
@@ -106,6 +108,24 @@ const UsersPage = () => {
                 </div>
             </div>
 
+            <div className="flex flex-wrap gap-2 pb-2 overflow-x-auto no-scrollbar">
+                {["all", "customer", "agent", "underwriter", "claim_officer", "finance_manager", "admin"].map((role) => (
+                    <button
+                        key={role}
+                        onClick={() => {
+                            setSelectedRole(role);
+                            setPage(1);
+                        }}
+                        className={`px-4 py-2 rounded-full text-sm font-bold transition-all border-2 capitalize whitespace-nowrap
+                            ${selectedRole === role
+                                ? 'bg-primary-600 border-primary-600 text-white shadow-md'
+                                : 'bg-white border-gray-200 text-gray-500 hover:border-primary-400 hover:text-primary-600'}`}
+                    >
+                        {role === 'all' ? 'All Users' : role.replace('_', ' ')}
+                    </button>
+                ))}
+            </div>
+
             <Card className="p-0 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
@@ -135,9 +155,12 @@ const UsersPage = () => {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <span className={`px-2.5 py-0.5 inline-flex text-xs leading-5 font-bold rounded-full capitalize
-                                            ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' :
-                                                user.role === 'agent' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
-                                            {user.role}
+                                            ${user.role === 'admin' ? 'bg-indigo-100 text-indigo-700' :
+                                                user.role === 'finance_manager' ? 'bg-amber-100 text-amber-700' :
+                                                    user.role === 'underwriter' ? 'bg-blue-100 text-blue-700' :
+                                                        user.role === 'claim_officer' ? 'bg-orange-100 text-orange-700' :
+                                                            user.role === 'agent' ? 'bg-cyan-100 text-cyan-700' : 'bg-green-100 text-green-700'}`}>
+                                            {user.role?.replace('_', ' ')}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
@@ -277,6 +300,7 @@ const UsersPage = () => {
                                     <option value="agent">Agent</option>
                                     <option value="underwriter">Underwriter</option>
                                     <option value="claim_officer">Claim Officer</option>
+                                    <option value="finance_manager">Finance Manager</option>
                                     <option value="admin">Admin</option>
                                 </select>
                             </div>

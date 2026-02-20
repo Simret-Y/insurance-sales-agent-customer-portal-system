@@ -48,13 +48,10 @@ i18n
             order: ['localStorage', 'cookie', 'navigator', 'htmlTag'],
             caches: ['localStorage', 'cookie'],
             lookupLocalStorage: 'i18nextLng',
-            lookupCookie: 'i18nextLng',
-            checkWhitelist: true
+            lookupCookie: 'i18nextLng'
         },
-        whitelist: Object.keys(languages),
-        load: 'languageOnly',
-        cleanCode: true,
-        nonExplicitWhitelist: true
+        supportedLngs: Object.keys(languages),
+        load: 'languageOnly'
     });
 
 // Export language configuration for use in components

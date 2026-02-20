@@ -11,7 +11,7 @@ const ContactPage = () => {
     const [showBranches, setShowBranches] = useState(false);
 
     return (
-        <div className="bg-gray-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+        <div className="bg-gray-50 dark:bg-secondary-950 min-h-screen pb-12 px-4 sm:px-6 lg:px-8 transition-colors duration-500">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-12">
                     <h1 className="text-4xl font-black text-gray-900 mb-4 font-heading leading-tight">Get in Touch</h1>
@@ -50,7 +50,9 @@ const ContactPage = () => {
                                     <div>
                                         <p className="font-bold text-gray-900">Email</p>
                                         <p className="text-gray-600">info@tsehayinsurance.com</p>
-                                        <p className="text-gray-600 italic text-sm">Open: Mon - Sat (8:00 AM - 5:00 PM)</p>
+                                        <p className="font-bold text-gray-900 dark:text-white">Email</p>
+                                        <p className="text-gray-600 dark:text-gray-300">info@tsehayinsurance.com</p>
+                                        <p className="text-gray-600 dark:text-gray-400 italic text-sm">Open: Mon - Sat (8:00 AM - 5:00 PM)</p>
                                     </div>
                                 </div>
                             </div>

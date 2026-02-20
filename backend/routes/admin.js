@@ -66,7 +66,7 @@ router.get("/dashboard", async (req, res) => {
             recentUsers
         ] = await Promise.all([
             User.countDocuments({ role: "customer" }),
-            Agent.countDocuments(),
+            User.countDocuments({ role: { $in: ["agent", "claim_officer", "underwriter", "finance_manager"] } }),
             Policy.countDocuments(),
             Claim.countDocuments(),
             Payment.aggregate([
@@ -223,6 +223,7 @@ router.get("/users/search", async (req, res) => {
             pagination: {
                 page: parseInt(page),
                 limit: parseInt(limit),
+                total: total,
                 totalRecords: total,
                 totalPages: Math.ceil(total / limit)
             }
@@ -309,6 +310,27 @@ router.patch("/users/:id/suspend", async (req, res) => {
     }
 });
 
+// Bulk User Actions
+router.post("/users/bulk-activate", async (req, res) => {
+    try {
+        const { ids } = req.body;
+        await User.updateMany({ _id: { $in: ids } }, { isActive: true, isSuspended: false });
+        res.json({ success: true, message: `${ids.length} users activated` });
+    } catch (error) {
+        res.status(500).json({ message: "Bulk activation failed", error: error.message });
+    }
+});
+
+router.post("/users/bulk-deactivate", async (req, res) => {
+    try {
+        const { ids } = req.body;
+        await User.updateMany({ _id: { $in: ids } }, { isActive: false, isSuspended: true });
+        res.json({ success: true, message: `${ids.length} users deactivated` });
+    } catch (error) {
+        res.status(500).json({ message: "Bulk deactivation failed", error: error.message });
+    }
+});
+
 // Get User Audit Logs
 router.get("/users/:id/audit-logs", async (req, res) => {
     try {
@@ -366,7 +388,7 @@ router.post("/users", upload.single("profilePicture"), async (req, res) => {
 
         // Add profile picture path if uploaded
         if (req.file) {
-            userData.profilePicture = `/uploads/profiles/${req.file.filename}`;
+            userData.profilePicture = { url: `/uploads/profiles/${req.file.filename}` };
         }
 
         const user = new User(userData);

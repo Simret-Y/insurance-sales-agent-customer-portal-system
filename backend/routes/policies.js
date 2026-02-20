@@ -12,6 +12,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import NotificationService from "../services/notificationService.js";
+import AssignmentService from "../services/assignmentService.js";
 import moment from "moment";
 
 const router = express.Router();
@@ -190,6 +191,20 @@ router.get("/", authMiddleware, roleMiddleware(["admin", "agent", "claim_officer
     const query = {};
     if (status) query.status = status;
     if (subStatus) query.subStatus = subStatus;
+
+    // Role-based filtering for departmental isolation
+    if (req.user.role === "underwriter") {
+      query.underwriterId = req.user._id;
+    } else if (req.user.role === "agent") {
+      query.agentId = req.user._id;
+    } else if (req.user.role === "claim_officer") {
+      // Typically claim officers don't manage policies directly, but if they hit this:
+      query.claimsHandlerId = req.user._id;
+    } else if (req.user.role === "finance_manager") {
+      // Finance managers usually look at payments, but for policies:
+      query.financeManagerId = req.user._id;
+    }
+    // admin sees everything
 
     const policies = await Policy.find(query)
       .populate("customerId", "fullName email phone bankAccount paymentMethods")
@@ -376,6 +391,12 @@ router.get("/search", authMiddleware, async (req, res) => {
       searchQuery.agentId = req.user._id;
     } else if (req.user.role === "customer") {
       searchQuery.customerId = req.user._id;
+    } else if (req.user.role === "underwriter") {
+      searchQuery.underwriterId = req.user._id;
+    } else if (req.user.role === "claim_officer") {
+      searchQuery.claimsHandlerId = req.user._id;
+    } else if (req.user.role === "finance_manager") {
+      searchQuery.financeManagerId = req.user._id;
     }
 
     if (status) {
@@ -460,6 +481,7 @@ router.get("/search", authMiddleware, async (req, res) => {
         page: result.page,
         limit: result.limit,
         totalPages: result.totalPages,
+        total: result.totalDocs,
         totalRecords: result.totalDocs,
         hasNext: result.hasNextPage,
         hasPrev: result.hasPrevPage
@@ -535,6 +557,7 @@ router.get("/analytics", authMiddleware, roleMiddleware(["admin", "agent", "supe
     const last24h = moment().subtract(24, 'hours').toDate();
 
     if (req.user.role === "agent") baseMatch.agentId = req.user._id;
+    if (req.user.role === "underwriter") baseMatch.underwriterId = req.user._id;
     if (dateFrom || dateTo) {
       baseMatch.createdAt = {};
       if (dateFrom) baseMatch.createdAt.$gte = new Date(dateFrom);
@@ -767,15 +790,20 @@ router.get("/:id", authMiddleware, async (req, res) => {
       return res.status(404).json({ message: "Policy has no associated owner" });
     }
 
-    // Authorization: User ID matches or Admin/Agent/Officer/Underwriter
-    const isOwner = policy.customerId._id.toString() === req.user._id.toString();
-    const isAdmin = ["admin", "agent", "claim_officer", "underwriter", "supervisor", "manager", "finance_manager"].includes(req.user.role);
+    // Authorization: User ID matches or Admin/Agent/Officer/Underwriter (with assignment check)
+    const isOwner = policy.customerId?._id?.toString() === req.user?._id?.toString();
+    const isAdmin = req.user.role === "admin";
+    const isAssignedStaff =
+      (req.user.role === "underwriter" && policy.underwriterId?.toString() === req.user._id.toString()) ||
+      (req.user.role === "agent" && policy.agentId?.toString() === req.user._id.toString()) ||
+      (req.user.role === "claim_officer" && policy.claimsHandlerId?.toString() === req.user._id.toString()) ||
+      (req.user.role === "finance_manager" && policy.financeManagerId?.toString() === req.user._id.toString());
 
-    console.log(`[DEBUG] Auth Check - isOwner: ${isOwner}, isAdmin: ${isAdmin}`);
+    console.log(`[DEBUG] Auth Check - isOwner: ${isOwner}, isAdmin: ${isAdmin}, isAssignedStaff: ${isAssignedStaff}`);
 
-    if (!isOwner && !isAdmin) {
-      console.warn(`[DEBUG] Unauthorized access attempt to policy ${req.params.id} by ${req.user.email}`);
-      return res.status(403).json({ message: "Not authorized to view this policy" });
+    if (!isOwner && !isAdmin && !isAssignedStaff) {
+      console.warn(`[DEBUG] Unauthorized access attempt to policy ${req.params.id} by ${req.user.email} (Role: ${req.user.role})`);
+      return res.status(403).json({ message: "Not authorized to view this policy. It may not be assigned to you yet." });
     }
 
     res.json({ success: true, policy });
@@ -860,10 +888,13 @@ router.post("/", authMiddleware, async (req, res) => {
 
     await policy.save();
 
+    // Auto-assignment
+    const assignedUnderwriter = await AssignmentService.autoAssignPolicy(policy);
+
     // Trigger Notification
     try {
       if (typeof NotificationService !== 'undefined') {
-        await NotificationService.notifyPolicyPurchase(policy, req.user);
+        await NotificationService.notifyPolicyPurchase(policy, req.user, assignedUnderwriter);
       }
     } catch (notifyError) {
       console.error("Failed to send purchase notifications:", notifyError);

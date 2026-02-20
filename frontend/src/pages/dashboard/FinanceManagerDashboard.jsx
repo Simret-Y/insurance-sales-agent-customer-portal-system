@@ -24,8 +24,10 @@ import {
     ArrowTrendingUpIcon,
     ShieldCheckIcon,
     LockClosedIcon,
-    DocumentMagnifyingGlassIcon
+    DocumentMagnifyingGlassIcon,
+    ChatBubbleLeftRightIcon
 } from "@heroicons/react/24/outline";
+import ChatModal from "../../components/features/ChatModal";
 
 const FinanceManagerDashboard = () => {
     const { user } = useAuth();
@@ -39,6 +41,7 @@ const FinanceManagerDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [overallStats, setOverallStats] = useState(null);
     const [viewBankDetails, setViewBankDetails] = useState(null);
+    const [chatModal, setChatModal] = useState({ isOpen: false, entityId: null, entityModel: '', title: '' });
 
     useEffect(() => {
         fetchPayoutData();
@@ -96,36 +99,50 @@ const FinanceManagerDashboard = () => {
         }
     };
 
+    if (loading && !overallStats) {
+        return (
+            <div className="flex flex-col items-center justify-center p-20 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium">
+                <div className="relative mb-10">
+                    <div className="animate-spin rounded-full h-24 w-24 border-t-2 border-b-2 border-accent-500"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <BanknotesIcon className="h-8 w-8 text-accent-500 animate-pulse" />
+                    </div>
+                </div>
+                <p className="text-secondary-500 dark:text-secondary-400 font-black uppercase tracking-[4px] text-xs animate-pulse">Retrieving Institutional Registry Data...</p>
+            </div>
+        );
+    }
+
     const IdentityNode = ({ user, type }) => {
-        if (!user) return <span className="text-secondary-400 font-bold">N/A</span>;
+        if (!user) return <span className="text-secondary-400 dark:text-secondary-500 font-bold italic text-[10px] uppercase">Identity Refused</span>;
         const initials = user.fullName?.split(' ').map(n => n[0]).join('') || '?';
 
         return (
-            <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-2xl bg-secondary-100 text-primary-900 flex items-center justify-center font-black text-xs shadow-sm uppercase">
+            <div className="flex items-center gap-4 group">
+                <div className="h-10 w-10 rounded-2xl bg-secondary-100 dark:bg-secondary-800 text-primary-900 dark:text-white flex items-center justify-center font-black text-xs shadow-sm uppercase group-hover:bg-primary-950 dark:group-hover:bg-accent-600 group-hover:text-white transition-all duration-500">
                     {initials}
                 </div>
                 <div>
-                    <p className="font-bold text-primary-900 leading-tight">{user.fullName}</p>
-                    <p className="text-[10px] text-secondary-400 font-black uppercase tracking-widest mt-0.5">{type || 'Registry Member'}</p>
+                    <p className="font-bold text-primary-900 dark:text-white leading-tight transition-colors">{user.fullName}</p>
+                    <p className="text-[10px] text-secondary-400 dark:text-secondary-500 font-black uppercase tracking-widest mt-0.5">{type || 'Registry Member'}</p>
                 </div>
             </div>
         );
     };
 
     const renderTabContent = () => {
-        const tableThClass = "py-6 px-10 text-[10px] font-black uppercase tracking-[3px] text-secondary-500 whitespace-nowrap";
-        const tableTdClass = "py-6 px-10 text-sm font-medium text-primary-900";
+        const tableThClass = "py-6 px-10 text-[10px] font-black uppercase tracking-[3px] text-secondary-500 dark:text-secondary-400 whitespace-nowrap";
+        const tableTdClass = "py-6 px-10 text-sm font-medium text-primary-900 dark:text-white transition-colors duration-500";
 
         switch (activeTab) {
             case 'claims':
                 return (
                     <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-                        <div className="bg-white rounded-[3rem] shadow-premium border border-secondary-100 overflow-hidden">
+                        <div className="bg-white dark:bg-secondary-900 rounded-[3rem] shadow-premium border border-secondary-100 dark:border-secondary-800 overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead>
-                                        <tr className="bg-secondary-50/50 border-b border-secondary-100">
+                                        <tr className="bg-secondary-50/50 dark:bg-black/20 border-b border-secondary-100 dark:border-secondary-800">
                                             <th className={tableThClass}>Instrument ID</th>
                                             <th className={tableThClass}>Beneficiary Identity</th>
                                             <th className={tableThClass}>Verification Node</th>
@@ -133,17 +150,17 @@ const FinanceManagerDashboard = () => {
                                             <th className={tableThClass} style={{ textAlign: 'right' }}>Authorization</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-secondary-50 font-display">
+                                    <tbody className="divide-y divide-secondary-50 dark:divide-secondary-800 font-display">
                                         {(pendingPayouts.claims || []).filter(c => c.paymentStatus !== 'payment_made').length > 0 ? (pendingPayouts.claims || []).filter(c => c.paymentStatus !== 'payment_made').map(claim => (
-                                            <tr key={claim._id} className="hover:bg-secondary-50/30 transition-all duration-300">
+                                            <tr key={claim._id} className="hover:bg-secondary-50/30 dark:hover:bg-white/5 transition-all duration-300">
                                                 <td className={tableTdClass}>
-                                                    <span className="font-black text-xs text-primary-900 bg-secondary-100 px-3 py-1 rounded-lg uppercase tracking-wider">{claim.claimNumber}</span>
+                                                    <span className="font-black text-xs text-primary-950 dark:text-white bg-secondary-100 dark:bg-secondary-800 px-3 py-1 rounded-lg uppercase tracking-wider">{claim.claimNumber}</span>
                                                 </td>
                                                 <td className={tableTdClass}>
                                                     <IdentityNode user={claim.customerId} type="Claimant" />
                                                 </td>
                                                 <td className={tableTdClass}>
-                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-primary-900/5 text-primary-900 text-[10px] font-black uppercase tracking-widest border border-primary-900/10">
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-primary-900/5 dark:bg-white/5 text-primary-900 dark:text-white text-[10px] font-black uppercase tracking-widest border border-primary-900/10 dark:border-white/10">
                                                         {claim.assignedOfficerId?.fullName || "SYSTEM"}
                                                     </span>
                                                 </td>
@@ -152,26 +169,33 @@ const FinanceManagerDashboard = () => {
                                                 </td>
                                                 <td className="py-6 px-10 text-right">
                                                     <div className="flex justify-end gap-3">
-                                                        <Button
-                                                            variant="outline"
-                                                            className="rounded-[1.25rem] px-5 h-12 border-secondary-200 hover:bg-secondary-100"
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
                                                             onClick={() => setViewBankDetails({ user: claim.customerId, type: 'Claimant' })}
+                                                            title="View Beneficiary Profile"
                                                         >
                                                             <DocumentMagnifyingGlassIcon className="h-5 w-5" />
-                                                        </Button>
-                                                        <Button
-                                                            className="bg-primary-900 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-primary-900/10"
+                                                        </button>
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
+                                                            onClick={() => setChatModal({ isOpen: true, entityId: claim._id, entityModel: 'Claim', title: `Discussion for Claim ${claim.claimNumber}` })}
+                                                            title="Secure Discussion Thread"
+                                                        >
+                                                            <ChatBubbleLeftRightIcon className="h-5 w-5" />
+                                                        </button>
+                                                        <button
+                                                            className="bg-primary-950 dark:bg-accent-600 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg hover:shadow-neon transition-all"
                                                             onClick={() => handleProcessPayment('claim', claim._id, claim.approvedAmount)}
                                                         >
                                                             Disburse Funds
-                                                        </Button>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         )) : (
                                             <tr><td colSpan="5" className="py-24 text-center">
-                                                <div className="flex flex-col items-center opacity-30">
-                                                    <ShieldCheckIcon className="h-12 w-12 text-secondary-300 mb-4" />
+                                                <div className="flex flex-col items-center opacity-30 dark:opacity-20">
+                                                    <ShieldCheckIcon className="h-12 w-12 text-secondary-300 dark:text-secondary-500 mb-4" />
                                                     <p className="font-black uppercase tracking-[4px] text-xs">No Pending Settlement Nodes</p>
                                                 </div>
                                             </td></tr>
@@ -186,54 +210,60 @@ const FinanceManagerDashboard = () => {
             case 'commissions':
                 return (
                     <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-                        <div className="bg-white rounded-[3rem] shadow-premium border border-secondary-100 overflow-hidden">
+                        <div className="bg-white dark:bg-secondary-900 rounded-[3rem] shadow-premium border border-secondary-100 dark:border-secondary-800 overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead>
-                                        <tr className="bg-secondary-50/50 border-b border-secondary-100">
+                                        <tr className="bg-secondary-50/50 dark:bg-black/20 border-b border-secondary-100 dark:border-secondary-800">
                                             <th className={tableThClass}>Agent Identity</th>
                                             <th className={tableThClass}>Banking Registry</th>
                                             <th className={tableThClass}>Earned Yield</th>
                                             <th className={tableThClass} style={{ textAlign: 'right' }}>Authorization</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-secondary-50 font-display">
+                                    <tbody className="divide-y divide-secondary-50 dark:divide-secondary-800 font-display">
                                         {(pendingPayouts.commissions || []).length > 0 ? (pendingPayouts.commissions || []).map(comm => (
-                                            <tr key={comm._id} className="hover:bg-secondary-50/30 transition-all duration-300">
+                                            <tr key={comm._id} className="hover:bg-secondary-50/30 dark:hover:bg-white/5 transition-all duration-300">
                                                 <td className={tableTdClass}>
                                                     <IdentityNode user={comm.agentId?.userId || comm.agentId} type="Field Architect" />
                                                 </td>
                                                 <td className={tableTdClass}>
                                                     <div className="flex flex-col">
-                                                        <span className="font-black text-primary-900 uppercase tracking-tight">{comm.agentId?.userId?.bankAccount?.bankName}</span>
-                                                        <span className="font-mono text-[11px] text-secondary-500 mt-1">{comm.agentId?.userId?.bankAccount?.accountNumber}</span>
+                                                        <span className="font-black text-primary-900 dark:text-white uppercase tracking-tight">{comm.agentId?.userId?.bankAccount?.bankName}</span>
+                                                        <span className="font-mono text-[11px] text-secondary-500 dark:text-secondary-400 mt-1">{comm.agentId?.userId?.bankAccount?.accountNumber}</span>
                                                     </div>
                                                 </td>
-                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-900 tracking-tight")}>
+                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-900 dark:text-white tracking-tight")}>
                                                     Birr {comm.amount?.toLocaleString()}
                                                 </td>
                                                 <td className="py-6 px-10 text-right">
                                                     <div className="flex justify-end gap-3">
-                                                        <Button
-                                                            variant="outline"
-                                                            className="rounded-[1.25rem] px-5 h-12 border-secondary-200 hover:bg-secondary-100"
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
+                                                            onClick={() => setChatModal({ isOpen: true, entityId: comm._id, entityModel: 'Commission', title: `Agent Commission Discussion` })}
+                                                            title="Secure Discussion Thread"
+                                                        >
+                                                            <ChatBubbleLeftRightIcon className="h-5 w-5" />
+                                                        </button>
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
                                                             onClick={() => setViewBankDetails({ user: comm.agentId?.userId, type: 'Agent' })}
                                                         >
                                                             <EyeIcon className="h-5 w-5" />
-                                                        </Button>
-                                                        <Button
-                                                            className="bg-accent-600 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-accent-600/10"
+                                                        </button>
+                                                        <button
+                                                            className="bg-accent-600 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-accent-600/10 hover:shadow-neon transition-all"
                                                             onClick={() => handleProcessPayment('commission', comm._id, comm.amount)}
                                                         >
                                                             Process Payout
-                                                        </Button>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         )) : (
                                             <tr><td colSpan="4" className="py-24 text-center">
-                                                <div className="flex flex-col items-center opacity-30">
-                                                    <LockClosedIcon className="h-12 w-12 text-secondary-300 mb-4" />
+                                                <div className="flex flex-col items-center opacity-30 dark:opacity-20">
+                                                    <LockClosedIcon className="h-12 w-12 text-secondary-300 dark:text-secondary-500 mb-4" />
                                                     <p className="font-black uppercase tracking-[4px] text-xs">Commission Backlog Cleared</p>
                                                 </div>
                                             </td></tr>
@@ -261,30 +291,39 @@ const FinanceManagerDashboard = () => {
                                     </thead>
                                     <tbody className="divide-y divide-secondary-50 font-display">
                                         {(pendingPayouts.referrals || []).length > 0 ? (pendingPayouts.referrals || []).map(payout => (
-                                            <tr key={payout._id} className="hover:bg-secondary-50/30 transition-all duration-300">
+                                            <tr key={payout._id} className="hover:bg-secondary-50/30 dark:hover:bg-white/5 transition-all duration-300">
                                                 <td className={tableTdClass}>
                                                     <IdentityNode user={payout.userId} type="Referral Partner" />
                                                 </td>
                                                 <td className={tableTdClass}>
                                                     <div className="flex flex-col">
-                                                        <span className="font-black text-primary-900 uppercase tracking-tight">{payout.userId?.bankAccount?.bankName}</span>
-                                                        <span className="font-mono text-[11px] text-secondary-500 mt-1">{payout.userId?.bankAccount?.accountNumber}</span>
+                                                        <span className="font-black text-primary-900 dark:text-white uppercase tracking-tight">{payout.userId?.bankAccount?.bankName}</span>
+                                                        <span className="font-mono text-[11px] text-secondary-500 dark:text-secondary-400 mt-1">{payout.userId?.bankAccount?.accountNumber}</span>
                                                     </div>
                                                 </td>
-                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-900 tracking-tight")}>Birr 100.00</td>
+                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-900 dark:text-white tracking-tight")}>Birr 100.00</td>
                                                 <td className="py-6 px-10 text-right">
-                                                    <Button
-                                                        className="bg-primary-900 text-white rounded-[1.25rem] px-10 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-primary-900/10"
-                                                        onClick={() => handleProcessPayment('referral', payout._id, 100)}
-                                                    >
-                                                        Dispatch Reward
-                                                    </Button>
+                                                    <div className="flex justify-end gap-3">
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
+                                                            onClick={() => setChatModal({ isOpen: true, entityId: payout._id, entityModel: 'ReferralPayout', title: `Referral Discussion` })}
+                                                            title="Secure Discussion Thread"
+                                                        >
+                                                            <ChatBubbleLeftRightIcon className="h-5 w-5" />
+                                                        </button>
+                                                        <button
+                                                            className="bg-primary-950 dark:bg-accent-600 text-white rounded-[1.25rem] px-10 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg hover:shadow-neon transition-all"
+                                                            onClick={() => handleProcessPayment('referral', payout._id, 100)}
+                                                        >
+                                                            Dispatch Reward
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         )) : (
                                             <tr><td colSpan="4" className="py-24 text-center">
-                                                <div className="flex flex-col items-center opacity-30">
-                                                    <ArrowTrendingUpIcon className="h-12 w-12 text-secondary-300 mb-4" />
+                                                <div className="flex flex-col items-center opacity-30 dark:opacity-20">
+                                                    <ArrowTrendingUpIcon className="h-12 w-12 text-secondary-300 dark:text-secondary-500 mb-4" />
                                                     <p className="font-black uppercase tracking-[4px] text-xs">Dynamic Growth Nodes Current</p>
                                                 </div>
                                             </td></tr>
@@ -313,17 +352,17 @@ const FinanceManagerDashboard = () => {
                                     </thead>
                                     <tbody className="divide-y divide-secondary-50 font-display">
                                         {(pendingPayouts.policies || []).length > 0 ? (pendingPayouts.policies || []).map(policy => (
-                                            <tr key={policy._id} className="hover:bg-secondary-50/30 transition-all duration-300">
+                                            <tr key={policy._id} className="hover:bg-secondary-50/30 dark:hover:bg-white/5 transition-all duration-300">
                                                 <td className={tableTdClass}>
                                                     <div className="flex flex-col">
-                                                        <span className="font-black text-xs text-primary-900 bg-secondary-100 px-3 py-1 rounded-lg uppercase tracking-wider">{policy.policyNumber}</span>
-                                                        <span className="text-[10px] text-secondary-400 font-black uppercase mt-2 tracking-[2px]">{policy.productName}</span>
+                                                        <span className="font-black text-xs text-primary-950 dark:text-white bg-secondary-100 dark:bg-secondary-800 px-3 py-1 rounded-lg uppercase tracking-wider">{policy.policyNumber}</span>
+                                                        <span className="text-[10px] text-secondary-400 dark:text-secondary-500 font-black uppercase mt-2 tracking-[2px]">{policy.productName}</span>
                                                     </div>
                                                 </td>
                                                 <td className={tableTdClass}>
                                                     <IdentityNode user={policy.customerId} type="Direct Client" />
                                                 </td>
-                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-900 tracking-tight")}>
+                                                <td className={clsx(tableTdClass, "font-black text-xl text-primary-950 dark:text-white tracking-tight")}>
                                                     Birr {policy.premiumBreakdown?.totalPayable?.toLocaleString()}
                                                 </td>
                                                 <td className={tableTdClass}>
@@ -332,37 +371,44 @@ const FinanceManagerDashboard = () => {
                                                             href={`${api.defaults.baseURL.replace('/api', '')}${policy.paymentReceipt.url}`}
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="inline-flex items-center gap-3 text-[10px] font-black text-primary-900 hover:text-white hover:bg-primary-900 border border-secondary-200 bg-white px-4 py-2 rounded-xl transition-all shadow-sm uppercase tracking-widest"
+                                                            className="inline-flex items-center gap-3 text-[10px] font-black text-primary-950 dark:text-white hover:text-white dark:hover:text-primary-950 hover:bg-primary-950 dark:hover:bg-white border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 px-4 py-2 rounded-xl transition-all shadow-sm uppercase tracking-widest"
                                                         >
                                                             <TableCellsIcon className="h-4 w-4" />
                                                             Audit Artifact
                                                         </a>
                                                     ) : (
-                                                        <span className="text-[10px] font-black text-secondary-300 uppercase italic">Awaiting Proof</span>
+                                                        <span className="text-[10px] font-black text-secondary-300 dark:text-secondary-600 uppercase italic">Awaiting Proof</span>
                                                     )}
                                                 </td>
                                                 <td className="py-6 px-10 text-right">
                                                     <div className="flex justify-end gap-3">
-                                                        <Button
-                                                            variant="outline"
-                                                            className="rounded-[1.25rem] px-5 h-12 border-secondary-200 hover:bg-secondary-100"
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
                                                             onClick={() => setViewBankDetails({ user: policy.customerId, type: 'Customer' })}
+                                                            title="Audit Banking Ledger"
                                                         >
                                                             <EyeIcon className="h-5 w-5" />
-                                                        </Button>
-                                                        <Button
-                                                            className="bg-accent-600 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-accent-600/10"
+                                                        </button>
+                                                        <button
+                                                            className="rounded-[1.25rem] px-5 h-12 border border-secondary-200 dark:border-secondary-700 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 text-primary-900 dark:text-white transition-all shadow-sm"
+                                                            onClick={() => setChatModal({ isOpen: true, entityId: policy._id, entityModel: 'Policy', title: `Policy Discussion` })}
+                                                            title="Secure Audit Chat"
+                                                        >
+                                                            <ChatBubbleLeftRightIcon className="h-5 w-5" />
+                                                        </button>
+                                                        <button
+                                                            className="bg-accent-600 text-white rounded-[1.25rem] px-8 h-12 font-black uppercase tracking-widest text-[10px] shadow-lg hover:shadow-neon transition-all"
                                                             onClick={() => handleProcessPayment('policy', policy._id)}
                                                         >
                                                             Activate Node
-                                                        </Button>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         )) : (
                                             <tr><td colSpan="5" className="py-24 text-center">
-                                                <div className="flex flex-col items-center opacity-30">
-                                                    <CheckCircleIcon className="h-12 w-12 text-secondary-300 mb-4" />
+                                                <div className="flex flex-col items-center opacity-30 dark:opacity-20">
+                                                    <CheckCircleIcon className="h-12 w-12 text-secondary-300 dark:text-secondary-500 mb-4" />
                                                     <p className="font-black uppercase tracking-[4px] text-xs">Registry Activations Synchronized</p>
                                                 </div>
                                             </td></tr>
@@ -380,9 +426,9 @@ const FinanceManagerDashboard = () => {
     };
 
     return (
-        <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900">
+        <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900 dark:text-white transition-colors duration-500">
             {/* Enterprise Header */}
-            <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+            <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
                 <div className="absolute top-0 right-0 w-2/3 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
                 <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -403,13 +449,13 @@ const FinanceManagerDashboard = () => {
                     </div>
 
                     <div className="flex gap-4 w-full lg:w-auto">
-                        <Button
+                        <button
                             onClick={fetchPayoutData}
-                            className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-10 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95 group"
+                            className="bg-white/10 dark:bg-black/20 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-10 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95 group flex items-center justify-center"
                         >
                             <ArrowPathIcon className={clsx("h-6 w-6 mr-4 transition-transform duration-500", loading && "animate-spin")} />
                             Sync Ecosystem Stats
-                        </Button>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -446,17 +492,17 @@ const FinanceManagerDashboard = () => {
                         <motion.div
                             whileHover={{ y: -10 }}
                             key={idx}
-                            className="group bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 relative overflow-hidden"
+                            className="group bg-white dark:bg-secondary-900 p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 dark:border-secondary-800 relative overflow-hidden"
                         >
-                            <div className={`absolute top-0 right-0 w-24 h-24 ${stat.color}/5 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity`}></div>
+                            <div className={`absolute top-0 right-0 w-24 h-24 ${stat.color}/5 dark:${stat.color}/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity`}></div>
                             <div className="flex items-center justify-between mb-10">
                                 <div className={`p-5 ${stat.color}/10 rounded-3xl group-hover:${stat.color} group-hover:text-white transition-all duration-300 shadow-sm`}>
                                     <stat.icon className={`h-8 w-8 ${stat.text} group-hover:text-white`} />
                                 </div>
                             </div>
-                            <div className="text-4xl font-display font-black text-primary-900 leading-none mb-4 tracking-tighter">Birr {stat.val?.toLocaleString() || '0.00'}</div>
+                            <div className="text-4xl font-display font-black text-primary-950 dark:text-white leading-none mb-4 tracking-tighter">Birr {stat.val?.toLocaleString() || '0.00'}</div>
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 leading-none">{stat.label}</p>
+                                <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 dark:text-secondary-500 leading-none">{stat.label}</p>
                                 <p className={`text-[9px] font-bold ${stat.text} uppercase mt-3 tracking-widest`}>{stat.sub}</p>
                             </div>
                         </motion.div>
@@ -465,7 +511,7 @@ const FinanceManagerDashboard = () => {
             )}
 
             {/* Navigation Orchestrator */}
-            <div className="flex items-center gap-3 p-3 bg-secondary-100 rounded-[3rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+            <div className="flex items-center gap-3 p-3 bg-secondary-100 dark:bg-secondary-900 rounded-[3rem] w-fit border border-secondary-200 dark:border-secondary-800 shadow-inner overflow-x-auto no-scrollbar max-w-full">
                 {[
                     { id: 'policies', name: 'Registry Activations', icon: CheckCircleIcon },
                     { id: 'claims', name: 'Claims Settlement', icon: DocumentCheckIcon },
@@ -478,11 +524,11 @@ const FinanceManagerDashboard = () => {
                         className={clsx(
                             "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
                             activeTab === tab.id
-                                ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
-                                : "text-secondary-400 hover:text-primary-900 hover:bg-white/50"
+                                ? "bg-primary-950 dark:bg-accent-600 text-white shadow-premium"
+                                : "text-secondary-400 dark:text-secondary-500 hover:text-primary-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
                         )}
                     >
-                        <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-600" : "text-secondary-300 group-hover:text-primary-900")} />
+                        <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-400 dark:text-white" : "text-secondary-300 group-hover:text-primary-950 dark:group-hover:text-white")} />
                         {tab.name}
                     </button>
                 ))}
@@ -508,47 +554,47 @@ const FinanceManagerDashboard = () => {
             {/* High-Integrity Modal: Bank Details */}
             <AnimatePresence>
                 {viewBankDetails && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-primary-900/60 backdrop-blur-xl">
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-primary-950/60 backdrop-blur-xl">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9, y: 40 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 40 }}
-                            className="bg-white rounded-[4rem] shadow-2xl w-full max-w-xl overflow-hidden border border-secondary-100"
+                            className="bg-white dark:bg-secondary-900 rounded-[4rem] shadow-2xl w-full max-w-xl overflow-hidden border border-secondary-100 dark:border-secondary-800"
                         >
-                            <div className="p-12 pb-6 border-b-0 flex justify-between items-start bg-secondary-50/50">
+                            <div className="p-12 pb-6 border-b-0 flex justify-between items-start bg-secondary-50/50 dark:bg-black/20">
                                 <div className="space-y-3">
-                                    <div className="bg-primary-900/5 text-primary-900 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[3px] w-fit border border-primary-900/10">Verification Node Audit</div>
-                                    <h3 className="text-3xl font-display font-black text-primary-900 tracking-tight leading-none">Institutional Profile</h3>
+                                    <div className="bg-primary-950/5 dark:bg-white/5 text-primary-900 dark:text-white px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[3px] w-fit border border-primary-900/10 dark:border-white/10">Verification Node Audit</div>
+                                    <h3 className="text-3xl font-display font-black text-primary-950 dark:text-white tracking-tight leading-none">Institutional Profile</h3>
                                 </div>
-                                <button onClick={() => setViewBankDetails(null)} className="p-4 bg-white hover:bg-secondary-100 rounded-3xl transition-all shadow-sm border border-secondary-100 active:scale-90 group">
-                                    <ArrowPathIcon className="h-6 w-6 text-primary-900 rotate-45 group-hover:rotate-135 transition-transform duration-500" />
+                                <button onClick={() => setViewBankDetails(null)} className="p-4 bg-white dark:bg-secondary-800 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-3xl transition-all shadow-sm border border-secondary-100 dark:border-secondary-700 active:scale-90 group text-primary-950 dark:text-white">
+                                    <ArrowPathIcon className="h-6 w-6 rotate-45 group-hover:rotate-135 transition-transform duration-500" />
                                 </button>
                             </div>
 
                             <div className="p-12 space-y-12">
                                 <div className="flex items-center gap-8">
-                                    <div className="h-24 w-24 bg-primary-900 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-primary-900/20 relative group overflow-hidden">
-                                        <div className="absolute inset-0 bg-accent-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                        <BanknotesIcon className="h-12 w-12 text-accent-400 relative z-10" />
+                                    <div className="h-24 w-24 bg-primary-950 dark:bg-accent-600 rounded-[2.5rem] flex items-center justify-center shadow-2xl shadow-primary-950/20 relative group overflow-hidden">
+                                        <div className="absolute inset-0 bg-accent-600 dark:bg-primary-950 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                        <BanknotesIcon className="h-12 w-12 text-accent-400 dark:text-white relative z-10" />
                                     </div>
                                     <div className="space-y-2">
-                                        <h4 className="text-3xl font-display font-black text-primary-900 tracking-tight leading-none">{viewBankDetails.user?.fullName || 'Registry Identity'}</h4>
+                                        <h4 className="text-3xl font-display font-black text-primary-950 dark:text-white tracking-tight leading-none">{viewBankDetails.user?.fullName || 'Registry Identity'}</h4>
                                         <div className="flex items-center gap-2">
                                             <ShieldCheckIcon className="h-4 w-4 text-status-success" />
-                                            <p className="text-xs font-black text-accent-600 uppercase tracking-[4px]">{viewBankDetails.type} Repository</p>
+                                            <p className="text-xs font-black text-accent-600 dark:text-accent-400 uppercase tracking-[4px]">{viewBankDetails.type} Repository</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="space-y-6">
-                                    <div className="p-8 bg-secondary-50/50 rounded-[2rem] border border-secondary-100 hover:border-accent-600/20 transition-all group">
-                                        <label className="text-[10px] font-black uppercase text-secondary-400 tracking-[4px] block mb-3 group-hover:text-accent-600 transition-colors">Credential Institution</label>
-                                        <p className="text-2xl font-black text-primary-900 tracking-tight">{viewBankDetails.user?.bankAccount?.bankName || 'AWAITING REGISTRY'}</p>
+                                    <div className="p-8 bg-secondary-50/50 dark:bg-black/20 rounded-[2rem] border border-secondary-100 dark:border-secondary-800 hover:border-accent-600/20 dark:hover:border-accent-600/30 transition-all group">
+                                        <label className="text-[10px] font-black uppercase text-secondary-400 dark:text-secondary-500 tracking-[4px] block mb-3 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">Credential Institution</label>
+                                        <p className="text-2xl font-black text-primary-950 dark:text-white tracking-tight">{viewBankDetails.user?.bankAccount?.bankName || 'AWAITING REGISTRY'}</p>
                                     </div>
 
-                                    <div className="p-8 bg-primary-900 rounded-[2.5rem] border border-primary-800 relative group overflow-hidden shadow-2xl shadow-primary-900/30">
-                                        <div className="absolute top-0 right-0 w-40 h-40 bg-accent-500/20 blur-[60px] rounded-full -mr-20 -mt-20 group-hover:scale-150 transition-transform duration-700"></div>
-                                        <label className="text-[10px] font-black uppercase text-primary-300 tracking-[4px] block mb-4 relative z-10">Institutional IBAN / Account Node</label>
+                                    <div className="p-8 bg-primary-950 dark:bg-accent-600 rounded-[2.5rem] border border-primary-800 dark:border-accent-500 relative group overflow-hidden shadow-2xl shadow-primary-950/30 dark:shadow-accent-600/20">
+                                        <div className="absolute top-0 right-0 w-40 h-40 bg-accent-500/20 dark:bg-primary-950/20 blur-[60px] rounded-full -mr-20 -mt-20 group-hover:scale-150 transition-transform duration-700"></div>
+                                        <label className="text-[10px] font-black uppercase text-primary-300 dark:text-accent-100 tracking-[4px] block mb-4 relative z-10">Institutional IBAN / Account Node</label>
                                         <div className="flex items-center justify-between relative z-10">
                                             <p className="text-3xl font-mono font-black text-white leading-none tracking-tight">{viewBankDetails.user?.bankAccount?.accountNumber || 'MISSING'}</p>
 
@@ -558,7 +604,7 @@ const FinanceManagerDashboard = () => {
                                                         navigator.clipboard.writeText(viewBankDetails.user.bankAccount.accountNumber);
                                                         toast.success("Identity String cataloged.");
                                                     }}
-                                                    className="p-3 bg-white/10 hover:bg-white text-white hover:text-primary-900 shadow-xl rounded-2xl transition-all hover:scale-110 active:scale-90 border border-white/10"
+                                                    className="p-3 bg-white/10 hover:bg-white text-white hover:text-primary-950 shadow-xl rounded-2xl transition-all hover:scale-110 active:scale-90 border border-white/10"
                                                     title="Catalog ID"
                                                 >
                                                     <ClipboardDocumentIcon className="h-6 w-6" />
@@ -567,23 +613,31 @@ const FinanceManagerDashboard = () => {
                                         </div>
                                     </div>
 
-                                    <div className="p-8 bg-secondary-50/50 rounded-[2rem] border border-secondary-100">
-                                        <label className="text-[10px] font-black uppercase text-secondary-400 tracking-[3px] block mb-3">Beneficiary Authorized Identity</label>
-                                        <p className="text-lg font-bold text-primary-900 tracking-tight">{viewBankDetails.user?.bankAccount?.accountHolderName || viewBankDetails.user?.fullName || 'N/A'}</p>
+                                    <div className="p-8 bg-secondary-50/50 dark:bg-black/20 rounded-[2rem] border border-secondary-100 dark:border-secondary-800">
+                                        <label className="text-[10px] font-black uppercase text-secondary-400 dark:text-secondary-500 tracking-[3px] block mb-3">Beneficiary Authorized Identity</label>
+                                        <p className="text-lg font-bold text-primary-950 dark:text-white tracking-tight">{viewBankDetails.user?.bankAccount?.accountHolderName || viewBankDetails.user?.fullName || 'N/A'}</p>
                                     </div>
                                 </div>
 
-                                <Button
-                                    className="w-full bg-primary-900 text-white rounded-[2rem] h-20 font-black uppercase tracking-[4px] text-xs shadow-2xl transition-all transform hover:scale-[1.03] active:scale-95 border-none"
+                                <button
+                                    className="w-full bg-primary-950 dark:bg-accent-600 text-white rounded-[2rem] h-20 font-black uppercase tracking-[4px] text-xs shadow-2xl transition-all transform hover:scale-[1.03] active:scale-95 border-none"
                                     onClick={() => setViewBankDetails(null)}
                                 >
                                     Dismiss Audit Ledger
-                                </Button>
+                                </button>
                             </div>
                         </motion.div>
                     </div>
                 )}
             </AnimatePresence>
+
+            <ChatModal
+                isOpen={chatModal.isOpen}
+                onClose={() => setChatModal(prev => ({ ...prev, isOpen: false }))}
+                entityId={chatModal.entityId}
+                entityModel={chatModal.entityModel}
+                title={chatModal.title}
+            />
         </div>
     );
 };

@@ -28,7 +28,8 @@ import {
   DevicePhoneMobileIcon,
   ClipboardDocumentCheckIcon,
   BanknotesIcon,
-  SparklesIcon
+  SparklesIcon,
+  Squares2X2Icon
 } from "@heroicons/react/24/outline";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -171,49 +172,67 @@ const AdminDashboard = () => {
   };
 
   if (loading && Object.keys(dashboardData.metrics).length === 0) {
-    return <LoadingSpinner message="Accessing Enterprise Command Center..." />;
+    return (
+      <div className="flex flex-col items-center justify-center p-20 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium">
+        <div className="relative mb-10">
+          <div className="animate-spin rounded-full h-24 w-24 border-t-2 border-b-2 border-accent-500"></div>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Squares2X2Icon className="h-8 w-8 text-accent-500 animate-pulse" />
+          </div>
+        </div>
+        <p className="text-secondary-500 dark:text-secondary-400 font-black uppercase tracking-[4px] text-xs animate-pulse">Accessing Enterprise Command Center...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-10 font-sans pb-20 animate-fade-in text-secondary-900">
+    <div className="space-y-10 font-sans pb-20 animate-fade-in text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Premium Admin Header */}
-      <div className="relative overflow-hidden bg-primary-900 text-white p-10 md:p-14 rounded-[2.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-950 text-white p-10 md:p-14 rounded-[2.5rem] shadow-premium">
         {/* Background Accents */}
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[80px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-tight">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 bg-accent-600 rounded-lg shadow-lg">
+                <ShieldCheckIcon className="h-5 w-5 text-white" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-[4px] text-accent-400">Restricted Authority Access</span>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-display font-black tracking-tight leading-tight">
               Command <span className="text-accent-400">Center</span>
             </h1>
-            <p className="text-primary-100/80 mt-4 text-lg font-medium max-w-lg">
-              Enterprise-grade oversight and comprehensive control over the TSEHAY Insurance ecosystem.
+            <p className="text-primary-100/80 mt-4 text-lg font-medium max-w-xl leading-relaxed">
+              Enterprise-grade oversight and comprehensive control over the <span className="text-white font-black">TSEHAY Insurance</span> ecosystem.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-1 px-1 flex border border-white/10">
+            <div className="bg-white/10 dark:bg-black/20 backdrop-blur-md rounded-2xl p-1.5 flex border border-white/10 shadow-inner">
               {['7d', '30d', '90d', '1y'].map((range) => (
                 <button
                   key={range}
                   onClick={() => setTimeRange(range)}
                   className={clsx(
-                    "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
-                    timeRange === range ? "bg-accent-600 text-white shadow-lg" : "text-white/60 hover:text-white"
+                    "px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
+                    timeRange === range
+                      ? "bg-accent-600 text-white shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
                   )}
                 >
                   {range}
                 </button>
               ))}
             </div>
-            <Button
+            <button
               onClick={fetchDashboardData}
-              className="bg-white/5 border-white/20 text-white hover:bg-white/10 backdrop-blur-sm rounded-2xl"
+              className="flex items-center justify-center bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 rounded-2xl px-6 py-4 font-black uppercase tracking-widest text-[10px] transition-all hover:shadow-neon"
             >
-              <ArrowPathIcon className={clsx("h-5 w-5 mr-2", loading && "animate-spin")} />
+              <ArrowPathIcon className={clsx("h-5 w-5 mr-3", loading && "animate-spin")} />
               Sync Data
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -711,7 +730,7 @@ const UsersTab = ({ searchFilters, onSearch, handleBulkAction }) => {
       render: (value, row) => (
         <div className="flex items-center gap-4">
           <div className="h-10 w-10 rounded-2xl bg-primary-100 text-primary-900 flex items-center justify-center font-black text-xs shadow-sm shadow-primary-900/5 uppercase">
-            {value.split(' ').map(n => n[0]).join('')}
+            {value?.split(' ').map(n => n[0]).join('') || '?'}
           </div>
           <div>
             <p className="font-bold text-primary-900 leading-tight">{value}</p>
@@ -725,11 +744,22 @@ const UsersTab = ({ searchFilters, onSearch, handleBulkAction }) => {
       key: 'role',
       label: 'Privilege Level',
       sortable: true,
-      render: (value) => (
-        <span className="px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest bg-secondary-100 text-secondary-700 border border-secondary-200">
-          {value}
-        </span>
-      )
+      render: (value) => {
+        const roleColors = {
+          admin: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+          finance_manager: 'bg-amber-100 text-amber-700 border-amber-200',
+          underwriter: 'bg-blue-100 text-blue-700 border-blue-200',
+          claim_officer: 'bg-orange-100 text-orange-700 border-orange-200',
+          agent: 'bg-cyan-100 text-cyan-700 border-cyan-200',
+          customer: 'bg-emerald-100 text-emerald-700 border-emerald-200'
+        };
+        const colorClass = roleColors[value] || 'bg-secondary-100 text-secondary-700 border-secondary-200';
+        return (
+          <span className={clsx("px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest border", colorClass)}>
+            {value?.replace('_', ' ')}
+          </span>
+        );
+      }
     },
     {
       key: 'isActive', label: 'Access Status', sortable: true,
@@ -841,6 +871,7 @@ const PoliciesTab = ({ searchFilters, onSearch, handleBulkAction }) => {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState(null);
   const [selectedPolicies, setSelectedPolicies] = useState([]);
 
   useEffect(() => {
@@ -852,6 +883,7 @@ const PoliciesTab = ({ searchFilters, onSearch, handleBulkAction }) => {
       setLoading(true);
       const response = await api.get('/policies/search', { params: searchFilters });
       setPolicies(response.data.data || []);
+      setPagination(response.data.pagination);
     } catch (error) {
       toast.error('Failed to fetch policies');
     } finally {
@@ -976,6 +1008,8 @@ const PoliciesTab = ({ searchFilters, onSearch, handleBulkAction }) => {
           selectedRows={selectedPolicies}
           onSelectionChange={setSelectedPolicies}
           onRowClick={(row) => navigate(`/dashboard/policies/${row._id}`)}
+          pagination={pagination}
+          onPageChange={(page) => onSearch({ ...searchFilters, page })}
           premium={true}
         />
       </div>
@@ -988,6 +1022,7 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
   const navigate = useNavigate();
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -1000,6 +1035,7 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
       setError(null);
       const response = await api.get('/claims/search', { params: searchFilters });
       setClaims(response.data.data || []);
+      setPagination(response.data.pagination);
     } catch (err) {
       console.error('Failed to fetch claims:', err);
       setError(err.response?.data?.message || 'Failed to connect to claims registry');
@@ -1092,6 +1128,8 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
           columns={claimColumns}
           data={claims}
           loading={loading}
+          pagination={pagination}
+          onPageChange={(page) => onSearch({ ...searchFilters, page })}
           onRowClick={(row) => navigate(`/dashboard/claims/${row._id}`)}
           premium={true}
         />

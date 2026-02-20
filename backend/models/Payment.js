@@ -76,6 +76,7 @@ const paymentSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   agentId: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // For commission payments
   processedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // Staff who processed
+  assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // Finance manager assigned to this payout
   approvedByOfficerId: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // Officer who approved the claim
 
   // Payment Details

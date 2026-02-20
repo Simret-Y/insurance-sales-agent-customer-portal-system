@@ -142,6 +142,9 @@ router.get("/transactions", authMiddleware, roleMiddleware(["admin", "manager", 
     try {
         const { limit = 20, page = 1, status, reconciled, paymentType } = req.query;
         const query = {};
+        if (req.user.role === "finance_manager") {
+            query.assignedTo = req.user._id;
+        }
         if (status) query.status = status;
         if (reconciled !== undefined) query.reconciled = reconciled === 'true';
         if (paymentType) query.paymentType = paymentType;

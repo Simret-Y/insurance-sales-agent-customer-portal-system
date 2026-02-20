@@ -7,12 +7,14 @@ import { UserCircleIcon, PhoneIcon, PaperAirplaneIcon, XMarkIcon } from "@heroic
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
+import ChatModal from "../../components/features/ChatModal";
 
 const ClientsPage = () => {
     const [clients, setClients] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedClient, setSelectedClient] = useState(null);
     const [showModal, setShowModal] = useState(false);
+    const [chatModalOpen, setChatModalOpen] = useState(false);
     const [notification, setNotification] = useState({ title: "", message: "", type: "info" });
     const [sending, setSending] = useState(false);
 
@@ -89,7 +91,7 @@ const ClientsPage = () => {
                             <button
                                 onClick={() => {
                                     setSelectedClient(client);
-                                    setShowModal(true);
+                                    setChatModalOpen(true);
                                 }}
                                 className="text-primary-600 text-sm font-bold hover:underline flex items-center gap-1"
                             >
@@ -187,6 +189,14 @@ const ClientsPage = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            <ChatModal
+                isOpen={chatModalOpen}
+                onClose={() => setChatModalOpen(false)}
+                entityId={selectedClient?._id}
+                entityModel="User"
+                title={`Chat with ${selectedClient?.fullName}`}
+            />
         </div>
     );
 };

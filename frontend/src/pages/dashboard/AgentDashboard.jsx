@@ -115,15 +115,21 @@ const AgentDashboard = () => {
   };
 
   if (loading) return (
-    <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
-      <LoadingSpinner message="Accessing Agent Command System..." />
+    <div className="flex flex-col items-center justify-center p-20 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium">
+      <div className="relative mb-10">
+        <div className="animate-spin rounded-full h-24 w-24 border-t-2 border-b-2 border-accent-500"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <RocketLaunchIcon className="h-8 w-8 text-accent-500 animate-pulse" />
+        </div>
+      </div>
+      <p className="text-secondary-500 dark:text-secondary-400 font-black uppercase tracking-[4px] text-xs animate-pulse">Accessing Agent Command System...</p>
     </div>
   );
 
   return (
-    <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900">
+    <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Premium Agent Header */}
-      <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -145,18 +151,18 @@ const AgentDashboard = () => {
             </motion.div>
 
             <div className="flex flex-wrap gap-5 mt-10">
-              <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
+              <div className="flex items-center gap-4 bg-white/10 dark:bg-black/20 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
                 <TrophyIcon className="h-5 w-5 text-accent-400 group-hover:scale-110 transition-transform" />
                 <span className="text-xs font-black uppercase tracking-widest text-primary-100">Gold Tier Performance</span>
               </div>
-              <div className="flex items-center gap-4 bg-accent-500 text-primary-900 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
+              <div className="flex items-center gap-4 bg-accent-500 text-primary-950 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
                 <StarIcon className="h-5 w-5" />
                 <span className="text-xs uppercase tracking-widest">Top 5% Institutional Agent</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-xl p-10 rounded-[3rem] border border-white/20 shadow-2xl min-w-[320px] relative group overflow-hidden">
+          <div className="bg-white/10 dark:bg-black/40 backdrop-blur-xl p-10 rounded-[3rem] border border-white/20 shadow-2xl min-w-[320px] relative group overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 blur-[40px] rounded-full -mr-16 -mt-16 group-hover:scale-125 transition-transform duration-700"></div>
             <p className="text-[10px] font-black text-accent-400 uppercase tracking-[3px] mb-4">Total Fiscal Earnings</p>
             <p className="text-5xl font-display font-black text-white tracking-tighter">{formatCurrencyBirr(dashboardData.stats.totalCommission)}</p>

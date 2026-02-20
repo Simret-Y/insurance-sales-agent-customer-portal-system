@@ -31,7 +31,7 @@ const SettingsPage = () => {
     });
 
     const [profileImage, setProfileImage] = useState(null);
-    const [preview, setPreview] = useState(user?.profilePicture?.url ? `${BASE_URL}${user.profilePicture.url}` : null);
+    const [preview, setPreview] = useState(user?.profilePicture?.url ? (user.profilePicture.url.startsWith('http') ? user.profilePicture.url : `${BASE_URL.replace('/api', '')}${user.profilePicture.url}`) : null);
 
     const [isSaving, setIsSaving] = useState(false);
     const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -114,7 +114,7 @@ const SettingsPage = () => {
                 updateUser(res.data.user);
                 // Force update the local preview with the server URL after successful upload
                 if (res.data.user.profilePicture?.url) {
-                    setPreview(`${BASE_URL}${res.data.user.profilePicture.url}?t=${Date.now()}`);
+                    setPreview(res.data.user.profilePicture.url.startsWith('http') ? res.data.user.profilePicture.url : `${BASE_URL.replace('/api', '')}${res.data.user.profilePicture.url}?t=${Date.now()}`);
                 }
             }
         } catch (error) {

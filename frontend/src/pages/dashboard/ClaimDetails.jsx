@@ -9,8 +9,9 @@ import moment from "moment";
 import {
     CheckCircleIcon, XCircleIcon, ClockIcon, DocumentTextIcon,
     ChatBubbleLeftRightIcon, MapPinIcon, ShieldExclamationIcon,
-    UserGroupIcon, EnvelopeIcon, PhoneIcon
+    EnvelopeIcon, PhoneIcon
 } from "@heroicons/react/24/outline";
+import ContextualChat from "../../components/features/ContextualChat";
 
 const ClaimDetailsPage = () => {
     const { id } = useParams();
@@ -325,6 +326,8 @@ const ClaimDetailsPage = () => {
                             ))}
                         </div>
                     </Card>
+
+                    <ContextualChat entityId={claim._id} entityModel="Claim" title="Claim Discussion" />
 
                     {isStaff && (
                         <Card title="Officer Notes">

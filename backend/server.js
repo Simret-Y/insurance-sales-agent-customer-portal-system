@@ -72,6 +72,7 @@ import newsletterRoutes from "./routes/newsletter.js";
 import leadsRoutes from "./routes/leads.js";
 import loyaltyRoutes from "./routes/loyalty.js";
 import financialRoutes from "./routes/financials.js";
+import messageRoutes from "./routes/messages.js";
 
 // Load environment variables
 // (Already loaded at top)
@@ -281,6 +282,7 @@ const createApp = () => {
   app.use("/api/leads", leadsRoutes);
   app.use("/api/loyalty", loyaltyRoutes);
   app.use("/api/financials", financialRoutes);
+  app.use("/api/messages", messageRoutes);
 
   // Feature-flagged routes
   app.use("/api/advanced-analytics", authenticate, requireRole(["admin"]),

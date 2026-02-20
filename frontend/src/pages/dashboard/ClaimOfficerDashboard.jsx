@@ -158,16 +158,22 @@ const ClaimOfficerDashboard = () => {
 
     if (loading && refreshKey === 0) {
         return (
-            <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
-                <LoadingSpinner message="Accessing Claims Command System..." />
+            <div className="flex flex-col items-center justify-center p-20 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium">
+                <div className="relative mb-10">
+                    <div className="animate-spin rounded-full h-24 w-24 border-t-2 border-b-2 border-accent-500"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <ShieldExclamationIcon className="h-8 w-8 text-accent-500 animate-pulse" />
+                    </div>
+                </div>
+                <p className="text-secondary-500 dark:text-secondary-400 font-black uppercase tracking-[4px] text-xs animate-pulse">Accessing Claims Command System...</p>
             </div>
         );
     }
 
     return (
-        <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900">
+        <div className="space-y-12 font-sans pb-24 animate-fade-in text-secondary-900 dark:text-white transition-colors duration-500">
             {/* Enterprise Header */}
-            <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+            <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
                 <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
                 <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -189,7 +195,7 @@ const ClaimOfficerDashboard = () => {
                         </motion.div>
 
                         <div className="flex flex-wrap gap-5 mt-10">
-                            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
+                            <div className="flex items-center gap-4 bg-white/10 dark:bg-black/20 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 hover:bg-white/15 transition-all group cursor-default">
                                 <BoltIcon className="h-5 w-5 text-accent-400 group-hover:scale-110 transition-transform" />
                                 <span className="text-xs font-black uppercase tracking-widest text-primary-100">Enterprise Live Ops Active</span>
                             </div>
@@ -198,17 +204,17 @@ const ClaimOfficerDashboard = () => {
 
                     <div className="flex flex-col sm:flex-row gap-5 w-full lg:w-auto">
                         <Link to="/dashboard/work-queue" className="flex-1 lg:flex-none">
-                            <Button className="w-full bg-accent-600 hover:bg-accent-500 text-white border-none shadow-2xl h-16 px-10 rounded-[1.5rem] font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+                            <button className="btn-accent h-16 px-10 rounded-[1.5rem] shadow-[0_0_20px_rgba(245,158,11,0.3)]">
                                 <ClipboardDocumentCheckIcon className="h-6 w-6 mr-3" />
                                 Launch Queue
-                            </Button>
+                            </button>
                         </Link>
-                        <Button
+                        <button
                             onClick={fetchDashboardData}
-                            className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-8 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95"
+                            className="bg-white/10 dark:bg-black/20 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-8 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95 flex items-center justify-center"
                         >
                             <ArrowPathIcon className={clsx("h-6 w-6", refreshKey > 0 && "animate-spin")} />
-                        </Button>
+                        </button>
                     </div>
                 </div>
             </div>

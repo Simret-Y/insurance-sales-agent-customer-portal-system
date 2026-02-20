@@ -751,11 +751,14 @@ userSchema.pre('save', async function () {
   this.lastActivity = new Date();
 
   // Generate employee ID for staff
-  if (this.isModified('role') && ['agent', 'admin', 'claim_officer', 'underwriter', 'supervisor', 'manager'].includes(this.role) && !this.businessInfo.employeeId) {
-    const rolePrefix = this.role.substring(0, 2).toUpperCase();
-    const timestamp = Date.now().toString().slice(-4);
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    this.businessInfo.employeeId = `${rolePrefix}${timestamp}${random}`;
+  if (this.isModified('role') && ['agent', 'admin', 'claim_officer', 'underwriter', 'supervisor', 'manager', 'finance_manager'].includes(this.role)) {
+    if (!this.businessInfo) this.businessInfo = {};
+    if (!this.businessInfo.employeeId) {
+      const rolePrefix = this.role.substring(0, 2).toUpperCase();
+      const timestamp = Date.now().toString().slice(-4);
+      const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+      this.businessInfo.employeeId = `${rolePrefix}${timestamp}${random}`;
+    }
   }
 
 
@@ -1018,7 +1021,11 @@ userSchema.methods.hasPermission = function (permission) {
     manager: [
       'view_department_performance', 'manage_department', 'strategic_planning',
       'budget_management', 'policy_approval', 'executive_reports'
-    ]
+    ],
+    finance_manager: [
+      'view_all_payments', 'process_payouts', 'approve_payouts',
+      'view_financial_reports', 'manage_budgets', 'reconciliation'
+    ],
   };
 
   const userPermissions = rolePermissions[this.role] || [];

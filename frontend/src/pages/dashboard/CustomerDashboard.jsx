@@ -135,16 +135,22 @@ const CustomerDashboard = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-20 bg-white rounded-[3rem] border border-secondary-100 shadow-premium">
-        <LoadingSpinner message="Orchestrating Personalized Portfolio..." />
+      <div className="flex flex-col items-center justify-center p-20 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium">
+        <div className="relative mb-10">
+          <div className="animate-spin rounded-full h-24 w-24 border-t-2 border-b-2 border-accent-500"></div>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <ShieldCheckIcon className="h-8 w-8 text-accent-500 animate-pulse" />
+          </div>
+        </div>
+        <p className="text-secondary-500 dark:text-secondary-400 font-black uppercase tracking-[4px] text-xs animate-pulse">Orchestrating Personalized Portfolio...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-12 font-sans animate-fade-in pb-24 text-secondary-900">
+    <div className="space-y-12 font-sans animate-fade-in pb-24 text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Enterprise Header */}
-      <div className="relative overflow-hidden bg-primary-900 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-950 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -173,7 +179,7 @@ const CustomerDashboard = () => {
                 </span>
               </div>
               {dashboardData.stats.savings > 0 && (
-                <div className="flex items-center gap-4 bg-accent-500 text-primary-900 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
+                <div className="flex items-center gap-4 bg-accent-500 text-primary-950 px-6 py-3 rounded-2xl font-black shadow-xl shadow-accent-500/20">
                   <ArrowTrendingUpIcon className="h-5 w-5" />
                   <span className="text-xs uppercase tracking-widest">
                     {formatBirrCompact(dashboardData.stats.savings)} Fiscal Yield
@@ -185,23 +191,23 @@ const CustomerDashboard = () => {
 
           <div className="flex flex-col sm:flex-row gap-5 w-full lg:w-auto">
             <Link to="/products" className="flex-1 lg:flex-none">
-              <Button className="w-full bg-accent-600 hover:bg-accent-500 text-white border-none shadow-2xl h-16 px-10 rounded-[1.5rem] font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+              <button className="btn-accent h-16 px-10 rounded-[1.5rem] shadow-[0_0_20px_rgba(245,158,11,0.3)]">
                 <PlusIcon className="h-6 w-6 mr-3" />
                 Acquire Asset
-              </Button>
+              </button>
             </Link>
             <Link to="/faqs" className="flex-1 lg:flex-none">
-              <Button className="w-full bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-md rounded-[1.5rem] h-16 px-10 font-black uppercase tracking-[3px] text-xs transition-all active:scale-95">
+              <button className="glass-card bg-white/10 text-white h-16 px-10 rounded-[1.5rem] border border-white/20 hover:bg-white/20 transition-all font-black uppercase tracking-widest text-xs flex items-center justify-center">
                 <QuestionMarkCircleIcon className="h-6 w-6 mr-3" />
                 Terminal Support
-              </Button>
+              </button>
             </Link>
           </div>
         </div>
       </div>
 
       {/* Navigation Orchestrator */}
-      <div className="flex items-center gap-3 p-3 bg-secondary-100 rounded-[3rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] w-fit border border-secondary-200 dark:border-secondary-800 shadow-premium overflow-x-auto no-scrollbar max-w-full">
         {[
           { id: 'overview', label: 'Systems Overview', icon: HomeIcon },
           { id: 'policies', label: 'Registry Portfolio', icon: ArchiveBoxIcon },
@@ -214,11 +220,11 @@ const CustomerDashboard = () => {
             className={clsx(
               "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
               activeTab === tab.id
-                ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
-                : "text-secondary-400 hover:text-primary-900 hover:bg-white/50"
+                ? "bg-primary-950 dark:bg-accent-600 text-white shadow-premium"
+                : "text-secondary-400 dark:text-secondary-500 hover:text-primary-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
             )}
           >
-            <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-600" : "text-secondary-300 group-hover:text-primary-900")} />
+            <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-400 dark:text-white" : "text-secondary-300 group-hover:text-primary-900")} />
             {tab.label}
           </button>
         ))}
@@ -234,10 +240,10 @@ const CustomerDashboard = () => {
                   <div
                     key={alert.id}
                     className={clsx(
-                      "p-8 rounded-[2.5rem] border-l-4 shadow-premium backdrop-blur-xl border border-secondary-100 transition-all hover:scale-[1.01]",
-                      alert.type === 'warning' ? 'bg-status-warning/5 border-status-warning' :
-                        alert.type === 'info' ? 'bg-status-info/5 border-status-info' :
-                          'bg-primary-50 border-primary-900'
+                      "p-8 rounded-[2.5rem] border-l-4 shadow-premium backdrop-blur-xl border border-secondary-100 dark:border-secondary-800 transition-all hover:scale-[1.01]",
+                      alert.type === 'warning' ? 'bg-status-warning/5 dark:bg-status-warning/10 border-status-warning' :
+                        alert.type === 'info' ? 'bg-status-info/5 dark:bg-status-info/10 border-status-info' :
+                          'bg-primary-50 dark:bg-primary-900/20 border-primary-900 dark:border-primary-400'
                     )}
                   >
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -246,20 +252,20 @@ const CustomerDashboard = () => {
                           "p-4 rounded-2xl shadow-lg",
                           alert.type === 'warning' ? 'bg-status-warning text-white' :
                             alert.type === 'info' ? 'bg-status-info text-white' :
-                              'bg-primary-900 text-white'
+                              'bg-primary-900 dark:bg-primary-400 text-white'
                         )}>
                           <BellAlertIcon className="h-6 w-6" />
                         </div>
                         <div>
-                          <p className="font-display font-black text-primary-900 text-lg tracking-tight uppercase leading-none">{alert.message}</p>
+                          <p className="font-display font-black text-primary-900 dark:text-white text-lg tracking-tight uppercase leading-none">{alert.message}</p>
                           <p className="text-[10px] text-secondary-400 font-black uppercase tracking-[2px] mt-2">Active Strategic Warning</p>
                         </div>
                       </div>
                       {alert.link && (
                         <Link to={alert.link}>
-                          <Button className="bg-primary-900 text-white h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px]">
+                          <button className="bg-primary-950 dark:bg-white text-white dark:text-primary-950 h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] hover:shadow-neon transition-shadow">
                             Execute Command <ArrowRightIcon className="h-4 w-4 ml-2" />
-                          </Button>
+                          </button>
                         </Link>
                       )}
                     </div>
@@ -279,15 +285,15 @@ const CustomerDashboard = () => {
                 <motion.div
                   whileHover={{ y: -10 }}
                   key={i}
-                  className="group bg-white p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 relative overflow-hidden"
+                  className="group bg-white dark:bg-secondary-900 p-10 rounded-[3.5rem] shadow-premium border border-secondary-100 dark:border-secondary-800 relative overflow-hidden transition-colors"
                 >
                   <div className={clsx("absolute top-0 right-0 w-24 h-24 opacity-0 group-hover:opacity-100 transition-opacity blur-3xl", stat.color.replace('bg-', 'bg-/5'))}></div>
                   <div className="flex items-center justify-between mb-10">
-                    <div className={clsx("p-5 rounded-3xl transition-all duration-500 shadow-sm group-hover:bg-primary-900 group-hover:text-white", stat.color.replace('bg-', 'bg-/10 text-'))}>
+                    <div className={clsx("p-5 rounded-3xl transition-all duration-500 shadow-sm group-hover:bg-primary-950 dark:group-hover:bg-accent-600 group-hover:text-white", stat.color.replace('bg-', 'bg-/10 text-'))}>
                       <stat.icon className="h-8 w-8" />
                     </div>
                   </div>
-                  <div className="text-4xl font-display font-black text-primary-900 leading-none mb-4 tracking-tighter">{stat.value}</div>
+                  <div className="text-4xl font-display font-black text-primary-900 dark:text-white leading-none mb-4 tracking-tighter">{stat.value}</div>
                   <div className="flex flex-col gap-1">
                     <p className="text-[10px] font-black uppercase tracking-[3px] text-secondary-400 leading-none">{stat.label}</p>
                     <p className="text-[9px] font-bold text-secondary-300 uppercase tracking-widest mt-2">{stat.sub}</p>
@@ -301,7 +307,7 @@ const CustomerDashboard = () => {
               <div className="lg:col-span-2 space-y-8">
                 <div className="flex justify-between items-end px-4">
                   <div>
-                    <h3 className="text-3xl font-display font-black text-primary-900 leading-none tracking-tight">Instrument Registry</h3>
+                    <h3 className="text-3xl font-display font-black text-primary-900 dark:text-white leading-none tracking-tight">Instrument Registry</h3>
                     <p className="text-secondary-400 font-black text-[10px] uppercase tracking-[3px] mt-3 italic">Live Functional Overlays</p>
                   </div>
                   <button onClick={() => setActiveTab('policies')} className="text-[11px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-colors">
@@ -317,19 +323,19 @@ const CustomerDashboard = () => {
                         <motion.div
                           whileHover={{ x: 10 }}
                           key={p._id}
-                          className="group flex justify-between items-center p-8 bg-white rounded-[2.5rem] border border-secondary-100 shadow-premium hover:border-accent-600/20 transition-all"
+                          className="group flex justify-between items-center p-8 bg-white dark:bg-secondary-900 rounded-[2.5rem] border border-secondary-100 dark:border-secondary-800 shadow-premium hover:border-accent-600/20 transition-all"
                         >
                           <div className="flex items-center gap-8">
-                            <div className="p-5 bg-secondary-50 rounded-[1.5rem] group-hover:scale-110 group-hover:bg-primary-900 group-hover:text-white transition-all duration-500 shadow-inner">
+                            <div className="p-5 bg-secondary-50 dark:bg-secondary-800 rounded-[1.5rem] group-hover:scale-110 group-hover:bg-primary-950 dark:group-hover:bg-accent-600 group-hover:text-white transition-all duration-500 shadow-inner">
                               <PolicyIcon className="h-8 w-8" />
                             </div>
                             <div>
-                              <p className="font-display font-black text-primary-900 text-xl leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{p.productName}</p>
-                              <p className="text-[10px] text-secondary-400 font-black uppercase tracking-[3px] mt-2 italic shadow-inner bg-secondary-50 w-fit px-3 py-1 rounded-full">{p.policyNumber}</p>
+                              <p className="font-display font-black text-primary-900 dark:text-white text-xl leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{p.productName}</p>
+                              <p className="text-[10px] text-secondary-400 dark:text-secondary-500 font-black uppercase tracking-[3px] mt-2 italic shadow-inner bg-secondary-50 dark:bg-secondary-800 w-fit px-3 py-1 rounded-full">{p.policyNumber}</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="text-2xl font-display font-black text-primary-900 tracking-tighter">{formatCurrency(p.premiumBreakdown?.totalPayable || 0)}</p>
+                            <p className="text-2xl font-display font-black text-primary-900 dark:text-white tracking-tighter">{formatCurrency(p.premiumBreakdown?.totalPayable || 0)}</p>
                             <Link to={`/dashboard/policies/${p._id}`} className="inline-flex items-center gap-3 mt-3 text-[10px] font-black text-accent-600 uppercase tracking-widest hover:text-accent-700 transition-all group-hover:gap-5">
                               Audit Node <ArrowRightIcon className="h-4 w-4" />
                             </Link>
@@ -338,11 +344,11 @@ const CustomerDashboard = () => {
                       );
                     })
                   ) : (
-                    <div className="py-24 text-center bg-secondary-50/50 rounded-[3.5rem] border-2 border-dashed border-secondary-200">
-                      <ArchiveBoxIcon className="h-16 w-16 text-secondary-200 mx-auto mb-6 opacity-30" />
+                    <div className="py-24 text-center bg-secondary-50/50 dark:bg-secondary-900/50 rounded-[3.5rem] border-2 border-dashed border-secondary-200 dark:border-secondary-800">
+                      <ArchiveBoxIcon className="h-16 w-16 text-secondary-200 dark:text-secondary-700 mx-auto mb-6 opacity-30" />
                       <p className="text-secondary-400 font-black uppercase tracking-[4px] text-xs">Zero Operational Nodes Detected</p>
                       <Link to="/products">
-                        <Button className="mt-8 bg-primary-900 text-white rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px] shadow-2xl">Initialize New Node</Button>
+                        <button className="btn-accent mt-8 h-14 px-10">Initialize New Node</button>
                       </Link>
                     </div>
                   )}
@@ -351,17 +357,17 @@ const CustomerDashboard = () => {
 
               {/* Terminal Interventions */}
               <div className="space-y-10">
-                <h3 className="text-2xl font-display font-black text-primary-900 px-4 tracking-tight leading-none uppercase tracking-[2px]">Intervention Hub</h3>
+                <h3 className="text-2xl font-display font-black text-primary-900 dark:text-white px-4 tracking-tight leading-none uppercase tracking-[2px]">Intervention Hub</h3>
                 <div className="grid grid-cols-1 gap-6">
                   {dashboardData.quickActions.map(action => (
                     <Link
                       key={action.id}
                       to={action.link}
-                      className="group flex items-center p-6 bg-white rounded-[2.5rem] border border-secondary-100 shadow-premium hover:shadow-premium-hover transition-all duration-500 overflow-hidden relative"
+                      className="group flex items-center p-6 bg-white dark:bg-secondary-900 rounded-[2.5rem] border border-secondary-100 dark:border-secondary-800 shadow-premium hover:shadow-premium-hover transition-all duration-500 overflow-hidden relative"
                     >
                       <div className={clsx(
                         "p-4 rounded-2xl transition-all duration-500 group-hover:scale-110 shadow-xl",
-                        action.color === 'blue' ? 'bg-primary-900 text-white' :
+                        action.color === 'blue' ? 'bg-primary-950 text-white' :
                           action.color === 'green' ? 'bg-status-success text-white' :
                             action.color === 'purple' ? 'bg-accent-600 text-white' :
                               'bg-status-warning text-white'
@@ -372,16 +378,16 @@ const CustomerDashboard = () => {
                               <ChatBubbleLeftRightIcon className="h-6 w-6" />}
                       </div>
                       <div className="ml-6">
-                        <span className="block font-display font-black text-primary-900 tracking-tight text-lg uppercase leading-tight">{action.title}</span>
-                        <span className="text-[9px] text-secondary-400 font-black uppercase tracking-widest mt-1 block group-hover:text-accent-600 transition-colors">Institutional Protocol</span>
+                        <span className="block font-display font-black text-primary-900 dark:text-white tracking-tight text-lg uppercase leading-tight">{action.title}</span>
+                        <span className="text-[9px] text-secondary-400 dark:text-secondary-500 font-black uppercase tracking-widest mt-1 block group-hover:text-accent-600 transition-colors">Institutional Protocol</span>
                       </div>
-                      <ArrowRightIcon className="ml-auto h-6 w-6 text-secondary-200 group-hover:text-accent-500 group-hover:translate-x-2 transition-all" />
+                      <ArrowRightIcon className="ml-auto h-6 w-6 text-secondary-200 dark:text-secondary-700 group-hover:text-accent-500 group-hover:translate-x-2 transition-all" />
                     </Link>
                   ))}
                 </div>
 
                 {/* Ecosystem Yield Terminal */}
-                <div className="relative overflow-hidden bg-primary-900 p-10 rounded-[3.5rem] shadow-premium text-white group hover:bg-primary-950 transition-all duration-700">
+                <div className="relative overflow-hidden bg-primary-950 dark:bg-secondary-900 p-10 rounded-[3.5rem] shadow-premium text-white group hover:bg-black/40 transition-all duration-700 border border-white/5">
                   <div className="absolute top-0 right-0 w-48 h-48 bg-accent-500/10 blur-[60px] rounded-full -mr-24 -mt-24 group-hover:scale-125 transition-transform"></div>
                   <div className="relative z-10">
                     <div className="flex items-center gap-4 mb-10">
@@ -400,8 +406,8 @@ const CustomerDashboard = () => {
                             <p className="text-primary-100/40 text-[9px] font-black uppercase tracking-[3px]">Accumulated Liquidity</p>
                             <p className="text-4xl font-display font-black text-accent-400 leading-none tracking-tighter">ETB {earnings.toLocaleString()}</p>
                           </div>
-                          <Button
-                            className="w-full bg-white text-primary-900 rounded-[1.5rem] h-16 font-black uppercase tracking-[3px] text-xs shadow-2xl transition-all transform hover:scale-[1.03] active:scale-95 disabled:opacity-50 border-none"
+                          <button
+                            className="btn-accent w-full h-16 shadow-2xl disabled:opacity-50"
                             disabled={earnings < 100}
                             onClick={async () => {
                               try {
@@ -417,7 +423,7 @@ const CustomerDashboard = () => {
                             }}
                           >
                             Execute Disbursement
-                          </Button>
+                          </button>
                           <p className="text-[10px] text-center text-primary-100/20 font-black uppercase tracking-[4px]">Verified Settlement Ledger Active</p>
                         </div>
                       );
@@ -429,7 +435,7 @@ const CustomerDashboard = () => {
           </motion.div>
         )}
 
-        {activeTab === 'ai_advisor' && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><AIAdvisor /></motion.div>}
+        {activeTab === 'ai_advisor' && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="p-8 glass-card rounded-[3rem] border border-secondary-200 dark:border-secondary-800"><AIAdvisor /></motion.div>}
 
         {activeTab === 'rewards' && (
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-12">
@@ -444,20 +450,20 @@ const CustomerDashboard = () => {
 
         {activeTab === 'policies' && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="space-y-8">
-            <h1 className="text-3xl font-display font-black text-primary-900 px-4">Portfolio Mastery</h1>
+            <h1 className="text-3xl font-display font-black text-primary-900 dark:text-white px-4">Portfolio Mastery</h1>
             <div className="grid grid-cols-1 gap-6">
               {dashboardData.recentPolicies.map(policy => {
                 const PolicyIcon = getPolicyIcon(policy.lineOfBusiness || policy.policyType);
                 return (
-                  <div key={policy._id} className="group p-10 bg-white rounded-[3rem] border border-secondary-100 shadow-premium hover:border-primary-900 transition-all duration-500 flex flex-col md:flex-row justify-between items-center gap-10">
+                  <div key={policy._id} className="group p-10 bg-white dark:bg-secondary-900 rounded-[3rem] border border-secondary-100 dark:border-secondary-800 shadow-premium hover:border-primary-900 dark:hover:border-accent-600 transition-all duration-500 flex flex-col md:flex-row justify-between items-center gap-10">
                     <div className="flex items-center gap-10">
-                      <div className="p-8 bg-secondary-50 rounded-[2.5rem] shadow-inner group-hover:bg-primary-900 group-hover:text-white transition-all duration-700">
+                      <div className="p-8 bg-secondary-50 dark:bg-secondary-800 rounded-[2.5rem] shadow-inner group-hover:bg-primary-950 dark:group-hover:bg-accent-600 group-hover:text-white transition-all duration-700">
                         <PolicyIcon className="h-10 w-10" />
                       </div>
                       <div className="space-y-3">
-                        <h4 className="text-3xl font-display font-black text-primary-900 leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{policy.productName}</h4>
+                        <h4 className="text-3xl font-display font-black text-primary-900 dark:text-white leading-tight group-hover:text-accent-600 transition-colors uppercase tracking-tight">{policy.productName}</h4>
                         <div className="flex items-center gap-4">
-                          <span className="text-secondary-400 font-black uppercase tracking-[3px] text-[10px] bg-secondary-50 px-4 py-1.5 rounded-full">{policy.policyNumber}</span>
+                          <span className="text-secondary-400 dark:text-secondary-500 font-black uppercase tracking-[3px] text-[10px] bg-secondary-50 dark:bg-secondary-800 px-4 py-1.5 rounded-full">{policy.policyNumber}</span>
                           <span className={clsx(
                             "px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[3px] shadow-sm",
                             policy.status === 'active' ? 'bg-status-success text-white' :
@@ -470,11 +476,11 @@ const CustomerDashboard = () => {
                       </div>
                     </div>
                     <div className="text-center md:text-right space-y-6">
-                      <p className="text-4xl font-display font-black text-primary-900 tracking-tighter leading-none">{formatCurrency(policy.premiumBreakdown?.totalPayable || 0)}</p>
+                      <p className="text-4xl font-display font-black text-primary-900 dark:text-white tracking-tighter leading-none">{formatCurrency(policy.premiumBreakdown?.totalPayable || 0)}</p>
                       <Link to={`/dashboard/policies/${policy._id}`}>
-                        <Button className="bg-primary-900 text-white rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all transform hover:scale-110 active:scale-90">
+                        <button className="bg-primary-950 dark:bg-accent-600 text-white rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all transform hover:scale-110 active:scale-90 flex items-center justify-center">
                           Configure Node <ArrowRightIcon className="h-4 w-4 ml-3" />
-                        </Button>
+                        </button>
                       </Link>
                     </div>
                   </div>
@@ -487,8 +493,6 @@ const CustomerDashboard = () => {
     </div>
   );
 };
-
-
 
 // Additional Components and Utilities for Enhanced Dashboard
 
@@ -514,13 +518,14 @@ export const DashboardAnalytics = ({ data, timeRange = '30d' }) => {
   };
 
   if (loading) return (
-    <div className="py-24 flex justify-center">
-      <LoadingSpinner message="Orchestrating Analytical Lattice..." />
+    <div className="py-24 flex flex-col items-center justify-center bg-white/50 dark:bg-secondary-900/50 backdrop-blur-xl rounded-[3rem] border border-secondary-200 dark:border-secondary-800">
+      <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-accent-500 mb-6"></div>
+      <p className="text-secondary-400 font-black uppercase tracking-[4px] text-[10px] animate-pulse">Orchestrating Analytical Lattice...</p>
     </div>
   );
 
   return (
-    <div className="space-y-12 animate-fade-in">
+    <div className="space-y-12 animate-fade-in transition-colors duration-500">
       {/* Institutional Key Performance Indicators */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         <KPICard

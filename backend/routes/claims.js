@@ -5,6 +5,7 @@ import Policy from "../models/Policy.js";
 import Payment from "../models/Payment.js";
 import { authMiddleware, roleMiddleware } from "../middleware/auth.js";
 import NotificationService from "../services/notificationService.js";
+import AssignmentService from "../services/assignmentService.js";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -79,28 +80,15 @@ router.post("/", authMiddleware, upload.array("documents", 5), async (req, res) 
 
     await claim.save();
 
-    // Notify Customer & Claim Officers
+    // Auto-assignment
+    const assignedOfficer = await AssignmentService.autoAssignClaim(claim);
+
+    // Notify Customer & Assigned Officer
     try {
-      const NotificationService = (await import("../services/notificationService.js")).default;
-      const User = mongoose.model("User");
-
-      // Notify Submitter
-      await NotificationService.send(req.user._id, 'success', {
-        title: "Claim Submitted Successfully!",
-        message: `Your claim #${claim.claimNumber} has been received and is awaiting officer assignment.`,
-        link: `/dashboard/claims/${claim._id}`
-      });
-
-      // Notify Claim Officers
-      const officers = await User.find({ role: 'claim_officer', isActive: true });
-      for (const officer of officers) {
-        await NotificationService.send(officer._id, 'info', {
-          title: "New Claim Assignment Pending",
-          message: `A new claim #${claim.claimNumber} has been submitted and needs review.`,
-          link: `/dashboard/claims/${claim._id}`
-        });
-      }
-    } catch (err) { console.error("Claim submission notification failed", err); }
+      await NotificationService.notifyClaimSubmitted(claim, req.user, assignedOfficer);
+    } catch (notifError) {
+      console.error("Failed to send claim submission notifications:", notifError);
+    }
 
     res.status(201).json({ success: true, claim });
 
@@ -130,6 +118,18 @@ router.get("/", authMiddleware, roleMiddleware(["admin", "claim_officer", "under
   try {
     const { status, priority, flagged } = req.query;
     const query = {};
+
+    // Role-based filtering for departmental isolation
+    if (req.user.role === "claim_officer") {
+      query.assignedOfficerId = req.user._id;
+    } else if (req.user.role === "underwriter") {
+      // Underwriters usually only see claims they are consulted on or specifically assigned
+      query.underwriterId = req.user._id;
+    } else if (req.user.role === "finance_manager") {
+      // Finance managers only see claims that have been auto-assigned to them
+      query.assignedTo = req.user._id;
+    }
+    // admin sees everything
 
     if (status) {
       if (status === 'pending') {
@@ -163,30 +163,41 @@ router.get("/dashboard/stats", authMiddleware, roleMiddleware(["admin", "claim_o
   try {
     const { filter = 'today' } = req.query;
 
+    const baseQuery = {};
+    if (req.user.role === "claim_officer") {
+      baseQuery.assignedOfficerId = req.user._id;
+    } else if (req.user.role === "underwriter") {
+      baseQuery.underwriterId = req.user._id;
+    }
+    // admin sees everything
+
     // Base Stats
     const now = moment();
     const todayStart = moment().startOf('day').toDate();
 
     const stats = {
-      pending: await Claim.countDocuments({ status: { $in: ["submitted", "under_review", "acknowledged"] } }),
-      approved: await Claim.countDocuments({ status: "approved" }),
-      rejected: await Claim.countDocuments({ status: "rejected" }),
+      pending: await Claim.countDocuments({ ...baseQuery, status: { $in: ["submitted", "under_review", "acknowledged"] } }),
+      approved: await Claim.countDocuments({ ...baseQuery, status: "approved" }),
+      rejected: await Claim.countDocuments({ ...baseQuery, status: "rejected" }),
 
       // Specifically Today's Metrics
       today: await Claim.countDocuments({
+        ...baseQuery,
         createdAt: { $gte: todayStart }
       }),
       approvedToday: await Claim.countDocuments({
+        ...baseQuery,
         status: "approved",
         updatedAt: { $gte: todayStart }
       }),
       rejectedToday: await Claim.countDocuments({
+        ...baseQuery,
         status: "rejected",
         updatedAt: { $gte: todayStart }
       }),
 
-      escalated: await Claim.countDocuments({ status: "escalated" }),
-      fraudSuspected: await Claim.countDocuments({ fraudIndicator: "suspected" }),
+      escalated: await Claim.countDocuments({ ...baseQuery, status: "escalated" }),
+      fraudSuspected: await Claim.countDocuments({ ...baseQuery, fraudIndicator: "suspected" }),
       totalAmountProcessed: 0,
       avgProcessingTime: 0
     };
@@ -334,8 +345,8 @@ router.get("/dashboard/flagged", authMiddleware, roleMiddleware(["admin", "claim
   }
 });
 
-// Get Team Activity
-router.get("/dashboard/team-activity", authMiddleware, roleMiddleware(["admin", "claim_officer", "underwriter"]), async (req, res) => {
+// Get Team Activity (Admin Only)
+router.get("/dashboard/team-activity", authMiddleware, roleMiddleware(["admin"]), async (req, res) => {
   try {
     // Get activity summary by officer
     const activity = await Claim.aggregate([
@@ -460,7 +471,11 @@ router.patch("/:id/status", authMiddleware, roleMiddleware(["admin", "claim_offi
             reconciled: false
           });
           await pendingPayment.save();
-          console.log(`[DEBUG] Unreconciled payment created for Claim #${claim.claimNumber}`);
+
+          // Auto-assign to Finance Manager
+          await AssignmentService.autoAssignPayment(pendingPayment);
+
+          console.log(`[DEBUG] Unreconciled payment created and auto-assigned for Claim #${claim.claimNumber}`);
         }
       } catch (paymentError) {
         console.error("Failed to create pending payment record:", paymentError);
@@ -509,7 +524,21 @@ router.get("/search", authMiddleware, roleMiddleware(["admin", "claim_officer", 
       .sort({ createdAt: -1 })
       .lean();
 
-    res.json({ success: true, data: claims });
+    const total = await Claim.countDocuments(searchQuery);
+    const formattedClaims = claims.map(c => ({ ...c, id: c._id }));
+
+    res.json({
+      success: true,
+      data: formattedClaims,
+      claims: formattedClaims,
+      pagination: {
+        page: parseInt(req.query.page) || 1,
+        limit: parseInt(req.query.limit) || formattedClaims.length,
+        total: total,
+        totalRecords: total,
+        totalPages: Math.ceil(total / (parseInt(req.query.limit) || 100))
+      }
+    });
   } catch (error) {
     res.status(500).json({ message: "Search failed", error: error.message });
   }
@@ -531,10 +560,14 @@ router.get("/:id", authMiddleware, async (req, res) => {
 
     // Authorization
     const isOwner = claim.customerId?._id?.toString() === req.user._id.toString();
-    const isStaff = ["admin", "claim_officer", "agent", "underwriter"].includes(req.user.role);
+    const isAdmin = req.user.role === "admin";
+    const isAssignedStaff =
+      (req.user.role === "claim_officer" && claim.assignedOfficerId?.toString() === req.user._id.toString()) ||
+      (req.user.role === "underwriter" && claim.underwriterId?.toString() === req.user._id.toString()) ||
+      (req.user.role === "finance_manager" && claim.assignedTo?.toString() === req.user._id.toString());
 
-    if (!isOwner && !isStaff) {
-      return res.status(403).json({ message: "Unauthorized" });
+    if (!isOwner && !isAdmin && !isAssignedStaff) {
+      return res.status(403).json({ message: "Unauthorized: This claim is not assigned to you." });
     }
 
     res.json({ success: true, claim });

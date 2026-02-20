@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import api, { BASE_URL } from "../../services/api";
+import clsx from "clsx";
 import Card from "../../components/common/Card";
 import Button from "../../components/common/Button";
 import { useAuth } from "../../context/AuthContext";
@@ -232,8 +233,15 @@ const UserDetailPage = () => {
                         ) : (
                             <>
                                 <h2 className="text-2xl font-bold text-gray-900">{user.fullName}</h2>
-                                <span className="px-3 py-1 bg-primary-600 text-white rounded-full text-xs font-black uppercase tracking-tighter mt-2 inline-block">
-                                    {user.role}
+                                <span className={clsx(
+                                    "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest mt-3 inline-block border shadow-sm",
+                                    user.role === 'admin' ? 'bg-indigo-600 text-white border-indigo-700' :
+                                        user.role === 'finance_manager' ? 'bg-amber-600 text-white border-amber-700' :
+                                            user.role === 'underwriter' ? 'bg-blue-600 text-white border-blue-700' :
+                                                user.role === 'claim_officer' ? 'bg-orange-600 text-white border-orange-700' :
+                                                    user.role === 'agent' ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-emerald-600 text-white border-emerald-700'
+                                )}>
+                                    {user.role?.replace('_', ' ')}
                                 </span>
                             </>
                         )}

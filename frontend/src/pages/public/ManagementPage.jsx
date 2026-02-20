@@ -57,7 +57,7 @@ const executiveManagement = [
 
 const ManagementPage = () => {
     return (
-        <div className="min-h-screen bg-gray-50 font-sans pb-20">
+        <div className="min-h-screen bg-gray-50 dark:bg-secondary-950 font-sans pb-20 transition-colors duration-500">
             {/* Hero Section */}
             <section className="bg-primary-900 text-white py-20 text-center">
                 <div className="max-w-4xl mx-auto px-4">

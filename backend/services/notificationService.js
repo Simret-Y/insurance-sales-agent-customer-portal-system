@@ -388,31 +388,57 @@ class NotificationService {
     }
   }
 
-  /**
-   * Notify all users about a new policy purchase
-   */
-  static async notifyPolicyPurchase(policy, user) {
+  static async notifyPolicyPurchase(policy, user, assignedUnderwriter = null) {
     try {
       console.log(`[NotificationService] Starting notifyPolicyPurchase for policy ${policy.policyNumber}`);
-      // Get all active users with roles that should be notified
-      const users = await User.find({
-        isActive: true,
-        role: { $in: ['admin', 'agent', 'claim_officer', 'underwriter', 'customer'] }
-      }).select('_id role');
 
-      console.log(`[NotificationService] Found ${users.length} users to notify`);
+      const notifications = [];
 
-      const notifications = users.map(u => {
-        const isBuyer = u._id.toString() === user._id.toString();
+      // 1. Notify the Buyer
+      notifications.push({
+        userId: user._id,
+        type: 'policy_created',
+        title: '🎉 Policy Created! Payment Required',
+        message: `Your ${policy.productName} policy (${policy.policyNumber}) has been created. Please complete the payment to activate coverage.`,
+        priority: 'high',
+        relatedEntity: {
+          entityType: 'policy',
+          entityId: policy._id,
+          entityNumber: policy.policyNumber
+        },
+        actionUrl: `/dashboard/policies/${policy._id}`,
+        actionLabel: 'View Policy',
+        channels: { inApp: true, email: true }
+      });
 
-        return {
-          userId: u._id,
+      // 2. Notify Assigned Underwriter
+      if (assignedUnderwriter) {
+        notifications.push({
+          userId: assignedUnderwriter._id,
+          type: 'policy_assigned',
+          title: '📄 New Policy Assignment',
+          message: `You have been assigned to review a new ${policy.productName} policy (${policy.policyNumber}) from ${user.fullName}.`,
+          priority: 'medium',
+          relatedEntity: {
+            entityType: 'policy',
+            entityId: policy._id,
+            entityNumber: policy.policyNumber
+          },
+          actionUrl: `/dashboard/policies/${policy._id}`,
+          actionLabel: 'Review Policy',
+          channels: { inApp: true, email: true }
+        });
+      }
+
+      // 3. Notify Admins (For Awareness)
+      const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
+      admins.forEach(admin => {
+        notifications.push({
+          userId: admin._id,
           type: 'policy_created',
-          title: isBuyer ? '🎉 Policy Created! Payment Required' : '📄 New Policy Proposal Issued',
-          message: isBuyer
-            ? `Your ${policy.productName} policy (${policy.policyNumber}) has been created. Please complete the payment to activate coverage.`
-            : `A new ${policy.productName} policy (${policy.policyNumber}) has been proposed by ${user.fullName}. Pending payment.`,
-          priority: isBuyer ? 'high' : 'medium',
+          title: '📄 New Policy Proposal',
+          message: `A new ${policy.productName} policy (${policy.policyNumber}) has been proposed and assigned to ${assignedUnderwriter?.fullName || 'system'}.`,
+          priority: 'low',
           relatedEntity: {
             entityType: 'policy',
             entityId: policy._id,
@@ -420,18 +446,12 @@ class NotificationService {
           },
           actionUrl: `/dashboard/policies/${policy._id}`,
           actionLabel: 'View Policy',
-          channels: {
-            inApp: true,
-            email: isBuyer || u.role === 'admin' // Email buyer and admins
-          }
-        };
+          channels: { inApp: true }
+        });
       });
 
       if (notifications.length > 0) {
         await Notification.createBulkNotifications(notifications);
-        console.log(`✓ [NotificationService] Sent ${notifications.length} notifications for new policy purchase`);
-      } else {
-        console.log(`[NotificationService] No notifications created (no matching users)`);
       }
     } catch (error) {
       console.error('Error creating policy purchase notifications:', error);
@@ -465,14 +485,11 @@ class NotificationService {
     }
   }
 
-  /**
-   * Notify claim submission
-   */
-  static async notifyClaimSubmitted(claim, customer) {
+  static async notifyClaimSubmitted(claim, customer, assignedOfficer = null) {
     try {
       const notifications = [];
 
-      // Notify customer
+      // 1. Notify customer
       notifications.push({
         userId: customer._id,
         type: 'claim_submitted',
@@ -489,14 +506,13 @@ class NotificationService {
         channels: { inApp: true, email: true }
       });
 
-      // Notify claim officers
-      const officers = await User.find({ role: 'claim_officer', isActive: true }).select('_id fullName');
-      officers.forEach(officer => {
+      // 2. Notify Assigned Officer
+      if (assignedOfficer) {
         notifications.push({
-          userId: officer._id,
-          type: 'claim_submitted',
-          title: '🔔 New Claim Submitted',
-          message: `${customer.fullName} submitted a new claim (${claim.claimNumber}).`,
+          userId: assignedOfficer._id,
+          type: 'claim_assigned',
+          title: '🔔 New Claim Assigned',
+          message: `You have been assigned to review claim ${claim.claimNumber} from ${customer.fullName}.`,
           priority: 'medium',
           relatedEntity: {
             entityType: 'claim',
@@ -504,13 +520,33 @@ class NotificationService {
             entityNumber: claim.claimNumber
           },
           actionUrl: `/dashboard/claims/${claim._id}`,
-          actionLabel: 'Review Claim',
+          actionLabel: 'Process Claim',
+          channels: { inApp: true }
+        });
+      }
+
+      // 3. Notify Admins
+      const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
+      admins.forEach(admin => {
+        notifications.push({
+          userId: admin._id,
+          type: 'claim_submitted',
+          title: '🔔 New Claim Submitted',
+          message: `${customer.fullName} submitted claim ${claim.claimNumber}. Assigned to ${assignedOfficer?.fullName || 'system'}.`,
+          priority: 'low',
+          relatedEntity: {
+            entityType: 'claim',
+            entityId: claim._id,
+            entityNumber: claim.claimNumber
+          },
+          actionUrl: `/dashboard/claims/${claim._id}`,
+          actionLabel: 'View Details',
           channels: { inApp: true }
         });
       });
 
       await Notification.createBulkNotifications(notifications);
-      console.log(`✓ Sent ${notifications.length} notifications for claim submission`);
+      console.log(`✓ Sent notifications for claim submission (Customer + assigned officer)`);
     } catch (error) {
       console.error('Error creating claim submission notifications:', error);
     }

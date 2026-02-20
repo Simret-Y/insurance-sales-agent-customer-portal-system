@@ -17,6 +17,7 @@ import {
     PhoneIcon
 } from "@heroicons/react/24/outline";
 import { BASE_URL } from "../../services/api";
+import ContextualChat from "../../components/features/ContextualChat";
 
 const PolicyDetailsPage = () => {
     const { id } = useParams();
@@ -563,6 +564,8 @@ const PolicyDetailsPage = () => {
                             )}
                         </div>
                     </Card>
+
+                    <ContextualChat entityId={policy._id} entityModel="Policy" title="Policy Discussion" />
 
                     <div className="bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl p-6 text-white shadow-xl shadow-primary-900/20 relative overflow-hidden group">
                         <div className="relative z-10">

@@ -8,7 +8,11 @@
 
 @layer base {
   body {
-    @apply font-sans antialiased text-secondary-800 bg-secondary-50;
+    @apply font-sans antialiased text-secondary-800 bg-secondary-50 transition-colors duration-500;
+  }
+
+  .dark body {
+    @apply text-secondary-100 bg-secondary-950;
   }
 
   h1,
@@ -20,6 +24,15 @@
     @apply font-display tracking-tight text-primary-900;
   }
 
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark h5,
+  .dark h6 {
+    @apply text-white;
+  }
+
   /* Smooth scrolling */
   html {
     scroll-behavior: smooth;
@@ -28,10 +41,40 @@
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 transition-all shadow-lg hover:shadow-primary-500/30 active:scale-95;
+    @apply px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-500 text-white font-bold rounded-2xl hover:from-primary-500 hover:to-primary-400 transition-all shadow-lg hover:shadow-primary-500/40 active:scale-95;
+  }
+
+  .btn-accent {
+    @apply px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-400 text-primary-950 font-bold rounded-2xl hover:from-accent-400 hover:to-accent-300 transition-all shadow-lg hover:shadow-accent-500/40 active:scale-95;
   }
 
   .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+    @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-premium-hover;
+  }
+
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-premium;
+  }
+
+  .dark .glass-card {
+    @apply bg-secondary-900/60 backdrop-blur-xl border border-secondary-800/50 shadow-premium text-white;
+  }
+
+  .glass-panel {
+    @apply bg-secondary-50/80 backdrop-blur-lg border border-white/50;
+  }
+
+  .dark .glass-panel {
+    @apply bg-secondary-900/80 backdrop-blur-lg border border-secondary-800/50;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-600 to-accent-500;
+  }
+
+  .dark .text-gradient {
+    @apply bg-gradient-to-r from-accent-400 to-primary-400;
   }
 }

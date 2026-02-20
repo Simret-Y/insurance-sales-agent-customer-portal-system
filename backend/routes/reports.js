@@ -99,21 +99,40 @@ router.get("/stats-summary", roleMiddleware(["admin", "manager", "supervisor", "
             Policy.countDocuments({ status: "active", createdAt: { $gte: firstDayOfMonth } }),
             // Pending Claims (Approved but not paid) - SUM and COUNT
             Claim.aggregate([
-                { $match: { status: "approved", paymentStatus: { $ne: "payment_made" } } },
+                {
+                    $match: {
+                        status: "approved",
+                        paymentStatus: { $ne: "payment_made" },
+                        ...(req.user.role === 'finance_manager' ? { assignedTo: req.user._id } : {})
+                    }
+                },
                 { $group: { _id: null, count: { $sum: 1 }, total: { $sum: "$approvedAmount" } } }
             ]),
             // Pending Commissions (Requested Payout) - SUM and COUNT
             Commission.aggregate([
-                { $match: { status: "requested_payout" } },
+                {
+                    $match: {
+                        status: "requested_payout",
+                        ...(req.user.role === 'finance_manager' ? { assignedTo: req.user._id } : {})
+                    }
+                },
                 { $group: { _id: null, count: { $sum: 1 }, total: { $sum: "$amount" } } }
             ]),
             // Pending Referrals (Requested Payout) - SUM and COUNT (assuming 100 ETB reward)
             LoyaltyProgram.aggregate([
                 { $unwind: "$referrals" },
-                { $match: { "referrals.status": "requested_payout" } },
+                {
+                    $match: {
+                        "referrals.status": "requested_payout",
+                        ...(req.user.role === 'finance_manager' ? { assignedTo: req.user._id } : {})
+                    }
+                },
                 { $group: { _id: null, count: { $sum: 1 }, total: { $sum: 100 } } }
             ]),
-            Policy.countDocuments({ subStatus: "payment_verification" }),
+            Policy.countDocuments({
+                subStatus: "payment_verification",
+                ...(req.user.role === 'finance_manager' ? { assignedTo: req.user._id } : {})
+            }),
             // TOTALS for Liquidity Summary
             Payment.aggregate([
                 { $match: { status: "completed", paymentType: "premium" } },

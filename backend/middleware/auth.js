@@ -667,9 +667,10 @@ function checkRoleAccess(userRole, allowedRoles, options = {}) {
     'agent': 2,
     'claim_officer': 3,
     'underwriter': 4,
-    'manager': 5,
-    'supervisor': 6,
-    'admin': 7
+    'finance_manager': 5,
+    'manager': 6,
+    'supervisor': 7,
+    'admin': 8
   };
 
   const userLevel = roleHierarchy[userRole] || 0;
@@ -711,6 +712,10 @@ async function getUserPermissions(userId) {
     underwriter: [
       'review_policies', 'approve_policies', 'reject_policies',
       'view_underwriting_reports', 'set_premium_rates', 'view_risk_assessments'
+    ],
+    finance_manager: [
+      'view_all_payments', 'process_payouts', 'approve_payouts',
+      'view_financial_reports', 'manage_budgets', 'reconciliation'
     ],
     admin: ['*'],
     supervisor: [

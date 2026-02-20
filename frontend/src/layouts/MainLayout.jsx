@@ -5,9 +5,9 @@ import { Outlet } from "react-router-dom";
 
 const MainLayout = () => {
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
+        <div className="min-h-screen bg-gray-50 flex flex-col dark:bg-secondary-950">
             <MegaNavbar />
-            <main className="flex-grow">
+            <main className="flex-grow pt-[136px] lg:pt-[136px]">
                 <Outlet />
             </main>
             <Footer />
