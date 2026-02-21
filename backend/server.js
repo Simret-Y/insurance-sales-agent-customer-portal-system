@@ -420,6 +420,27 @@ const connectDatabase = async (retries = 5) => {
 
       console.log("✅ MongoDB Connected Successfully");
 
+      // Legency Index Cleanup: Drop stale unique indexes that cause renewal failures
+      try {
+        const policyCollection = mongoose.connection.collection('policies');
+        const indexes = await policyCollection.indexes();
+
+        const staleIndexes = [
+          'riskDetailsMotor.chassisNumber_1',
+          'riskDetailsMotor.plateNumber_1',
+          'coverages.coverageId_1'
+        ];
+
+        for (const indexName of staleIndexes) {
+          if (indexes.some(idx => idx.name === indexName)) {
+            console.log(`🧹 Dropping stale unique index: ${indexName}`);
+            await policyCollection.dropIndex(indexName).catch(e => console.warn(`Could not drop ${indexName}:`, e.message));
+          }
+        }
+      } catch (idxError) {
+        console.warn("⚠️ Index maintenance skipped:", idxError.message);
+      }
+
       // Set up database event handlers
       mongoose.connection.on('error', (err) => {
         console.error('MongoDB connection error:', err);
