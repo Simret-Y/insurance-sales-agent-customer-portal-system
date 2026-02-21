@@ -136,7 +136,7 @@ const PolicyCard = ({ policy }) => {
                                     PDF Dwn
                                 </a>
                                 <Link
-                                    to={`/dashboard/policies/new?renew=${policy._id}`}
+                                    to={`/dashboard/policies/renew/${policy._id}`}
                                     onClick={(e) => e.stopPropagation()}
                                     className="flex items-center gap-2 justify-center p-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-all shadow-md active:scale-95 border-b-4 border-emerald-800 font-bold text-xs uppercase"
                                 >

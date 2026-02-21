@@ -303,9 +303,10 @@ const UnderwriterDashboard = () => {
                                                 <td className="px-8 py-6 text-center">
                                                     <span className={clsx(
                                                         "px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest",
-                                                        p.status === 'referred' ? 'bg-status-warning/10 text-status-warning' : 'bg-status-info/10 text-status-info'
+                                                        p.subStatus === 'renewal_proposal' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                                                            p.status === 'referred' ? 'bg-status-warning/10 text-status-warning' : 'bg-status-info/10 text-status-info'
                                                     )}>
-                                                        {p.status?.replace('_', ' ')}
+                                                        {p.subStatus === 'renewal_proposal' ? 'Renewal Proposal' : p.status?.replace('_', ' ')}
                                                     </span>
                                                 </td>
                                                 <td className="px-8 py-6 text-right">

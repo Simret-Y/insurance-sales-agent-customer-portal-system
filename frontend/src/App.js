@@ -43,6 +43,7 @@ import ClaimsPage from "./pages/dashboard/Claims";
 import NewClaimPage from "./pages/dashboard/NewClaim";
 import ClaimDetailsPage from "./pages/dashboard/ClaimDetails";
 import SettingsPage from "./pages/dashboard/SettingsPage";
+import RenewPolicyPage from "./pages/dashboard/RenewPolicy";
 import RiskAssessmentPage from "./pages/dashboard/RiskAssessment";
 import ClaimOfficerWorkQueue from "./pages/dashboard/ClaimOfficerWorkQueue";
 import FinanceManagerDashboard from "./pages/dashboard/FinanceManagerDashboard";
@@ -93,6 +94,7 @@ function App() {
             <Route path="ledger" element={<LedgerPage />} />
             <Route path="policies" element={<PoliciesPage />} />
             <Route path="policies/new" element={<NewPolicyPage />} />
+            <Route path="policies/renew/:id" element={<RenewPolicyPage />} />
             <Route path="policies/create" element={<AdminCreatePolicyPage />} />
             <Route path="policies/:id" element={<PolicyDetailsPage />} />
             <Route path="claims" element={<ClaimsPage />} />

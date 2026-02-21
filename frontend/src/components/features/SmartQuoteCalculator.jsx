@@ -25,7 +25,7 @@ const SmartQuoteCalculator = () => {
     const monthly = Math.round(calculatePremium() / 12);
 
     return (
-        <div className="bg-white dark:bg-secondary-900 rounded-[2.5rem] shadow-premium overflow-hidden border border-secondary-100 dark:border-secondary-800 max-w-4xl mx-auto my-12 font-sans transition-colors duration-500">
+        <div className="bg-white dark:bg-secondary-900 overflow-hidden max-w-4xl mx-auto my-12 font-sans transition-colors duration-500">
             <div className="bg-primary-600 p-10 text-white relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
                 <h2 className="text-3xl font-black font-display uppercase tracking-tight relative z-10">Smart Auto Quote</h2>

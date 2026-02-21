@@ -1,17 +1,29 @@
 import React from "react";
 import Sidebar from "../components/layout/Sidebar";
-import { Outlet, Navigate, Link } from "react-router-dom";
+import { Outlet, Navigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Bars3Icon, BellIcon, MagnifyingGlassIcon, UserCircleIcon, SunIcon, MoonIcon } from "@heroicons/react/24/outline";
-import { BASE_URL } from "../services/api";
+import api, { BASE_URL } from "../services/api";
 
 const DashboardLayout = () => {
     const { user, loading } = useAuth();
+    const location = useLocation();
+    const [unreadNotifications, setUnreadNotifications] = React.useState(0);
     const [sidebarOpen, setSidebarOpen] = React.useState(false);
     const [collapsed, setCollapsed] = React.useState(false);
     const [isDarkMode, setIsDarkMode] = React.useState(false);
 
     React.useEffect(() => {
+        const fetchUnreadCount = async () => {
+            try {
+                const res = await api.get("/notifications");
+                setUnreadNotifications(res.data.unreadCount || 0);
+            } catch (error) {
+                console.error("Failed to fetch unread count", error);
+            }
+        };
+        if (user) fetchUnreadCount();
+
         if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
             setIsDarkMode(true);
@@ -19,7 +31,7 @@ const DashboardLayout = () => {
             document.documentElement.classList.remove('dark');
             setIsDarkMode(false);
         }
-    }, []);
+    }, [user, location.pathname]);
 
     const toggleDarkMode = () => {
         if (isDarkMode) {
@@ -120,10 +132,15 @@ const DashboardLayout = () => {
                             </button>
 
                             {/* Notifications */}
-                            <button className="p-2.5 rounded-xl bg-secondary-100 dark:bg-secondary-800 text-secondary-600 dark:text-secondary-400 hover:bg-white dark:hover:bg-secondary-700 hover:shadow-sm transition-all relative">
+                            <Link
+                                to="/dashboard/notifications"
+                                className="p-2.5 rounded-xl bg-secondary-100 dark:bg-secondary-800 text-secondary-600 dark:text-secondary-400 hover:bg-white dark:hover:bg-secondary-700 hover:shadow-sm transition-all relative"
+                            >
                                 <BellIcon className="h-5 w-5" />
-                                <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-status-error animate-pulse border-2 border-white dark:border-secondary-800 rounded-full"></span>
-                            </button>
+                                {unreadNotifications > 0 && (
+                                    <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-status-error animate-pulse border-2 border-white dark:border-secondary-800 rounded-full"></span>
+                                )}
+                            </Link>
 
                             <div className="h-8 w-px bg-secondary-200 dark:bg-secondary-800 mx-2"></div>
 

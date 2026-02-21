@@ -59,7 +59,7 @@ const ManagementPage = () => {
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-secondary-950 font-sans pb-20 transition-colors duration-500">
             {/* Hero Section */}
-            <section className="bg-primary-900 text-white pt-32 pb-20 text-center">
+            <section className="bg-primary-900 text-white pt-40 pb-20 text-center">
                 <div className="max-w-4xl mx-auto px-4">
                     <h1 className="text-5xl font-black font-heading mb-4">Leadership & Board</h1>
                     <p className="text-xl text-gray-400">Guiding Tsehay Insurance towards excellence with integrity and expertise.</p>

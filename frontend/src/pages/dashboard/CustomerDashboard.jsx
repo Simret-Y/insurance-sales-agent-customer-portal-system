@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import api from "../../services/api";
 import {
   ShieldCheckIcon,
@@ -50,6 +50,7 @@ import clsx from "clsx";
 const CustomerDashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [dashboardData, setDashboardData] = useState({
     stats: {
       totalPolicies: 0,
@@ -95,8 +96,8 @@ const CustomerDashboard = () => {
         quickActions: statsRes.data.stats?.quickActions || [
           { id: 1, title: 'File Claim', icon: 'document', link: '/dashboard/claims/new', color: 'primary' },
           { id: 2, title: 'Make Payment', icon: 'currency', link: '/dashboard/payments', color: 'accent' },
-          { id: 3, title: 'Contact Agent', icon: 'chat', link: '/dashboard/support', color: 'primary-light' },
-          { id: 4, title: 'Loyalty Rewards', icon: 'gift', link: '/dashboard/rewards', color: 'accent-light' }
+          { id: 3, title: 'Contact Agent', icon: 'chat', link: '/contact', color: 'primary-light' },
+          { id: 4, title: 'Loyalty Rewards', icon: 'gift', link: '/dashboard?tab=rewards', color: 'accent-light' }
         ],
         loyalty: loyaltyRes.data.loyalty || { points: 0, tier: 'bronze' }
       });
@@ -111,6 +112,14 @@ const CustomerDashboard = () => {
   useEffect(() => {
     fetchDashboardData();
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if (tab && ['overview', 'policies', 'ai_advisor', 'rewards'].includes(tab)) {
+      setActiveTab(tab);
+    }
+  }, [location.search]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-ET', {
@@ -150,7 +159,7 @@ const CustomerDashboard = () => {
   return (
     <div className="space-y-12 font-sans animate-fade-in pb-24 text-secondary-900 dark:text-white transition-colors duration-500">
       {/* Enterprise Header */}
-      <div className="relative overflow-hidden bg-primary-700 text-white p-12 md:p-16 rounded-[3.5rem] shadow-premium">
+      <div className="relative overflow-hidden bg-primary-700 text-white p-8 md:p-16 rounded-[3.5rem] shadow-premium">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent-500/10 blur-[130px] rounded-full -mr-32 -mt-32 pointer-events-none animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-1/3 h-1/2 bg-white/5 blur-[90px] rounded-full -ml-16 -mb-16 pointer-events-none"></div>
 
@@ -189,17 +198,17 @@ const CustomerDashboard = () => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-5 w-full lg:w-auto">
-            <Link to="/products" className="flex-1 lg:flex-none">
-              <button className="btn-accent h-16 px-10 rounded-[1.5rem] shadow-[0_0_20px_rgba(245,158,11,0.3)]">
-                <PlusIcon className="h-6 w-6 mr-3" />
-                Acquire Asset
+          <div className="flex flex-col lg:flex-row gap-5 w-full lg:w-auto">
+            <Link to="/products" className="w-full lg:w-auto">
+              <button className="btn-accent h-16 px-6 sm:px-10 rounded-[1.5rem] shadow-[0_0_20px_rgba(245,158,11,0.3)] w-full">
+                <PlusIcon className="h-6 w-6 mr-3 flex-shrink-0" />
+                <span className="truncate">Acquire Asset</span>
               </button>
             </Link>
-            <Link to="/faqs" className="flex-1 lg:flex-none">
-              <button className="glass-card bg-white/10 text-white h-16 px-10 rounded-[1.5rem] border border-white/20 hover:bg-white/20 transition-all font-black uppercase tracking-widest text-xs flex items-center justify-center">
-                <QuestionMarkCircleIcon className="h-6 w-6 mr-3" />
-                Terminal Support
+            <Link to="/faqs" className="w-full lg:w-auto">
+              <button className="glass-card bg-white/10 text-white h-16 px-6 sm:px-10 rounded-[1.5rem] border border-white/20 hover:bg-white/20 transition-all font-black uppercase tracking-widest text-xs flex items-center justify-center w-full">
+                <QuestionMarkCircleIcon className="h-6 w-6 mr-3 flex-shrink-0" />
+                <span className="truncate">Terminal Support</span>
               </button>
             </Link>
           </div>
@@ -218,7 +227,7 @@ const CustomerDashboard = () => {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={clsx(
-              "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
+              "flex items-center gap-4 px-6 sm:px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate flex-shrink-0",
               activeTab === tab.id
                 ? "bg-primary-950 dark:bg-accent-600 text-white shadow-premium"
                 : "text-secondary-400 dark:text-secondary-500 hover:text-primary-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
@@ -439,7 +448,10 @@ const CustomerDashboard = () => {
 
         {activeTab === 'rewards' && (
           <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} className="space-y-12">
-            <LoyaltyStatus loyalty={dashboardData.loyalty} />
+            <LoyaltyStatus
+              loyalty={dashboardData.loyalty}
+              onUpdate={(newLoyalty) => setDashboardData(prev => ({ ...prev, loyalty: newLoyalty }))}
+            />
             <ReferralPortal
               user={user}
               loyalty={dashboardData.loyalty}

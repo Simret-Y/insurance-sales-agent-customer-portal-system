@@ -860,29 +860,128 @@ router.post("/", authMiddleware, async (req, res) => {
         ]
       },
 
-      // Dynamic mapping
+      // Dynamic mapping for all 12 lines of business
       riskDetailsMotor: lineOfBusiness === 'motor' ? {
+        vehicleType: riskDetails.vehicleType || 'private_car',
         make: riskDetails.make || 'Toyota',
         model: riskDetails.model || 'Corolla',
         yearOfManufacture: riskDetails.yearOfManufacture || 2022,
         usage: riskDetails.usage || 'private',
-        engineNumber: `ENG-MOCK-${Math.floor(Math.random() * 10000)}`,
-        chassisNumber: `CHS-MOCK-${Math.floor(Math.random() * 10000)}`,
-        plateNumber: `ETH-${Math.floor(Math.random() * 10000)}`,
-        seatingCapacity: 5
+        fuelType: riskDetails.fuelType || 'petrol',
+        chassisNumber: riskDetails.chassisNumber || `CHS-MOCK-${Math.floor(Math.random() * 10000)}`,
+        engineNumber: riskDetails.engineNumber || `ENG-MOCK-${Math.floor(Math.random() * 10000)}`,
+        plateNumber: riskDetails.plateNumber || `ETH-${Math.floor(Math.random() * 10000)}`,
+        seatingCapacity: riskDetails.seatingCapacity || 5
       } : undefined,
+
       riskDetailsProperty: lineOfBusiness === 'property' ? {
         propertyType: riskDetails.propertyType || 'residential',
         constructionType: riskDetails.constructionType || 'concrete',
-        location: { region: 'Addis Ababa', city: 'Addis Ababa' }
+        areaSqm: riskDetails.areaSqm || 100,
+        location: {
+          region: riskDetails.region || 'Addis Ababa',
+          city: riskDetails.city || 'Addis Ababa',
+          subCity: riskDetails.subCity,
+          houseNumber: riskDetails.houseNumber
+        }
       } : undefined,
+
+      riskDetailsMedical: lineOfBusiness === 'medical' ? {
+        planType: riskDetails.planType || 'individual',
+        coverageType: riskDetails.coverageType || 'standard',
+        insuredPersons: [{
+          name: req.user.fullName,
+          dateOfBirth: riskDetails.dateOfBirth ? new Date(riskDetails.dateOfBirth) : new Date(Date.now() - 30 * 365 * 24 * 3600 * 1000),
+          relationship: 'self'
+        }]
+      } : undefined,
+
       riskDetailsLife: lineOfBusiness === 'life' ? {
         lifeAssured: {
-          name: req.user.fullName,
-          dateOfBirth: new Date(Date.now() - 30 * 365 * 24 * 3600 * 1000),
-          gender: 'male'
+          name: riskDetails.assuredName || req.user.fullName,
+          dateOfBirth: riskDetails.dob ? new Date(riskDetails.dob) : new Date(Date.now() - 30 * 365 * 24 * 3600 * 1000),
+          gender: riskDetails.gender || 'male',
+          occupation: riskDetails.occupation || 'Professional'
         },
-        coverageDetails: { sumAssured: sumInsured, premiumType: 'term_life' }
+        coverageDetails: {
+          sumAssured: sumInsured,
+          premiumType: riskDetails.premiumType || 'term_life'
+        },
+        beneficiaryDetails: [{
+          name: riskDetails.beneficiary || 'Legal Heirs',
+          relationship: 'Heir',
+          percentage: 100
+        }]
+      } : undefined,
+
+      riskDetailsTravel: lineOfBusiness === 'travel' ? {
+        tripType: riskDetails.tripType || 'single_trip',
+        travelPurpose: riskDetails.purpose || 'leisure',
+        travelDetails: {
+          departureDate: riskDetails.travelStart ? new Date(riskDetails.travelStart) : new Date(),
+          returnDate: riskDetails.travelEnd ? new Date(riskDetails.travelEnd) : new Date(Date.now() + 7 * 24 * 3600 * 1000),
+          departureCountry: 'Ethiopia',
+          destinationCountries: [riskDetails.destination || 'Global'],
+          transportationMode: 'air'
+        },
+        travelerDetails: [{
+          name: req.user.fullName,
+          passportNumber: riskDetails.passportNumber || 'EP000000'
+        }]
+      } : undefined,
+
+      riskDetailsMarine: lineOfBusiness === 'marine' ? {
+        cargoType: riskDetails.packaging === 'containerized' ? 'containerized' : 'general_cargo',
+        voyageDetails: {
+          from: { port: riskDetails.portOfLoading || 'Djibouti', country: 'Djibouti' },
+          to: { port: riskDetails.portOfDischarge || 'Addis Ababa', country: 'Ethiopia' },
+          voyageType: 'import'
+        },
+        transportDetails: {
+          transportMode: 'sea',
+          vesselName: riskDetails.vesselName || 'Ocean Express'
+        },
+        cargoDetails: {
+          description: riskDetails.cargoDescription || 'General Goods',
+          invoiceValue: riskDetails.invoiceValue || sumInsured
+        },
+        insuranceType: 'cargo'
+      } : undefined,
+
+      riskDetailsAviation: lineOfBusiness === 'aviation' ? {
+        aircraftReg: riskDetails.aircraftReg || 'ET-ABC',
+        aircraftModel: riskDetails.aircraftModel || 'Boeing 737',
+        yearBuilt: riskDetails.aircraftYear || 2015,
+        seats: riskDetails.seats || 150
+      } : undefined,
+
+      riskDetailsEngineering: lineOfBusiness === 'engineering' ? {
+        contractType: riskDetails.contractType || 'construction',
+        contractTitle: riskDetails.projectTitle || 'Infrastucture Project',
+        contractValue: sumInsured,
+        contractorDetails: { name: riskDetails.contractorName || 'National Construction' },
+        projectDetails: { projectLocation: { city: riskDetails.siteLocation || 'Addis Ababa' } }
+      } : undefined,
+
+      riskDetailsBond: lineOfBusiness === 'bonds' ? {
+        bondType: riskDetails.bondType === 'bid' ? 'bid_bond' : 'performance_bond',
+        bondAmount: riskDetails.bondAmount || sumInsured,
+        principalDetails: { name: req.user.fullName },
+        obligeeDetails: { name: riskDetails.obligeeName || 'Commercial Bank of Ethiopia' },
+        contractDetails: { contractNumber: riskDetails.contractNumber }
+      } : undefined,
+
+      riskDetailsMoney: lineOfBusiness === 'pecuniary' ? {
+        businessType: 'services',
+        businessNature: riskDetails.lossCategory || 'Business Interruption',
+        annualTurnover: riskDetails.annualTurnover || 0,
+        moneyLimits: { cashInSafe: { limit: riskDetails.exposure || sumInsured } }
+      } : undefined,
+
+      riskDetailsCyber: lineOfBusiness === 'cyber' ? {
+        domainNames: [riskDetails.domains || 'example.com'],
+        databaseCount: riskDetails.dbCount || 1,
+        securityAudit: riskDetails.lastAudit || 'recent'
       } : undefined,
     });
 
@@ -950,52 +1049,7 @@ router.put("/:id/activate", authMiddleware, roleMiddleware(["admin", "agent", "u
   }
 });
 
-/**
- * @route POST /api/policies/:id/renew
- * @desc Renew an existing policy
- */
-router.post("/:id/renew", authMiddleware, async (req, res) => {
-  try {
-    const oldPolicy = await Policy.findById(req.params.id);
-    if (!oldPolicy) return res.status(404).json({ message: "Original Policy not found" });
 
-    // Calculate new dates
-    const newInception = new Date(oldPolicy.expiryDate);
-    const newExpiry = new Date(oldPolicy.expiryDate);
-    newExpiry.setFullYear(newExpiry.getFullYear() + 1);
-
-    // Recalculate premium (maybe rates changed)
-    // For simplicity, using same details. In real world, might ask for updates.
-    // Assuming LOB and Risk Details specific logic...
-    let riskDetails = oldPolicy.riskDetailsMotor || oldPolicy.riskDetailsProperty || {}; // Simplification
-    const quote = ratingEngine.generateQuote(oldPolicy.lineOfBusiness, riskDetails, oldPolicy.sumInsured);
-
-    const year = new Date().getFullYear();
-    const sequence = Math.floor(Math.random() * 100000).toString().padStart(6, '0');
-    const newPolicyNumber = `REN-${oldPolicy.lineOfBusiness.substr(0, 3).toUpperCase()}-${year}-${sequence}`;
-
-    const newPolicy = new Policy({
-      ...oldPolicy.toObject(),
-      _id: undefined,
-      createdAt: undefined,
-      updatedAt: undefined,
-      policyNumber: newPolicyNumber,
-      previousPolicyNumber: oldPolicy.policyNumber,
-      status: "pending_payment", // Renewal starts as pending
-      statusReason: "Renewal Draft",
-      inceptionDate: newInception,
-      expiryDate: newExpiry,
-      premiumBreakdown: quote,
-      issueDate: new Date()
-    });
-
-    await newPolicy.save();
-    res.status(201).json({ success: true, message: "Renewal Draft Created", policy: newPolicy });
-
-  } catch (error) {
-    res.status(500).json({ message: "Renewal Failed", error: error.message });
-  }
-});
 
 /**
  * @route PUT /api/policies/:id/cancel
@@ -1375,31 +1429,49 @@ router.post("/:id/renew", authMiddleware, async (req, res) => {
     // Generate new policy number for renewal
     const year = new Date().getFullYear();
     const sequence = Math.floor(Math.random() * 100000).toString().padStart(6, '0');
-    const newPolicyNumber = `REN-${oldPolicy.lineOfBusiness.substr(0, 3).toUpperCase()}-${year}-${sequence}`;
+    const lobCode = oldPolicy.lineOfBusiness.substring(0, 3).toUpperCase();
+    const newPolicyNumber = `REN-${lobCode}-${year}-${sequence}`;
 
-    // Create new policy record
+    // Create new policy record with proposal status
+    const policyObj = oldPolicy.toObject();
+    delete policyObj._id;
+    delete policyObj.id;
+    delete policyObj.createdAt;
+    delete policyObj.updatedAt;
+
     const newPolicy = new Policy({
-      ...oldPolicy.toObject(),
-      _id: undefined,
-      createdAt: undefined,
-      updatedAt: undefined,
+      ...policyObj,
       policyNumber: newPolicyNumber,
       previousPolicyNumber: oldPolicy.policyNumber,
-      status: "pending_payment",
-      statusReason: "Renewal Created",
-      inceptionDate: newInception,
-      expiryDate: newExpiry,
+      status: "under_review",
+      subStatus: "renewal_proposal",
+      statusReason: "Renewal Proposal - Awaiting Underwriter Review",
+      inceptionDate: renewalData.inceptionDate || newInception,
+      effectiveDate: renewalData.inceptionDate || newInception,
+      expiryDate: renewalData.expiryDate || newExpiry,
+      sumInsured: renewalData.sumInsured || oldPolicy.sumInsured,
       premiumBreakdown: {
         ...oldPolicy.premiumBreakdown,
         netPremium: renewalPremium.netPremium,
         grossPremium: renewalPremium.grossPremium,
-        totalPayable: renewalPremium.estimatedTotal
+        totalPayable: renewalPremium.estimatedTotal,
+        totalPaid: 0,
+        outstandingBalance: renewalPremium.estimatedTotal
+      },
+      paymentPlan: {
+        ...oldPolicy.paymentPlan,
+        installments: [{
+          installmentNumber: 1,
+          dueDate: renewalData.inceptionDate || newInception,
+          amount: renewalPremium.estimatedTotal,
+          status: 'pending'
+        }]
       },
       renewalNumber: oldPolicy.renewalNumber + 1,
-      issueDate: new Date(),
-      endorsements: [], // Fresh endorsements array
+      issueDate: undefined,
+      endorsements: [],
       notes: [{
-        content: `Policy renewed from ${oldPolicy.policyNumber}`,
+        content: `Renewal Proposal initiated from ${oldPolicy.policyNumber}. Reason: ${renewalData.reason || "Standard Renewal"}`,
         author: req.user._id,
         category: "renewal",
         createdAt: new Date()
@@ -1408,19 +1480,47 @@ router.post("/:id/renew", authMiddleware, async (req, res) => {
 
     await newPolicy.save();
 
-    // Update old policy status
-    oldPolicy.status = "expired";
-    oldPolicy.statusReason = "Renewed";
-    await oldPolicy.save();
+    // Auto-assign to underwriter
+    let assignedUnderwriter = null;
+    try {
+      assignedUnderwriter = await AssignmentService.autoAssignPolicy(newPolicy);
+    } catch (assignError) {
+      console.error("Auto-assignment failed during renewal:", assignError);
+      // We continue even if auto-assignment fails, but we log it
+    }
+
+    await oldPolicy.save(); // Persist renewal history on source policy
+
+    // Trigger Notification for underwriter
+    try {
+      const underwriterToNotify = assignedUnderwriter || { _id: 'underwriter' };
+      if (typeof NotificationService !== 'undefined') {
+        await NotificationService.sendToRole('underwriter', 'info', {
+          title: 'New Renewal Proposal',
+          message: `Policy ${oldPolicy.policyNumber} has a new renewal proposal ${newPolicy.policyNumber} awaiting review.`,
+          link: `/dashboard/policies/${newPolicy._id}`,
+          relatedId: newPolicy._id,
+          relatedModel: 'Policy',
+          recipientId: assignedUnderwriter?._id
+        });
+      }
+    } catch (notifyErr) {
+      console.warn("Renewal notification failed:", notifyErr.message);
+    }
 
     res.status(201).json({
       success: true,
       message: "Policy renewed successfully",
+      assignedUnderwriter: assignedUnderwriter ? {
+        _id: assignedUnderwriter._id,
+        fullName: assignedUnderwriter.fullName
+      } : null,
       oldPolicy: {
         policyNumber: oldPolicy.policyNumber,
         status: oldPolicy.status
       },
       newPolicy: {
+        _id: newPolicy._id,
         policyNumber: newPolicy.policyNumber,
         inceptionDate: newPolicy.inceptionDate,
         expiryDate: newPolicy.expiryDate,
@@ -1429,8 +1529,14 @@ router.post("/:id/renew", authMiddleware, async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Renewal error:", error);
-    res.status(500).json({ message: "Policy renewal failed", error: error.message });
+    console.error("CRITICAL Renewal error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Policy renewal failed",
+      error: error.message,
+      details: error.errors ? Object.keys(error.errors).map(key => error.errors[key].message) : undefined,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
   }
 });
 

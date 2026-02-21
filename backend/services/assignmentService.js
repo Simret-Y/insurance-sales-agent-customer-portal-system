@@ -15,7 +15,11 @@ class AssignmentService {
     static async findLeastBusyStaff(role) {
         try {
             // 1. Get all active staff with the target role
-            const staff = await User.find({ role, isActive: true }).select('_id fullName email');
+            // Use $ne: false to include users where isActive might be undefined (defaulting to true)
+            const staff = await User.find({
+                role,
+                isActive: { $ne: false }
+            }).select('_id fullName email');
 
             if (!staff || staff.length === 0) {
                 console.warn(`[AssignmentService] No active staff found for role: ${role}`);

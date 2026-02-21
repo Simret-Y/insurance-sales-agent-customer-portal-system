@@ -91,7 +91,7 @@ const ProductsPage = () => {
             </div>
 
             {/* Header Section */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-40">
                 <div className="text-center max-w-3xl mx-auto mb-16 relative">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-500/20 rounded-full blur-[80px] -z-10"></div>
                     <span className="text-accent-600 font-extrabold uppercase tracking-[3px] text-xs">Coverage Options</span>

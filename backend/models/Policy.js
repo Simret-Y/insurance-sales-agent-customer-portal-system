@@ -35,7 +35,7 @@ const modificationSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const coverageSchema = new mongoose.Schema({
-  coverageId: { type: String, required: true, unique: true, sparse: true },
+  coverageId: { type: String, required: true, index: true }, // Removed global unique to allow renewal copying
   code: { type: String, required: true, index: true }, // e.g., "OWN_DAMAGE", "TP_LIABILITY"
   name: { type: String, required: true },
   description: String,
@@ -304,9 +304,9 @@ const policySchema = new mongoose.Schema({
       enum: ["private", "commercial", "taxi", "rental", "ambulance", "fire_fighting", "police", "goods_carrying"],
       required: function () { return this.lineOfBusiness === 'motor'; }
     },
-    chassisNumber: { type: String, required: function () { return this.lineOfBusiness === 'motor'; }, unique: true, sparse: true },
+    chassisNumber: { type: String, required: function () { return this.lineOfBusiness === 'motor'; }, index: true },
     engineNumber: { type: String, required: function () { return this.lineOfBusiness === 'motor'; } },
-    plateNumber: { type: String, required: function () { return this.lineOfBusiness === 'motor'; }, unique: true, sparse: true },
+    plateNumber: { type: String, required: function () { return this.lineOfBusiness === 'motor'; }, index: true },
     registrationNumber: String,
     seatingCapacity: { type: Number, required: function () { return this.lineOfBusiness === 'motor'; }, min: 1 },
     fuelType: {
@@ -1152,7 +1152,7 @@ policySchema.pre('save', async function () {
     this.auditTrail.push({
       action: 'updated',
       timestamp: new Date(),
-      userId: this.metadata.updatedBy,
+      userId: this.metadata?.updatedBy || null,
       newValues: changes
     });
   }

@@ -71,7 +71,7 @@ const VerifyRegistrationPage = () => {
     };
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+        <div className="min-h-[80vh] flex items-center justify-center pt-40 pb-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
             <Card className="max-w-md w-full p-8 shadow-xl border-t-4 border-primary-600">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-bold text-gray-900">Verify Your Account</h2>

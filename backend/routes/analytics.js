@@ -96,6 +96,10 @@ router.get("/dashboard", authMiddleware, roleMiddleware(["admin"]), async (req, 
     }
 });
 
+import LoyaltyProgram from "../models/LoyaltyProgram.js";
+
+// ... existing code ...
+
 /**
  * @route GET /api/analytics/my-behavior
  * @desc Get AI-driven insights for the current user
@@ -104,53 +108,83 @@ router.get("/my-behavior", authMiddleware, async (req, res) => {
     try {
         const userId = req.user._id;
 
-        const [policies, claims] = await Promise.all([
+        const [policies, claims, payments, loyalty] = await Promise.all([
             Policy.find({ customerId: userId }),
-            Claim.find({ customerId: userId })
+            Claim.find({ customerId: userId }),
+            Payment.find({ userId }),
+            LoyaltyProgram.findOne({ userId })
         ]);
 
-        // Mocking AI logic based on user data
         const recommendations = [];
-        let riskLevel = 'Low';
-        let engagementScore = 0.65;
+        let riskLevel = 'Optimized';
+        let riskScore = 85;
+        let engagementScore = 0.5;
 
+        // Calculate engagement based on activity and policies
+        if (policies.length > 0) engagementScore += 0.2;
+        if (policies.length > 2) engagementScore += 0.2;
+        if (payments.length > 5) engagementScore += 0.1;
+        engagementScore = Math.min(engagementScore, 1.0);
+
+        // Calculate policy integrity based on payment history
+        const onTimePayments = payments.filter(p => p.status === 'completed').length;
+        const totalAttempts = payments.length;
+        if (totalAttempts > 0) {
+            riskScore = Math.round((onTimePayments / totalAttempts) * 100);
+        }
+
+        if (riskScore < 60) riskLevel = 'High';
+        else if (riskScore < 80) riskLevel = 'Moderate';
+
+        // Dynamic Recommendations logic
         if (policies.length === 0) {
             recommendations.push({
                 priority: 'critical',
-                action: 'Start with Basic Life Insurance',
-                reason: 'You currently have no active protection. Secure your family\'s future today.'
+                action: 'Initialize Protection Layer',
+                reason: 'No active policies detected. You are currently exposed to 100% of potential liability risks.',
+                link: '/products'
             });
         }
 
         if (policies.some(p => p.lineOfBusiness === 'motor') && !policies.some(p => p.lineOfBusiness === 'property')) {
             recommendations.push({
                 priority: 'high',
-                action: 'Add Home/Property Protection',
-                reason: 'We noticed you have vehicle insurance. Extending this to your home could save you 15% on premiums.'
+                action: 'Bundle Property Coverage',
+                reason: 'We detected a motor policy. Bundling with property insurance can trigger a multi-line discount of up to 15%.',
+                link: '/insurance/property'
             });
         }
 
-        if (claims.length > 1) {
-            riskLevel = 'Medium';
+        const expiringSoon = policies.filter(p => {
+            if (!p.expiryDate) return false;
+            const diff = new Date(p.expiryDate) - new Date();
+            return diff > 0 && diff < (30 * 24 * 60 * 60 * 1000); // 30 days
+        });
+
+        if (expiringSoon.length > 0) {
             recommendations.push({
-                priority: 'info',
-                action: 'Defensive Driving Workshop',
-                reason: 'Multiple claims detected. Completing our safety course could lower your next renewal premium.'
+                priority: 'critical',
+                action: 'Renew Expiring Policies',
+                reason: `${expiringSoon.length} of your policies will terminate within 30 days. Renew now to maintain coverage continuity.`,
+                link: '/dashboard/policies'
             });
         }
 
-        if (policies.length > 2) {
-            engagementScore = 0.92;
+        if (claims.some(c => c.status === 'rejected')) {
             recommendations.push({
-                priority: 'info',
-                action: 'Upgrade to Platinum Rewards',
-                reason: 'As a multi-policy holder, you\'re eligible for exclusive concierge services.'
+                priority: 'medium',
+                action: 'Claim Protocol Review',
+                reason: 'A recent claim rejection was detected. Reviewing our filing documentation could improve your success rate.',
+                link: '/claims-info'
             });
-        } else {
+        }
+
+        if (loyalty && loyalty.points > 1000 && loyalty.tier === 'bronze') {
             recommendations.push({
                 priority: 'low',
-                action: 'Install Smart Monitoring',
-                reason: 'Installing a water leak sensor can reduce your property risk and lower premiums.'
+                action: 'Upgrade Loyalty Tier',
+                reason: 'Your point balance qualifies you for a higher tier. Unlock enhanced benefits today.',
+                link: '/dashboard?tab=rewards'
             });
         }
 
@@ -159,11 +193,17 @@ router.get("/my-behavior", authMiddleware, async (req, res) => {
             recommendations,
             riskProfile: {
                 riskLevel,
-                factors: ['Policy History', 'Claim Frequency', 'Payment Reliability']
+                score: riskScore,
+                factors: [
+                    policies.length > 0 ? 'Active Coverage History' : 'Lack of Coverage History',
+                    claims.length > 0 ? `${claims.length} Claims Recorded` : 'Zero Claims (Positive)',
+                    payments.length > 10 ? 'Long-term Payment Fidelity' : 'Limited Payment History'
+                ]
             },
             engagement: {
                 engagementScore,
-                status: engagementScore > 0.8 ? 'Excellent' : 'Good'
+                status: engagementScore > 0.8 ? 'Platinum' : (engagementScore > 0.6 ? 'Gold' : 'Standard'),
+                tier: loyalty?.tier || 'bronze'
             }
         });
 

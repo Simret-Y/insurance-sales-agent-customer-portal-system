@@ -40,7 +40,7 @@ const HomePage = () => {
         <div className="bg-secondary-50 dark:bg-secondary-950 overflow-hidden font-sans transition-colors duration-500">
 
             {/* Hero Section */}
-            <section className="relative min-h-[80vh] flex items-center bg-primary-600 overflow-hidden pt-32">
+            <section className="relative min-h-[80vh] flex items-center bg-primary-600 overflow-hidden pt-40">
                 {/* Background Decor */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <motion.div

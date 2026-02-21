@@ -10,7 +10,7 @@ import Stepper from "../../components/ui/Stepper";
 import { toast } from "react-toastify";
 import moment from "moment";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowPathIcon, SparklesIcon, TruckIcon, HomeModernIcon, HeartIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, SparklesIcon, TruckIcon, HomeModernIcon, HeartIcon, PlusCircleIcon, GlobeAsiaAustraliaIcon, ScaleIcon, WrenchScrewdriverIcon, PaperAirplaneIcon, CogIcon, DocumentDuplicateIcon, BanknotesIcon, ShieldExclamationIcon } from "@heroicons/react/24/outline";
 
 // Helper for debouncing
 const useDebounce = (value, delay) => {
@@ -112,7 +112,7 @@ const NewPolicyPage = () => {
         try {
             const payload = {
                 lineOfBusiness: data.lineOfBusiness,
-                productName: `${data.lineOfBusiness.toUpperCase()} - ${data.usage || 'Standard'}`,
+                productName: `${data.lineOfBusiness.charAt(0).toUpperCase() + data.lineOfBusiness.slice(1)} Protection - ${data.make || data.propertyType || data.assuredName || data.destination || data.cargoDescription || 'Standard Package'}`,
                 sumInsured: data.sumInsured,
                 inceptionDate: data.inceptionDate,
                 expiryDate: data.expiryDate,
@@ -200,11 +200,20 @@ const NewPolicyPage = () => {
                                     className="space-y-6"
                                 >
                                     <h2 className="text-2xl font-bold mb-6">Select a Product</h2>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                         {[
                                             { id: 'motor', name: 'Motor Insurance', icon: TruckIcon, color: 'bg-blue-50 text-blue-600' },
-                                            { id: 'property', name: 'Property Insurance', icon: HomeModernIcon, color: 'bg-green-50 text-green-600' },
-                                            { id: 'life', name: 'Life Insurance', icon: HeartIcon, color: 'bg-pink-50 text-pink-600' },
+                                            { id: 'property', name: 'Property Insurance', icon: HomeModernIcon, color: 'bg-emerald-50 text-emerald-600' },
+                                            { id: 'medical', name: 'Medical & Health', icon: PlusCircleIcon, color: 'bg-rose-50 text-rose-600' },
+                                            { id: 'life', name: 'Life Assurance', icon: HeartIcon, color: 'bg-pink-50 text-pink-600' },
+                                            { id: 'travel', name: 'Travel Insurance', icon: GlobeAsiaAustraliaIcon, color: 'bg-indigo-50 text-indigo-600' },
+                                            { id: 'marine', name: 'Marine & Cargo', icon: WrenchScrewdriverIcon, color: 'bg-cyan-50 text-cyan-600' },
+                                            { id: 'aviation', name: 'Aviation Insurance', icon: PaperAirplaneIcon, color: 'bg-sky-50 text-sky-600' },
+                                            { id: 'engineering', name: 'Engineering', icon: CogIcon, color: 'bg-amber-50 text-amber-600' },
+                                            { id: 'liability', name: 'Liability', icon: ScaleIcon, color: 'bg-slate-50 text-slate-600' },
+                                            { id: 'bonds', name: 'Bonds & Guarantee', icon: DocumentDuplicateIcon, color: 'bg-orange-50 text-orange-600' },
+                                            { id: 'pecuniary', name: 'Pecuniary Loss', icon: BanknotesIcon, color: 'bg-lime-50 text-lime-600' },
+                                            { id: 'cyber', name: 'Cyber Security', icon: ShieldExclamationIcon, color: 'bg-violet-50 text-violet-600' },
                                         ].map((product) => (
                                             <div
                                                 key={product.id}
@@ -243,29 +252,230 @@ const NewPolicyPage = () => {
                                     {/* Dynamic Fields */}
                                     <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4">
                                         <h3 className="font-bold text-gray-700">Risk Details</h3>
+                                        {/* MOTOR FIELDS */}
                                         {formValues.lineOfBusiness === 'motor' && (
-                                            <div className="grid md:grid-cols-2 gap-4">
+                                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                                                 <Input label="Car Make" {...register("make")} placeholder="Toyota" />
                                                 <Input label="Car Model" {...register("model")} placeholder="Corolla" />
-                                                <Input label="Year" type="number" placeholder="e.g. 2022" {...register("yearOfManufacture")} />
+                                                <Input label="Plate Number" {...register("plateNumber")} placeholder="AA 12345" />
+                                                <Input label="Chassis Number" {...register("chassisNumber")} placeholder="VIN..." />
+                                                <Input label="Year" type="number" {...register("yearOfManufacture")} />
+                                                <Input label="Seating Cap." type="number" {...register("seatingCapacity")} />
                                                 <div>
-                                                    <label className="label">Usage</label>
+                                                    <label className="label">Usage Type</label>
                                                     <select {...register("usage")} className="input-field w-full">
                                                         <option value="private">Private</option>
                                                         <option value="commercial">Commercial</option>
+                                                        <option value="taxi">Taxi / Ride</option>
+                                                        <option value="rental">Rental</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="label">Fuel Type</label>
+                                                    <select {...register("fuelType")} className="input-field w-full">
+                                                        <option value="petrol">Petrol</option>
+                                                        <option value="diesel">Diesel</option>
+                                                        <option value="electric">Electric</option>
+                                                        <option value="hybrid">Hybrid</option>
                                                     </select>
                                                 </div>
                                             </div>
                                         )}
+
+                                        {/* PROPERTY FIELDS */}
                                         {formValues.lineOfBusiness === 'property' && (
-                                            <div className="grid md:grid-cols-2 gap-4">
+                                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                                                 <div>
                                                     <label className="label">Property Type</label>
                                                     <select {...register("propertyType")} className="input-field w-full">
                                                         <option value="residential">Residential</option>
-                                                        <option value="commercial">Commercial</option>
+                                                        <option value="commercial">Commercial Office</option>
+                                                        <option value="industrial">Industrial / Factory</option>
+                                                        <option value="agricultural">Agricultural</option>
                                                     </select>
                                                 </div>
+                                                <div>
+                                                    <label className="label">Construction</label>
+                                                    <select {...register("constructionType")} className="input-field w-full">
+                                                        <option value="concrete">Concrete / Brick</option>
+                                                        <option value="wood">Wood</option>
+                                                        <option value="steel">Steel Frame</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="Area (Sqm)" type="number" {...register("areaSqm")} />
+                                                <Input label="City" {...register("city")} placeholder="Addis Ababa" />
+                                                <Input label="Sub City" {...register("subCity")} />
+                                                <Input label="House Number" {...register("houseNumber")} />
+                                            </div>
+                                        )}
+
+                                        {/* MEDICAL FIELDS */}
+                                        {formValues.lineOfBusiness === 'medical' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="label">Plan Type</label>
+                                                    <select {...register("planType")} className="input-field w-full">
+                                                        <option value="individual">Individual</option>
+                                                        <option value="family">Family Package</option>
+                                                        <option value="group">Corporate Group</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="label">Coverage Tier</label>
+                                                    <select {...register("coverageType")} className="input-field w-full">
+                                                        <option value="basic">Basic Economy</option>
+                                                        <option value="standard">Standard Care</option>
+                                                        <option value="comprehensive">Comprehensive Elite</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="Primary Insured DOB" type="date" {...register("dateOfBirth")} />
+                                                <Input label="Existing Conditions" {...register("medicalHistory")} placeholder="N/A or specify..." />
+                                            </div>
+                                        )}
+
+                                        {/* LIFE FIELDS */}
+                                        {formValues.lineOfBusiness === 'life' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Assured Full Name" {...register("assuredName")} />
+                                                <Input label="Date of Birth" type="date" {...register("dob")} />
+                                                <Input label="Occupation" {...register("occupation")} />
+                                                <div>
+                                                    <label className="label">Smoker Status</label>
+                                                    <select {...register("smoker")} className="input-field w-full">
+                                                        <option value="no">Non-Smoker</option>
+                                                        <option value="yes">Smoker</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="Beneficiary Details" {...register("beneficiary")} placeholder="Name, Relation, %" />
+                                            </div>
+                                        )}
+
+                                        {/* TRAVEL FIELDS */}
+                                        {formValues.lineOfBusiness === 'travel' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Destination" {...register("destination")} placeholder="Schengen Area, USA, etc." />
+                                                <Input label="Passport Number" {...register("passportNumber")} />
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    <Input label="Travel Start" type="date" {...register("travelStart")} />
+                                                    <Input label="Travel End" type="date" {...register("travelEnd")} />
+                                                </div>
+                                                <div>
+                                                    <label className="label">Travel Purpose</label>
+                                                    <select {...register("purpose")} className="input-field w-full">
+                                                        <option value="leisure">Leisure / Tourism</option>
+                                                        <option value="business">Business Trip</option>
+                                                        <option value="study">Educational / Study</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* MARINE FIELDS */}
+                                        {formValues.lineOfBusiness === 'marine' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Cargo Description" {...register("cargoDescription")} />
+                                                <Input label="Vessel / Flight Name" {...register("vesselName")} />
+                                                <Input label="Port of Loading" {...register("portOfLoading")} />
+                                                <Input label="Port of Discharge" {...register("portOfDischarge")} />
+                                                <Input label="Invoice Value" type="number" {...register("invoiceValue")} />
+                                                <div>
+                                                    <label className="label">Packaging</label>
+                                                    <select {...register("packaging")} className="input-field w-full">
+                                                        <option value="containerized">Containerized</option>
+                                                        <option value="bulk">Bulk / Loose</option>
+                                                        <option value="boxed">Boxed / Crated</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* AVIATION FIELDS */}
+                                        {formValues.lineOfBusiness === 'aviation' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Aircraft Registration" {...register("aircraftReg")} />
+                                                <Input label="Make/Model" {...register("aircraftModel")} />
+                                                <Input label="Year of Build" type="number" {...register("aircraftYear")} />
+                                                <Input label="Passenger Seats" type="number" {...register("seats")} />
+                                                <Input label="Pilot Experience" {...register("pilotExp")} placeholder="Hours flown..." />
+                                            </div>
+                                        )}
+
+                                        {/* ENGINEERING FIELDS */}
+                                        {formValues.lineOfBusiness === 'engineering' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Project Title" {...register("projectTitle")} />
+                                                <Input label="Contractor Name" {...register("contractorName")} />
+                                                <Input label="Site Location" {...register("siteLocation")} />
+                                                <div>
+                                                    <label className="label">Contract Type</label>
+                                                    <select {...register("contractType")} className="input-field w-full">
+                                                        <option value="construction">Construction (CAR)</option>
+                                                        <option value="erection">Erection (EAR)</option>
+                                                        <option value="maintenance">Maintenance</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* LIABILITY FIELDS */}
+                                        {formValues.lineOfBusiness === 'liability' && (
+                                            <div className="grid md:grid-cols-1 gap-4">
+                                                <div>
+                                                    <label className="label">Liability Sub-Type</label>
+                                                    <select {...register("liabilityType")} className="input-field w-full">
+                                                        <option value="public">Public Liability</option>
+                                                        <option value="professional">Professional Indemnity</option>
+                                                        <option value="employers">Employers Liability</option>
+                                                        <option value="product">Product Liability</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="Business Nature" {...register("businessNature")} placeholder="IT Consulting, Construction, etc." />
+                                                <Input label="Annual Turnover" type="number" {...register("annualTurnover")} />
+                                            </div>
+                                        )}
+
+                                        {/* BONDS FIELDS */}
+                                        {formValues.lineOfBusiness === 'bonds' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="label">Bond Type</label>
+                                                    <select {...register("bondType")} className="input-field w-full">
+                                                        <option value="bid">Bid Bond</option>
+                                                        <option value="performance">Performance Bond</option>
+                                                        <option value="advance">Advance Payment Bond</option>
+                                                        <option value="maintenance">Maintenance Bond</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="Obligee Name" {...register("obligeeName")} placeholder="Entity requesting bond" />
+                                                <Input label="Contract Number" {...register("contractNumber")} />
+                                                <Input label="Bond Amount" type="number" {...register("bondAmount")} />
+                                            </div>
+                                        )}
+
+                                        {/* PECUNIARY LOSS FIELDS */}
+                                        {formValues.lineOfBusiness === 'pecuniary' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Loss Category" {...register("lossCategory")} placeholder="Business Interruption, Money, etc." />
+                                                <Input label="Estimated Exposure" type="number" {...register("exposure")} />
+                                                <Input label="Risk Period" {...register("riskPeriod")} placeholder="Indemnity period in months" />
+                                                <Input label="Previous Losses" {...register("previousLosses")} />
+                                            </div>
+                                        )}
+
+                                        {/* CYBER FIELDS */}
+                                        {formValues.lineOfBusiness === 'cyber' && (
+                                            <div className="grid md:grid-cols-2 gap-4">
+                                                <Input label="Domain Names" {...register("domains")} />
+                                                <Input label="Database Count" type="number" {...register("dbCount")} />
+                                                <div>
+                                                    <label className="label">Security Audit</label>
+                                                    <select {...register("lastAudit")} className="input-field w-full">
+                                                        <option value="none">Never / Over 1 Year</option>
+                                                        <option value="recent">Within 6 Months</option>
+                                                        <option value="certified">ISO 27001 Certified</option>
+                                                    </select>
+                                                </div>
+                                                <Input label="IT Security Lead" {...register("securityLead")} />
                                             </div>
                                         )}
                                     </div>
