@@ -9,13 +9,29 @@ const ContextualChat = ({ entityId, entityModel, title = "Messages" }) => {
     const [messages, setMessages] = useState([]);
     const [inputValue, setInputValue] = useState("");
     const [loading, setLoading] = useState(true);
-    const messagesEndRef = useRef(null);
+    const scrollContainerRef = useRef(null);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+    const scrollToBottom = (force = false) => {
+        if (!scrollContainerRef.current) return;
+
+        const container = scrollContainerRef.current;
+        const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 100;
+
+        if (force || isNearBottom || isInitialLoad) {
+            container.scrollTo({
+                top: container.scrollHeight,
+                behavior: isInitialLoad ? "auto" : "smooth"
+            });
+        }
+    };
 
     const fetchMessages = async () => {
         try {
             const res = await api.get(`/messages/${entityModel}/${entityId}`);
-            setMessages(res.data);
-            scrollToBottom();
+            if (res.data.length !== messages.length) {
+                setMessages(res.data);
+            }
         } catch (error) {
             console.error("Failed to load messages", error);
         } finally {
@@ -31,9 +47,12 @@ const ContextualChat = ({ entityId, entityModel, title = "Messages" }) => {
         }
     }, [entityId, entityModel]);
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
+    useEffect(() => {
+        if (messages.length > 0) {
+            scrollToBottom();
+            if (isInitialLoad) setIsInitialLoad(false);
+        }
+    }, [messages]);
 
     const handleSend = async (e) => {
         e.preventDefault();
@@ -48,7 +67,7 @@ const ContextualChat = ({ entityId, entityModel, title = "Messages" }) => {
 
         setMessages(prev => [...prev, tempMsg]);
         setInputValue("");
-        scrollToBottom();
+        scrollToBottom(true);
 
         try {
             await api.post(`/messages`, {
@@ -69,7 +88,10 @@ const ContextualChat = ({ entityId, entityModel, title = "Messages" }) => {
                 <span className="text-xs font-medium text-primary-600 bg-white px-2 py-1 rounded-full">{messages.length}</span>
             </div>
 
-            <div className="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-4">
+            <div
+                ref={scrollContainerRef}
+                className="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-4"
+            >
                 {loading && messages.length === 0 ? (
                     <div className="text-center text-sm text-gray-400 mt-4">Loading messages...</div>
                 ) : messages.length === 0 ? (
@@ -91,7 +113,7 @@ const ContextualChat = ({ entityId, entityModel, title = "Messages" }) => {
                         )
                     })
                 )}
-                <div ref={messagesEndRef} />
+                {/* Bottom spacer removed as we use container ref now */}
             </div>
 
             <form onSubmit={handleSend} className="p-3 bg-white border-t border-gray-100 flex gap-2">
