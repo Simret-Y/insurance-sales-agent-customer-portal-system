@@ -368,8 +368,8 @@ router.get("/dashboard/flagged", authMiddleware, roleMiddleware(["admin", "claim
   }
 });
 
-// Get Team Activity (Admin Only)
-router.get("/dashboard/team-activity", authMiddleware, roleMiddleware(["admin"]), async (req, res) => {
+// Get Team Activity (Admin and Claim Officer)
+router.get("/dashboard/team-activity", authMiddleware, roleMiddleware(["admin", "claim_officer"]), async (req, res) => {
   try {
     // Get activity summary by officer
     const activity = await Claim.aggregate([

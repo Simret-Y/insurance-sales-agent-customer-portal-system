@@ -1,0 +1,177 @@
+[
+    {
+        "keywords": [
+            "hello",
+            "hi",
+            "hey",
+            "greetings",
+            "good morning",
+            "good afternoon",
+            "good evening",
+            "how are you"
+        ],
+        "answer": "Hello! Welcome to Tsehay Insurance. I'm your Virtual Assistant. How can I protect what matters to you today?"
+    },
+    {
+        "keywords": [
+            "product",
+            "offer",
+            "available",
+            "types of insurance",
+            "what insurance",
+            "what do you",
+            "what kind",
+            "services",
+            "coverage options",
+            "policies offered"
+        ],
+        "answer": "Tsehay Insurance offers a wide range of products: \n🚗 Motor (Comprehensive & Third-party)\n🏠 Home & Property\n🏥 Health & Accident\n💼 Life & Takaful\n🚢 Marine/Cargo\n🏗️ Engineering\n📋 Pecuniary (Bid Bonds, Indemnity)\n\nWould you like details on any specific product?"
+    },
+    {
+        "keywords": [
+            "motor",
+            "car",
+            "vehicle",
+            "auto",
+            "driving"
+        ],
+        "answer": "Our Motor Insurance offers both Comprehensive and Third-party protection. Comprehensive covers own damage, fire, theft, and liability to others. Prices start from approximately 2,000 Birr per year."
+    },
+    {
+        "keywords": [
+            "home",
+            "property",
+            "house",
+            "building",
+            "fire"
+        ],
+        "answer": "Protect your sanctuary with our Home & Property insurance. It covers fire, burglary, natural disasters, and even temporary accommodation if your home becomes uninhabitable. Rates start from 3,500 Birr per year."
+    },
+    {
+        "keywords": [
+            "health",
+            "medical",
+            "accident",
+            "hospital",
+            "doctor"
+        ],
+        "answer": "We offer personalized Health and Accident plans, including Inpatient/Outpatient care, Personal Accident (GPA), and specialized Diaspora Health Plans. Basic plans start from 1,200 Birr per year."
+    },
+    {
+        "keywords": [
+            "claim",
+            "file",
+            "process",
+            "accident happened",
+            "how to claim",
+            "submit claim",
+            "report accident",
+            "report damage",
+            "incident"
+        ],
+        "answer": "To file a claim, please log in to your dashboard, go to 'Claims', and select 'New Claim'. Make sure to have your policy number and incident details ready. Our team typically starts reviews within 24 hours."
+    },
+    {
+        "keywords": [
+            "quote",
+            "price",
+            "premium",
+            "cost",
+            "how much",
+            "fee",
+            "payment",
+            "pay",
+            "rate",
+            "pricing",
+            "birr"
+        ],
+        "answer": "You can get an instant quote by using our Smart Quote Calculator on the homepage, or by navigating to 'Get Started' on any product page. Prices vary based on your specific risk profile."
+    },
+    {
+        "keywords": [
+            "contact",
+            "phone",
+            "number",
+            "email",
+            "address",
+            "location"
+        ],
+        "answer": "You can reach us at +251 114 705 381 or visit us at our headquarters near Bole Bridge, Addis Ababa. We also have 43 branches across Ethiopia."
+    },
+    {
+        "keywords": [
+            "about",
+            "history",
+            "founded",
+            "who are you"
+        ],
+        "answer": "Tsehay Insurance S.C. was founded on March 28, 2012. We are one of Ethiopia's leading insurance providers, known for stability, integrity, and our motto: 'The Sun Shines For All'."
+    },
+    {
+        "keywords": [
+            "life",
+            "takaful",
+            "islamic",
+            "sharia"
+        ],
+        "answer": "We offer both conventional Life insurance and Sharia-compliant Takaful products. These include Term Life, Group Life, and Endowment plans to secure your family's future."
+    },
+    {
+        "keywords": [
+            "business",
+            "corporate",
+            "engineering",
+            "cargo",
+            "marine"
+        ],
+        "answer": "For businesses, we provide Engineering (CAR/EAR), Marine/Cargo, and specialized Pecuniary insurance like Bid Bonds and Professional Indemnity. Contact us for a custom corporate quote."
+    },
+    {
+        "keywords": [
+            "duration",
+            "long",
+            "time",
+            "how many days",
+            "processing time"
+        ],
+        "answer": "Simple claims with complete documentation are typically processed within 48 hours. Complex cases involving third parties or extensive damage may take up to 7 business days."
+    },
+    {
+        "keywords": [
+            "document",
+            "prepare",
+            "requirements",
+            "attach",
+            "police report"
+        ],
+        "answer": "Generally, you'll need your policy number, a detailed incident description, a police report (mandatory for road accidents), clear photos of damage, and a valid ID."
+    },
+    {
+        "keywords": [
+            "track",
+            "status",
+            "progress",
+            "where is my claim"
+        ],
+        "answer": "Yes! Log in to your Tsehay Dashboard and navigate to the 'Claims' tab to see real-time, step-by-step updates on your claim progress."
+    },
+    {
+        "keywords": [
+            "rejected",
+            "denied",
+            "appeal",
+            "not approved"
+        ],
+        "answer": "If a claim is rejected, you will receive a detailed report explaining the reasons. You have the right to appeal the decision by providing additional evidence within 30 days."
+    },
+    {
+        "keywords": [
+            "emergency",
+            "hotline",
+            "assistance",
+            "towing",
+            "dispatch"
+        ],
+        "answer": "In case of emergency, call our 24/7 hotline at 8054. We provide real-time guidance and can dispatch towing services immediately."
+    }
+]

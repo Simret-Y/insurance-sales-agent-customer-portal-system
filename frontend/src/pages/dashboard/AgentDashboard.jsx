@@ -109,6 +109,11 @@ const AgentDashboard = () => {
     }).format(amount).replace('ETB', 'Birr');
   };
 
+  const formatCompactBirr = (amount) => {
+    if (!amount) return 'Birr 0';
+    return `Birr ${Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 }).format(amount)}`;
+  };
+
   const getPolicyIcon = (type) => {
     const icons = { motor: RocketLaunchIcon, property: ChartPieIcon, life: StarIcon, default: DocumentTextIcon };
     return icons[type?.toLowerCase()] || icons.default;
@@ -165,7 +170,7 @@ const AgentDashboard = () => {
           <div className="bg-white/10 dark:bg-black/40 backdrop-blur-xl p-10 rounded-[3rem] border border-white/20 shadow-2xl min-w-[320px] relative group overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 blur-[40px] rounded-full -mr-16 -mt-16 group-hover:scale-125 transition-transform duration-700"></div>
             <p className="text-[10px] font-black text-accent-400 uppercase tracking-[3px] mb-4">Total Fiscal Earnings</p>
-            <p className="text-5xl font-display font-black text-white tracking-tighter">{formatCurrencyBirr(dashboardData.stats.totalCommission)}</p>
+            <p className="text-5xl font-display font-black text-white tracking-tighter">{formatCompactBirr(dashboardData.stats.totalCommission)}</p>
             <div className="mt-6 flex items-center gap-3 text-xs font-black text-primary-200 uppercase tracking-widest">
               <div className="p-1.5 bg-status-success/20 rounded-lg">
                 <ArrowTrendingUpIcon className="h-4 w-4 text-status-success" />
@@ -205,7 +210,7 @@ const AgentDashboard = () => {
             {/* Performance Hierarchy Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {[
-                { label: 'Gross Revenue', value: formatCurrencyBirr(dashboardData.stats.totalSales), icon: CurrencyDollarIcon, color: 'bg-status-success', sub: 'Calculated Monthly' },
+                { label: 'Gross Revenue', value: formatCompactBirr(dashboardData.stats.totalSales), icon: CurrencyDollarIcon, color: 'bg-status-success', sub: 'Calculated Monthly' },
                 { label: 'Active Clients', value: dashboardData.stats.activeClients, icon: UserGroupIcon, color: 'bg-primary-900', sub: 'Managed Portfolio' },
                 { label: 'Retention Rate', value: `${dashboardData.stats.clientRetention}%`, icon: ArrowTrendingUpIcon, color: 'bg-accent-600', sub: 'Loyalty Metric' },
                 { label: 'Target Alignment', value: `${dashboardData.stats.targetAchievement}%`, icon: TrophyIcon, color: 'bg-status-warning', sub: 'Fiscal Progress' }
@@ -250,10 +255,10 @@ const AgentDashboard = () => {
                       <p className="text-5xl font-display font-black text-accent-400 tracking-tighter leading-none">{formatCurrencyBirr(dashboardData.stats.pendingCommission || 0)}</p>
                       <p className="text-[9px] font-black text-accent-400/50 uppercase mt-4 tracking-[2px]">Available for immediate withdrawal</p>
                     </div>
-                    <div className="p-10 bg-white/5 border border-white/10 rounded-[2.5rem] backdrop-blur-md group hover:bg-white/10 transition-all">
-                      <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[3px] mb-4">Gross Lifetime Earnings</p>
-                      <p className="text-5xl font-display font-black text-white tracking-tighter leading-none">{formatCurrencyBirr(dashboardData.stats.totalCommission || 0)}</p>
-                      <p className="text-[9px] font-black text-white/30 uppercase mt-4 tracking-[2px]">Aggregate agent yield</p>
+                    <div className="p-8 md:p-10 bg-white/5 border border-white/10 rounded-[2.5rem] backdrop-blur-md group hover:bg-white/10 transition-all min-w-0 flex-1 overflow-hidden flex flex-col justify-center">
+                      <p className="text-primary-100/40 text-[10px] font-black uppercase tracking-[3px] mb-4 break-words whitespace-normal leading-normal">Gross Lifetime Earnings</p>
+                      <p className="text-4xl lg:text-5xl font-display font-black text-white tracking-tighter leading-none truncate">{formatCompactBirr(dashboardData.stats.totalCommission || 0)}</p>
+                      <p className="text-[9px] font-black text-white/30 uppercase mt-4 tracking-[2px] truncate">Aggregate agent yield</p>
                     </div>
                   </div>
                 </div>

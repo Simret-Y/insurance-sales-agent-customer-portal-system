@@ -148,12 +148,8 @@ const ClaimOfficerDashboard = () => {
     }, [refreshKey]);
 
     const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('en-ET', {
-            style: 'currency',
-            currency: 'ETB',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0
-        }).format(amount).replace('ETB', 'Birr');
+        if (!amount) return 'Birr 0';
+        return `Birr ${Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 }).format(amount)}`;
     };
 
     if (loading && refreshKey === 0) {
@@ -381,27 +377,27 @@ const ClaimOfficerDashboard = () => {
                     </div>
                     <div className="space-y-6">
                         {dashboardData.recentDecisions.map(decision => (
-                            <motion.div whileHover={{ x: 10 }} key={decision.id} className="flex items-center justify-between p-8 bg-secondary-50/50 rounded-[2.5rem] border border-secondary-100 hover:bg-white hover:shadow-premium-hover transition-all duration-500 group cursor-pointer">
-                                <div className="flex items-center gap-8">
+                            <motion.div whileHover={{ x: 10 }} key={decision.id} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 p-6 md:p-8 bg-secondary-50/50 rounded-[2.5rem] border border-secondary-100 hover:bg-white hover:shadow-premium-hover transition-all duration-500 group cursor-pointer overflow-hidden min-w-0">
+                                <div className="flex items-center gap-4 md:gap-8 min-w-0 flex-1 w-full">
                                     <div className={clsx(
-                                        "p-5 rounded-[1.5rem] shadow-xl transition-all duration-700 group-hover:scale-110",
+                                        "p-4 md:p-5 rounded-[1.5rem] shadow-xl transition-all duration-700 group-hover:scale-110 shrink-0",
                                         decision.decision === 'Approved' ? 'bg-status-success text-white' : 'bg-status-error text-white'
                                     )}>
-                                        {decision.decision === 'Approved' ? <CheckCircleIcon className="h-8 w-8" /> : <XCircleIcon className="h-8 w-8" />}
+                                        {decision.decision === 'Approved' ? <CheckCircleIcon className="h-6 w-6 md:h-8 md:w-8" /> : <XCircleIcon className="h-6 w-6 md:h-8 md:w-8" />}
                                     </div>
-                                    <div>
-                                        <div className="flex flex-col gap-1">
-                                            <p className="text-xl font-black text-primary-900 tracking-tight lowercase">{decision.claimNumber}</p>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px]">{decision.time}</span>
-                                                <div className="h-1 w-1 rounded-full bg-secondary-200"></div>
-                                                <p className="text-[10px] font-bold text-accent-600 uppercase tracking-[3px] italic">Verified Settlement</p>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-col gap-1 min-w-0">
+                                            <p className="text-lg md:text-xl font-black text-primary-900 tracking-tight lowercase truncate">{decision.claimNumber}</p>
+                                            <div className="flex flex-wrap items-center gap-2 md:gap-3">
+                                                <span className="text-[9px] md:text-[10px] font-black text-secondary-400 uppercase tracking-widest break-words whitespace-normal leading-normal">{decision.time}</span>
+                                                <div className="h-1 w-1 rounded-full bg-secondary-200 shrink-0"></div>
+                                                <p className="text-[9px] md:text-[10px] font-bold text-accent-600 uppercase tracking-[3px] italic truncate w-full sm:w-auto mt-1 sm:mt-0">Verified Settlement</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div className="text-right space-y-2">
-                                    <p className="text-2xl font-display font-black text-primary-900 tracking-tighter leading-none">{formatCurrency(decision.amount)}</p>
+                                <div className="text-left md:text-right space-y-2 shrink-0 border-t border-secondary-100 md:border-none pt-4 md:pt-0 w-full md:w-auto">
+                                    <p className="text-xl md:text-2xl font-display font-black text-primary-900 tracking-tighter leading-none truncate">{formatCurrency(decision.amount)}</p>
                                     <p className={clsx(
                                         "text-[10px] font-black uppercase tracking-[4px] leading-none",
                                         decision.decision === 'Approved' ? 'text-status-success' : 'text-status-error'

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChatBubbleLeftRightIcon, XMarkIcon, PaperAirplaneIcon, PaperClipIcon, FaceSmileIcon } from '@heroicons/react/24/outline';
+import { BASE_URL } from '../../services/api';
 
 const predefinedAnswers = {
     "hello": "Hi there! Welcome to Tsehay Insurance. How can I help you today?",
@@ -19,28 +20,46 @@ const ChatWidget = () => {
     const [inputValue, setInputValue] = useState("");
     const [isTyping, setIsTyping] = useState(false);
 
-    const handleSend = (e) => {
+    const handleSend = async (e) => {
         e.preventDefault();
         if (!inputValue.trim()) return;
 
-        const newUserMsg = { id: Date.now(), text: inputValue, sender: 'user', time: new Date() };
+        const userText = inputValue;
+        const newUserMsg = { id: Date.now(), text: userText, sender: 'user', time: new Date() };
         setMessages(prev => [...prev, newUserMsg]);
         setInputValue("");
         setIsTyping(true);
 
-        const lowerInput = inputValue.toLowerCase();
-        let replyText = predefinedAnswers.default;
-        for (const key in predefinedAnswers) {
-            if (lowerInput.includes(key) && key !== 'default') {
-                replyText = predefinedAnswers[key];
-                break;
-            }
-        }
+        try {
+            // Updated to fetch from real backend using global BASE_URL
+            const response = await fetch(`${BASE_URL}/ai/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: userText })
+            });
+            const data = await response.json();
 
-        setTimeout(() => {
-            setIsTyping(false);
-            setMessages(prev => [...prev, { id: Date.now() + 1, text: replyText, sender: 'bot', time: new Date() }]);
-        }, 1500);
+            setTimeout(() => {
+                setIsTyping(false);
+                setMessages(prev => [...prev, {
+                    id: Date.now() + 1,
+                    text: data.response || "I'm processing that, please hold on...",
+                    sender: 'bot',
+                    time: new Date()
+                }]);
+            }, 800);
+        } catch (error) {
+            console.error("AI Error:", error);
+            setTimeout(() => {
+                setIsTyping(false);
+                setMessages(prev => [...prev, {
+                    id: Date.now() + 1,
+                    text: "Sorry, I'm having trouble connecting to my brain right now. Please try again later!",
+                    sender: 'bot',
+                    time: new Date()
+                }]);
+            }, 1000);
+        }
     };
 
     return (
@@ -78,8 +97,8 @@ const ChatWidget = () => {
                             {messages.map((msg) => (
                                 <div key={msg.id} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
                                     <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${msg.sender === 'user'
-                                            ? 'bg-primary-600 text-white rounded-tr-sm'
-                                            : 'bg-white dark:bg-secondary-800 text-secondary-800 dark:text-secondary-100 border border-secondary-100 dark:border-secondary-700 rounded-tl-sm'
+                                        ? 'bg-primary-600 text-white rounded-tr-sm'
+                                        : 'bg-white dark:bg-secondary-800 text-secondary-800 dark:text-secondary-100 border border-secondary-100 dark:border-secondary-700 rounded-tl-sm'
                                         }`}>
                                         <p className="leading-relaxed">{msg.text}</p>
                                         <span className={`text-[9px] mt-1 block font-medium ${msg.sender === 'user' ? 'text-primary-100 text-right' : 'text-secondary-400'}`}>

@@ -684,11 +684,11 @@ export const KPICard = ({ title, value, change, trend, icon, color }) => {
   };
 
   return (
-    <motion.div whileHover={{ y: -5 }} className="bg-white p-10 rounded-[3rem] shadow-premium border border-secondary-100 relative group overflow-hidden">
-      <div className="flex items-center justify-between">
-        <div className="space-y-3">
-          <p className="text-[10px] font-black text-secondary-400 uppercase tracking-[3px] leading-none mb-4">{title}</p>
-          <p className="text-4xl font-display font-black text-primary-900 leading-none tracking-tighter">{value}</p>
+    <motion.div whileHover={{ y: -5 }} className="bg-white p-6 md:p-8 rounded-[3rem] shadow-premium border border-secondary-100 relative group overflow-hidden">
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-3 min-w-0 flex-1">
+          <p className="text-[10px] font-black text-secondary-400 uppercase tracking-widest leading-normal mb-4 break-words whitespace-normal">{title}</p>
+          <p className="text-4xl font-display font-black text-primary-900 leading-none tracking-tighter truncate">{value}</p>
           {change && (
             <div className={`flex items-center gap-2 mt-4 text-[10px] font-black uppercase tracking-widest ${trend === 'up' ? 'text-status-success' : 'text-status-error'
               }`}>
@@ -710,7 +710,7 @@ export const KPICard = ({ title, value, change, trend, icon, color }) => {
 };
 
 // Enterprise Search Shell
-export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search Registry ID..." }) => {
+export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search Registry ID...", className }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilters, setActiveFilters] = useState({});
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -730,10 +730,10 @@ export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search Regist
   };
 
   return (
-    <Card className="p-10 rounded-[3rem] shadow-premium border border-secondary-100 mb-10">
-      <div className="space-y-8">
-        <div className="flex gap-6">
-          <div className="flex-1 relative group">
+    <Card className={className || "p-8 md:p-10 rounded-[3rem] shadow-premium border border-secondary-100 mb-10"}>
+      <div className="space-y-6 md:space-y-8 flex flex-col w-full h-full">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 w-full h-full">
+          <div className="flex-1 relative group w-full">
             <MagnifyingGlassIcon className="absolute left-6 top-1/2 transform -translate-y-1/2 h-6 w-6 text-secondary-400 group-hover:text-primary-900 transition-colors" />
             <input
               type="text"
@@ -744,16 +744,18 @@ export const AdvancedSearch = ({ onSearch, filters, placeholder = "Search Regist
               className="w-full pl-16 pr-8 py-5 bg-secondary-50 border border-secondary-100 rounded-3xl focus:ring-4 focus:ring-primary-900/5 focus:border-primary-900 focus:bg-white transition-all text-primary-900 font-bold placeholder:text-secondary-300 shadow-inner"
             />
           </div>
-          <Button onClick={handleSearch} className="px-12 bg-primary-900 text-white rounded-3xl font-black uppercase tracking-widest text-xs h-16 shadow-2xl">
-            Execute Search
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-            className="w-16 h-16 rounded-3xl border-secondary-200 flex items-center justify-center bg-white hover:bg-secondary-50"
-          >
-            <FunnelIcon className="h-6 w-6 text-secondary-500" />
-          </Button>
+          <div className="flex gap-4 w-full lg:w-auto h-full items-stretch shrink-0">
+            <Button onClick={handleSearch} className="flex-1 lg:flex-none px-6 lg:px-12 bg-primary-900 text-white rounded-3xl font-black uppercase tracking-widest text-xs shadow-2xl shrink-0 h-[66px]">
+              Execute Search
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
+              className="w-[66px] h-[66px] rounded-3xl border-secondary-200 flex items-center justify-center bg-white hover:bg-secondary-50 shrink-0"
+            >
+              <FunnelIcon className="h-6 w-6 text-secondary-500" />
+            </Button>
+          </div>
         </div>
 
         <AnimatePresence>

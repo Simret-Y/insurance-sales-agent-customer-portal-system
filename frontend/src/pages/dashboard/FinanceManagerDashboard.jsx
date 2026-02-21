@@ -511,7 +511,7 @@ const FinanceManagerDashboard = () => {
             )}
 
             {/* Navigation Orchestrator */}
-            <div className="flex items-center gap-3 p-3 bg-secondary-100 dark:bg-secondary-900 rounded-[3rem] w-fit border border-secondary-200 dark:border-secondary-800 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+            <div className="flex items-center justify-start gap-3 p-3 bg-secondary-100 dark:bg-secondary-900 rounded-[3rem] border border-secondary-200 dark:border-secondary-800 shadow-inner overflow-x-auto no-scrollbar w-full">
                 {[
                     { id: 'policies', name: 'Registry Activations', icon: CheckCircleIcon },
                     { id: 'claims', name: 'Claims Settlement', icon: DocumentCheckIcon },
@@ -522,14 +522,15 @@ const FinanceManagerDashboard = () => {
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
                         className={clsx(
-                            "flex items-center gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group truncate",
+                            "flex items-center justify-between gap-4 px-10 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[3px] transition-all duration-500 relative group whitespace-nowrap flex-shrink-0",
                             activeTab === tab.id
                                 ? "bg-primary-950 dark:bg-accent-600 text-white shadow-premium"
                                 : "text-secondary-400 dark:text-secondary-500 hover:text-primary-950 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/5"
                         )}
                     >
-                        <tab.icon className={clsx("h-6 w-6 transition-colors", activeTab === tab.id ? "text-accent-400 dark:text-white" : "text-secondary-300 group-hover:text-primary-950 dark:group-hover:text-white")} />
-                        {tab.name}
+                        <tab.icon className={clsx("h-6 w-6 flex-shrink-0 transition-colors", activeTab === tab.id ? "text-accent-400 dark:text-white" : "text-secondary-300 group-hover:text-primary-950 dark:group-hover:text-white")} />
+                        <span className="text-center">{tab.name}</span>
+                        <div className="w-6 flex-shrink-0 opacity-0 pointer-events-none" aria-hidden="true" />
                     </button>
                 ))}
             </div>

@@ -294,7 +294,7 @@ const AdminDashboard = () => {
       )}
 
       {/* Enterprise Navigation Tabs */}
-      <div className="flex items-center gap-2 p-2 bg-secondary-100 rounded-[2rem] w-fit border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex items-center justify-start gap-2 p-2 bg-secondary-100 rounded-[2rem] border border-secondary-200 shadow-inner overflow-x-auto no-scrollbar w-full">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -302,14 +302,15 @@ const AdminDashboard = () => {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={clsx(
-                "flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-[13px] font-black uppercase tracking-widest transition-all duration-300 relative group truncate",
+                "flex items-center justify-between gap-2.5 px-5 py-3.5 rounded-2xl text-[12px] font-black uppercase tracking-widest transition-all duration-300 relative group whitespace-nowrap flex-shrink-0",
                 activeTab === tab.id
                   ? "bg-white text-primary-900 shadow-premium border border-secondary-200"
                   : "text-secondary-500 hover:text-primary-800 hover:bg-white/50"
               )}
             >
-              <Icon className={clsx("h-5 w-5", activeTab === tab.id ? "text-accent-600" : "text-secondary-400 group-hover:text-primary-900")} />
-              <span className="hidden sm:inline">{tab.name}</span>
+              <Icon className={clsx("h-5 w-5 flex-shrink-0", activeTab === tab.id ? "text-accent-600" : "text-secondary-400 group-hover:text-primary-900")} />
+              <span className="text-center">{tab.name}</span>
+              <div className="w-5 flex-shrink-0 opacity-0 pointer-events-none" aria-hidden="true" />
             </button>
           );
         })}
@@ -349,7 +350,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
             </div>
           </div>
           <div className="text-4xl font-display font-black text-secondary-900 leading-none">
-            {metrics?.totalRevenue ? `ETB ${metrics.totalRevenue.toLocaleString()}` : 'ETB 0'}
+            {metrics?.totalRevenue ? `ETB ${Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 }).format(metrics.totalRevenue)}` : 'ETB 0'}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Total Aggregate Revenue</p>
         </div>
@@ -364,7 +365,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
             </div>
           </div>
           <div className="text-4xl font-display font-black text-secondary-900 leading-none">
-            {metrics?.activePolicies || 0}
+            {metrics?.activePolicies ? Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 }).format(metrics.activePolicies) : '0'}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Active Underwritten Policies</p>
         </div>
@@ -379,7 +380,7 @@ const OverviewTab = ({ data, onRefresh, setActiveTab }) => {
             </div>
           </div>
           <div className="text-4xl font-display font-black text-secondary-900 leading-none">
-            {metrics?.pendingClaims || 0}
+            {metrics?.pendingClaims ? Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 }).format(metrics.pendingClaims) : '0'}
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-secondary-400 mt-4 leading-none">Claims Awaiting Verification</p>
         </div>
@@ -800,8 +801,9 @@ const UsersTab = ({ searchFilters, onSearch, handleBulkAction }) => {
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="flex-1 w-full max-w-2xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
+        <div className="flex-1 w-full max-w-2xl">
           <AdvancedSearch
+            className="w-full bg-white p-6 rounded-[1.5rem] shadow-premium border border-secondary-100"
             onSearch={onSearch}
             filters={searchFilters}
             placeholder="Query directory by identity, email, or registry ID..."
@@ -959,8 +961,9 @@ const PoliciesTab = ({ searchFilters, onSearch, handleBulkAction }) => {
 
   return (
     <div className="space-y-8">
-      <div className="flex-1 w-full max-w-4xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
+      <div className="flex-1 w-full max-w-4xl">
         <AdvancedSearch
+          className="w-full bg-white p-6 rounded-[1.5rem] shadow-premium border border-secondary-100"
           onSearch={onSearch}
           filters={searchFilters}
           placeholder="Query instruments by number, holder, or coverage artifact..."
@@ -1115,8 +1118,9 @@ const ClaimsTab = ({ searchFilters, onSearch }) => {
 
   return (
     <div className="space-y-8">
-      <div className="flex-1 w-full max-w-4xl bg-white p-2 rounded-[1.5rem] shadow-premium border border-secondary-100">
+      <div className="flex-1 w-full max-w-4xl">
         <AdvancedSearch
+          className="w-full bg-white p-6 rounded-[1.5rem] shadow-premium border border-secondary-100"
           onSearch={onSearch}
           filters={searchFilters}
           placeholder="Query registry by incident ID, instrument link, or reporting party..."

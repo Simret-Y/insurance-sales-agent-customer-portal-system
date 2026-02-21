@@ -1,10 +1,10 @@
 import axios from 'axios';
-import { Policy } from '../models/Policy.js';
-import { Claim } from '../models/Claim.js';
-import { User } from '../models/User.js';
-import { AuditLog } from '../models/AuditLog.js';
+import Policy from '../models/Policy.js';
+import Claim from '../models/Claim.js';
+import User from '../models/User.js';
+import AuditLog from '../models/AuditLog.js';
 import natural from 'natural';
-import { TfIdf } from 'natural';
+const { TfIdf } = natural;
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -26,6 +26,53 @@ class AIService {
 
     // Load pre-trained models if available
     this.loadModels();
+    this.loadKnowledgeBase();
+  }
+
+  loadKnowledgeBase() {
+    try {
+      const kbPath = path.join(__dirname, '../data/insurance_kb.json');
+      if (fs.existsSync(kbPath)) {
+        this.knowledgeBase = JSON.parse(fs.readFileSync(kbPath, 'utf8'));
+      } else {
+        this.knowledgeBase = [];
+      }
+    } catch (error) {
+      console.error('Error loading knowledge base:', error);
+      this.knowledgeBase = [];
+    }
+  }
+
+  async getChatbotResponse(userMessage) {
+    try {
+      if (!userMessage) return "How can I help you today?";
+
+      const lowerMsg = userMessage.toLowerCase();
+
+      // 1. Try keyword matching from KB
+      for (const entry of this.knowledgeBase) {
+        if (entry.keywords.some(k => lowerMsg.includes(k.toLowerCase()))) {
+          return entry.answer;
+        }
+      }
+
+      // 2. Try OpenAI if API key exists
+      if (this.openaiApiKey) {
+        const prompt = `You are the Virtual Assistant for Tsehay Insurance (an Ethiopian insurance company). 
+        The user asked: "${userMessage}". 
+        Answer professionally and concisely. If you don't know the specific Tsehay policy, give general insurance advice and direct them to contact support.
+        Context: The company was founded in 2012, has 43 branches, and slogan is 'The Sun Shines For All'.`;
+
+        const aiResponse = await this.callOpenAI(prompt);
+        if (aiResponse) return aiResponse;
+      }
+
+      // 3. Fallback
+      return "I'm not sure I understand that specific question. Would you like to speak with a human agent or check our Products page?";
+    } catch (error) {
+      console.error('Chatbot error:', error);
+      return "I'm having a bit of trouble processing that. Please try again or contact our support team.";
+    }
   }
 
   async loadModels() {
@@ -623,7 +670,7 @@ class AIService {
     });
 
     const sortedChannels = Object.entries(channelCounts)
-      .sort(([,a], [,b]) => b - a)
+      .sort(([, a], [, b]) => b - a)
       .map(([channel, count]) => ({ channel, count, percentage: (count / interactions.length) * 100 }));
 
     return sortedChannels;
@@ -907,7 +954,7 @@ class AIService {
     });
 
     return Object.entries(typeCounts)
-      .sort(([,a], [,b]) => b - a)
+      .sort(([, a], [, b]) => b - a)
       .map(([type, count]) => ({
         type,
         count,
